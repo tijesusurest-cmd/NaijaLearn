@@ -1,187 +1,148 @@
 /**
- * @file Firebase Security Rules for NaijaLang
- * @version Prototyping Mode - Authorization Focused
+ * @fileoverview Firestore Security Rules for NaijaLang.
  *
- * @Core Philosophy
- * This ruleset enforces a strict user-ownership model for personal data and allows public read access to shared resources.
- * The focus is on secure authorization and rapid data iteration, with minimal data validation.
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for personal data and allows public read access to language learning content.
  *
- * @Data Structure
- * - `/users/{userId}`: Stores individual user profiles, accessible only to the owning user.
- * - `/languages/{languageId}`: Stores publicly accessible language data.
- * - `/lessons/{lessonId}`: Stores publicly accessible lesson data.
- * - `/userProgress/{userProgressId}`: Stores individual user progress, accessible only to the owning user.  The `userId` is denormalized onto each document.
- * - `/gamification/{gamificationId}`: Stores gamification data, accessible only to the owning user. The `userId` is denormalized onto each document.
- * - `/audioEvaluations/{audioEvaluationId}`: Stores audio evaluation data, accessible only to the owning user. The `userId` is denormalized onto each document.
- * - `/leaderboard/{docId}`: Public read access, admin-only write access.
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles, accessible only to the user themselves.
+ * - /languages/{languageId}: Stores information about languages, publicly readable.
+ * - /lessons/{lessonId}: Stores lesson content, publicly readable.
+ * - /userProgress/{userProgressId}: Stores user-specific progress, accessible only to the user.
+ * - /gamification/{gamificationId}: Stores user's gamification data, accessible only to the user.
+ * - /audioEvaluations/{audioEvaluationId}: Stores audio evaluations, accessible only to the user.
  *
- * @Key Security Decisions
- * - Strict user ownership: Most user-specific data is exclusively accessible by the owning user.
- * - Public read access: Language and lesson data is publicly readable to facilitate open access to learning resources.
- * - Admin-only write access: The leaderboard can only be modified by users with the 'admin' claim.
- * - No user listing: Listing of users is not permitted to protect user privacy.
+ * Key Security Decisions:
+ * - Users can only access their own data under /users/{userId}, /userProgress, /gamification, and /audioEvaluations.
+ * - Lessons and languages are publicly readable.
+ * - User listing is disallowed.
+ * - The rules prioritize strict authorization and do not enforce detailed schema validation.
  *
- * @Denormalization for Authorization
- * - User progress, gamification, and audio evaluation documents include a `userId` field, enabling direct ownership checks without additional `get()` operations.
+ * Denormalization for Authorization:
+ * The `userId` is denormalized into the `UserProgress`, `Gamification` and `AudioEvaluation` documents to avoid costly `get()` calls in security rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Prevents unauthenticated access to the database.
-     * @path /databases/{database}/documents
-     * @allow (read, write) if false - No unauthenticated access allowed.
-     * @deny (read, write) if true - All access is denied by default unless explicitly allowed.
-     * @principle Denies all access by default, enforcing a secure starting point.
+     * @description Allows read access to lessons for any authenticated user.
+     * @path /lessons/{lessonId}
+     * @allow (get, list) Any authenticated user can read lessons.
+     * @deny (create, update, delete) No one can create, update, or delete lessons through the client; only admin.
+     * @principle Public read access for lesson content.
      */
+    match /lessons/{lessonId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows read access to badges for any authenticated user.
+     * @path /badges/{badgeId}
+     * @allow (get, list) Any authenticated user can read badges.
+     * @deny (create, update, delete) No one can create, update, or delete badges through the client; only admin.
+     * @principle Public read access for badge content.
+     */
+    match /badges/{badgeId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows users to manage their own user progress data.
+     * @path /userProgress/{userProgressId}
+     * @allow (create) User can create their own progress data if userId matches auth.uid.
+     * @allow (get, update, delete) User can get, update, their own progress data if userId matches auth.uid.
+     * @deny (create, get, update, delete) if userId does not match auth.uid.
+     * @principle Enforces document ownership for user progress data.
+     */
+    match /userProgress/{userProgressId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    /**
+     * @description Allows users to manage their own user document.
+     * @path /users/{userId}
+     * @allow (create) User can create their own user document if userId matches auth.uid.
+     * @allow (get, update, delete) User can get, update, delete their own user document if userId matches auth.uid.
+     * @deny (create, get, update, delete) if userId does not match auth.uid.
+     * @principle Enforces document ownership for user data.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn() && userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.id == request.auth.uid && request.auth.uid == userId;
+      allow update: if isSignedIn() && userId == request.auth.uid;
+      allow delete: if isSignedIn() && userId == request.auth.uid;
+    }
+
+    /**
+     * @description Allows access to languages for any authenticated user.
+     * @path /languages/{languageId}
+     * @allow (get, list) Any authenticated user can read languages.
+     * @deny (create, update, delete) No one can create, update, or delete languages through the client; only admin.
+     * @principle Public read access for language content.
+     */
+    match /languages/{languageId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows users to manage their own gamification data.
+     * @path /gamification/{gamificationId}
+     * @allow (create) User can create their own gamification data if userId matches auth.uid.
+     * @allow (get, update, delete) User can get, update, delete their own gamification data if userId matches auth.uid.
+     * @deny (create, get, update, delete) if userId does not match auth.uid.
+     * @principle Enforces document ownership for gamification data.
+     */
+    match /gamification/{gamificationId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    /**
+     * @description Allows users to manage their own audio evaluation data.
+     * @path /audioEvaluations/{audioEvaluationId}
+     * @allow (create) User can create their own audio evaluation data if userId matches auth.uid.
+     * @allow (get, update, delete) User can get, update, delete their own audio evaluation data if userId matches auth.uid.
+     * @deny (create, get, update, delete) if userId does not match auth.uid.
+     * @principle Enforces document ownership for audio evaluation data.
+     */
+    match /audioEvaluations/{audioEvaluationId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Fallback rule: Deny all other requests.
     match /{document=**} {
       allow read, write: if false;
     }
-
-    /**
-     * @description Manages user profile data, enforcing strict ownership.
-     * @path /users/{userId}
-     * @allow (create) User with ID 'user123' creates their profile.
-     * @allow (get, update, delete) User with ID 'user123' reads, updates, or deletes their profile.
-     * @deny (create) User with ID 'user456' attempts to create a profile with ID 'user123'.
-     * @deny (get, update, delete) User with ID 'user456' attempts to read, update, or delete the profile of user 'user123'.
-     * @principle Enforces document ownership, allowing only the authenticated user to manage their own profile.
-     */
-    match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // User listing is not permitted.
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Manages language data; publicly readable.
-     * @path /languages/{languageId}
-     * @allow (get, list) Any user can read language data.
-     * @deny (create, update, delete) No one can create, update, or delete language data (admin role needed in future).
-     * @principle Allows public read access to language data.
-     */
-    match /languages/{languageId} {
-      allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Implement admin role for write access.
-    }
-
-    /**
-     * @description Manages lesson data; publicly readable.
-     * @path /lessons/{lessonId}
-     * @allow (get, list) Any user can read lesson data.
-     * @deny (create, update, delete) No one can create, update, or delete lesson data (admin role needed in future).
-     * @principle Allows public read access to lesson data.
-     */
-    match /lessons/{lessonId} {
-      allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Implement admin role for write access.
-    }
-
-    /**
-     * @description Manages user progress data, enforcing strict ownership.
-     * @path /userProgress/{userProgressId}
-     * @allow (create) User with ID 'user123' creates their progress document.
-     * @allow (get, update, delete) User with ID 'user123' reads, updates, or deletes their progress document.
-     * @deny (create) User with ID 'user456' attempts to create a progress document with ID 'user123'.
-     * @deny (get, update, delete) User with ID 'user456' attempts to read, update, or delete the progress document of user 'user123'.
-     * @principle Enforces document ownership, allowing only the authenticated user to manage their own progress.
-     */
-    match /userProgress/{userProgressId} {
-      allow get: if isSignedIn() && isOwner(resource.data.userId);
-      allow list: if isSignedIn() && isOwner(resource.data.userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && isExistingOwner(resource.data.userId) && resource.data.userId == request.resource.data.userId;
-      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
-    }
-
-    /**
-     * @description Manages gamification data, enforcing strict ownership.
-     * @path /gamification/{gamificationId}
-     * @allow (create) User with ID 'user123' creates their gamification document.
-     * @allow (get, update, delete) User with ID 'user123' reads, updates, or deletes their gamification document.
-     * @deny (create) User with ID 'user456' attempts to create a gamification document with ID 'user123'.
-     * @deny (get, update, delete) User with ID 'user456' attempts to read, update, or delete the gamification document of user 'user123'.
-     * @principle Enforces document ownership, allowing only the authenticated user to manage their own gamification data.
-     */
-    match /gamification/{gamificationId} {
-      allow get: if isSignedIn() && isOwner(resource.data.userId);
-      allow list: if isSignedIn() && isOwner(resource.data.userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && isExistingOwner(resource.data.userId) && resource.data.userId == request.resource.data.userId;
-      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
-    }
-
-    /**
-     * @description Manages audio evaluation data, enforcing strict ownership.
-     * @path /audioEvaluations/{audioEvaluationId}
-     * @allow (create) User with ID 'user123' creates their audio evaluation document.
-     * @allow (get, update, delete) User with ID 'user123' reads, updates, or deletes their audio evaluation document.
-     * @deny (create) User with ID 'user456' attempts to create an audio evaluation document with ID 'user123'.
-     * @deny (get, update, delete) User with ID 'user456' attempts to read, update, or delete the audio evaluation document of user 'user123'.
-     * @principle Enforces document ownership, allowing only the authenticated user to manage their own audio evaluation data.
-     */
-    match /audioEvaluations/{audioEvaluationId} {
-      allow get: if isSignedIn() && isOwner(resource.data.userId);
-      allow list: if isSignedIn() && isOwner(resource.data.userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && isExistingOwner(resource.data.userId) && resource.data.userId == request.resource.data.userId;
-      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
-    }
-    
-    /**
-     * @description Controls access to the leaderboard, allowing public reads and admin-only writes.
-     * @path /leaderboard/{docId}
-     * @allow (get, list) Any user can view the leaderboard.
-     * @allow (create, update, delete) Only admins can modify the leaderboard.
-     * @deny (create, update, delete) Non-admin users cannot modify the leaderboard.
-     * @principle Restricts write access to the leaderboard to administrators, while allowing public read access.
-     */
-    match /leaderboard/{docId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && isAdmin();
-      allow update: if isSignedIn() && isAdmin() && resource != null;
-      allow delete: if isSignedIn() && isAdmin() && resource != null;
-    }
   }
 
-  /**
-   * @description Checks if the user is signed in.
-   * @return True if the user is signed in, false otherwise.
-   * @principle Verifies user authentication before granting access.
-   */
+  // Helper function to determine if the user is signed in.
   function isSignedIn() {
     return request.auth != null;
   }
 
-  /**
-   * @description Checks if the user is the owner of the document based on the provided userId.
-   * @param userId The user ID to compare against the authenticated user's ID.
-   * @return True if the user is the owner, false otherwise.
-   * @principle Enforces document ownership by comparing the user ID with the authenticated user's ID.
-   */
+  // Helper function to determine if the user is the owner of the resource.
   function isOwner(userId) {
-    return isSignedIn() && request.auth.uid == userId;
-  }
-  
-  /**
-   * @description Checks if the user is the owner of the document based on the provided userId and that the document exists.
-   * @param userId The user ID to compare against the authenticated user's ID.
-   * @return True if the user is the owner and the document exists, false otherwise.
-   * @principle Enforces document ownership by comparing the user ID with the authenticated user's ID, and verifies the document exists.
-   */
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
+    return request.auth.uid == userId;
   }
 
-  /**
-   * @description Checks if the authenticated user has the 'admin' claim.
-   * @return True if the user has the 'admin' claim, false otherwise.
-   * @principle Restricts access to resources based on administrative privileges.
-   */
-  function isAdmin() {
-    return isSignedIn() && request.auth.token.admin == true;
+    // Helper function to determine if the user is the owner of the resource and the resource exists
+  function isExistingOwner(userId) {
+    return isSignedIn() && isOwner(userId) && resource != null;
   }
 }
