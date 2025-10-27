@@ -1,0 +1,393 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the NaijaLang application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "selectedLanguage": {
+          "type": "string",
+          "description": "The language the user has selected to learn (e.g., Yoruba, Igbo, Hausa).",
+          "format": "string"
+        },
+        "level": {
+          "type": "string",
+          "description": "The user's current learning level."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name"
+      ]
+    },
+    "Language": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Language",
+      "type": "object",
+      "description": "Represents a Nigerian language available in the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the language.",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the language (e.g., Yoruba, Igbo, Hausa)."
+        },
+        "flag": {
+          "type": "string",
+          "description": "URL or reference to the language's flag image.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the language."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The general difficulty level of the language."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Lesson": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lesson",
+      "type": "object",
+      "description": "Represents a single lesson within a language learning module.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the lesson.",
+          "format": "uuid"
+        },
+        "languageId": {
+          "type": "string",
+          "description": "Reference to Language. (Relationship: Language 1:N Lesson)"
+        },
+        "metadata": {
+          "type": "string",
+          "description": "Metadata for the lesson."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the lesson."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the lesson entails."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Estimated duration of the lesson in minutes."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Difficulty level of the lesson (e.g., beginner, intermediate, advanced)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Text Content of the lesson. Plain or markdown."
+        },
+        "audioURL": {
+          "type": "string",
+          "description": "URL of the audio file for the lesson.",
+          "format": "uri"
+        },
+        "imageURL": {
+          "type": "string",
+          "description": "URL of image for the lesson",
+          "format": "uri"
+        },
+        "exercises": {
+          "type": "string",
+          "description": "Exercises for the lesson."
+        },
+        "prerequisites": {
+          "type": "array",
+          "description": "List of prerequisite lessons IDs.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "languageId",
+        "title"
+      ]
+    },
+    "UserProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProgress",
+      "type": "object",
+      "description": "Represents a user's progress in a specific lesson.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user's progress entry.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserProgress)"
+        },
+        "currentLesson": {
+          "type": "string",
+          "description": "Id of the lesson the user is currently on."
+        },
+        "lessonId": {
+          "type": "string",
+          "description": "Reference to Lesson. (Relationship: Lesson 1:N UserProgress)"
+        },
+        "progress": {
+          "type": "number",
+          "description": "Progress percentage in the current lesson (0-100)."
+        },
+        "quizScores": {
+          "type": "array",
+          "description": "Array of Quiz scores for each quizId.",
+          "items": {
+            "type": "number"
+          }
+        },
+        "pronunciationHistory": {
+          "type": "array",
+          "description": "Array of pronunciation history. phrase and accuracy.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learningPath": {
+          "type": "array",
+          "description": "Recommended list of Lessons",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "lessonId"
+      ]
+    },
+    "Gamification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Gamification",
+      "type": "object",
+      "description": "Data related to user's gamification progress",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the gamification entry.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Gamification)"
+        },
+        "badges": {
+          "type": "array",
+          "description": "Array of user badges"
+        },
+        "points": {
+          "type": "number",
+          "description": "Total point."
+        },
+        "leaderboard": {
+          "type": "number",
+          "description": "Position on the leaderboard."
+        },
+        "streaks": {
+          "type": "number",
+          "description": "current Streak."
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    },
+    "AudioEvaluation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AudioEvaluation",
+      "type": "object",
+      "description": "Auditory evalulation for speach.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the audio evaluation.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N AudioEvaluation)"
+        },
+        "language": {
+          "type": "string",
+          "description": "Language the evaluation is in."
+        },
+        "phrase": {
+          "type": "string",
+          "description": "The text phrase user spoke."
+        },
+        "audioURL": {
+          "type": "string",
+          "description": "URL of the audio file.",
+          "format": "uri"
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Accuracy Score.",
+          "format": "number"
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Json Feedback for user improvement."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "time audio was evaluated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Path-based ownership enforced via the `userId` parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/languages/{languageId}",
+        "definition": {
+          "entityName": "Language",
+          "schema": {
+            "$ref": "#/backend/entities/Language"
+          },
+          "description": "Stores information about available languages.",
+          "params": [
+            {
+              "name": "languageId",
+              "description": "The unique identifier for the language."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/lessons/{lessonId}",
+        "definition": {
+          "entityName": "Lesson",
+          "schema": {
+            "$ref": "#/backend/entities/Lesson"
+          },
+          "description": "Stores lesson metadata and content.  Related to Language via languageId.",
+          "params": [
+            {
+              "name": "lessonId",
+              "description": "The unique identifier for the lesson."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProgress/{userProgressId}",
+        "definition": {
+          "entityName": "UserProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserProgress"
+          },
+          "description": "Stores a user's progress in a specific lesson. Includes denormalized `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "userProgressId",
+              "description": "The unique identifier for the user's progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gamification/{gamificationId}",
+        "definition": {
+          "entityName": "Gamification",
+          "schema": {
+            "$ref": "#/backend/entities/Gamification"
+          },
+          "description": "Stores gamification data for a user. Includes denormalized `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "gamificationId",
+              "description": "The unique identifier for the gamification entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/audioEvaluations/{audioEvaluationId}",
+        "definition": {
+          "entityName": "AudioEvaluation",
+          "schema": {
+            "$ref": "#/backend/entities/AudioEvaluation"
+          },
+          "description": "Stores audio evaluation data for a user. Includes denormalized `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "audioEvaluationId",
+              "description": "The unique identifier for the audio evaluation."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure and scalable foundation for the NaijaLang application, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). It leverages structural segregation, access modeling, and data clarity strategies.  \n\n**Authorization Independence:** Achieved primarily through denormalization. For instance, access to `userProgress` documents depends on the `userId`. By including the `userId` directly within each `userProgress` document, we avoid the need for security rules to perform `get()` operations on the `/users/{userId}` document to verify ownership.  Similarly, access to lessons relies on languageId so that is nested within the languages collection. This enables atomic operations and simplifies security rules.\n\n**Structural Segregation:**  Collections are structured to maintain a homogeneous security posture. User-specific data is stored under the `/users/{userId}` path, ensuring that security rules can easily enforce ownership.  Separate collections like `/languages` and `/lessons` are used for global data, which simplifies access control since all documents within these collections share the same access requirements.\n\n**Access Modeling:** The structure employs consistent patterns for authorization. User-owned data follows the `/users/{userId}/...` pattern.  For collaborative scenarios (if any), the membership map pattern (`members: {uid1: 'role', uid2: 'role'}`) would be adopted (though not explicitly required by the current entities).  Currently, no global roles are required as the application is designed around individual user progress and language learning.\n\n**QAPs (Rules are not Filters):** The design facilitates secure `list` operations by avoiding the need to filter based on user roles within the security rules. Segregation of data based on ownership (`/users/{userId}/...`) and language ( `/languages/{languageId}/lessons`) ensures that listing operations are inherently secure.\n\n**Invariants:** The structure supports the integrity of ownership and timestamps.  The `userId` in `userProgress`, `gamification` and `audioEvaluations` enforces ownership.  Timestamps (where applicable) can be automatically managed by Firestore server timestamps, ensuring consistency."
+  }
+}
