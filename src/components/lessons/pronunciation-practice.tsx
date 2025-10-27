@@ -4,11 +4,27 @@ import { useState } from 'react';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mic, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Mic, Loader2 } from 'lucide-react';
 import { evaluateSpeech } from '@/lib/actions';
-import { Progress } from '../ui/progress';
+import { Progress as OriginalProgress } from '../ui/progress';
 import { cn } from '@/lib/utils';
 import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedback';
+
+// Define a custom Progress component that accepts an indicatorClassName
+const ProgressWithIndicator = React.forwardRef<
+  React.ElementRef<typeof OriginalProgress>,
+  React.ComponentPropsWithoutRef<typeof OriginalProgress> & { indicatorClassName?: string }
+>(({ className, value, indicatorClassName, ...props }, ref) => (
+  <OriginalProgress
+    ref={ref}
+    className={cn("h-3", className)}
+    {...props}
+    value={value}
+    indicatorClassName={indicatorClassName}
+  />
+));
+ProgressWithIndicator.displayName = "ProgressWithIndicator";
+
 
 type PronunciationPracticeProps = {
   phrase: string;
@@ -82,7 +98,7 @@ export default function PronunciationPractice({ phrase, language }: Pronunciatio
                 <span className="text-sm font-medium">Accuracy Score</span>
                 <span className={cn('font-bold text-lg', getAccuracyColor(accuracyPercent).replace('bg-','text-'))}>{accuracyPercent}%</span>
               </div>
-              <Progress value={accuracyPercent} className="h-3 [&>div]:bg-green-500" indicatorClassName={getAccuracyColor(accuracyPercent)} />
+              <ProgressWithIndicator value={accuracyPercent} indicatorClassName={getAccuracyColor(accuracyPercent)} />
             </div>
             <p className="text-sm text-muted-foreground p-3 bg-background rounded-md">
               <span className="font-semibold">AI Tutor:</span> {feedback.feedback}
@@ -96,25 +112,3 @@ export default function PronunciationPractice({ phrase, language }: Pronunciatio
     </Card>
   );
 }
-
-// Add indicatorClassName prop to Progress component for custom color
-const OriginalProgress = Progress;
-(OriginalProgress as any).defaultProps = {
-  ...((OriginalProgress as any).defaultProps || {}),
-  indicatorClassName: ''
-};
-
-const CustomProgress = React.forwardRef<
-  React.ElementRef<typeof OriginalProgress>,
-  React.ComponentPropsWithoutRef<typeof OriginalProgress> & { indicatorClassName?: string }
->(({ className, value, indicatorClassName, ...props }, ref) => (
-  <div ref={ref} className={cn('relative h-4 w-full overflow-hidden rounded-full bg-secondary', className)}>
-    <div
-      className={cn("h-full w-full flex-1 bg-primary transition-all", indicatorClassName)}
-      style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-    />
-  </div>
-));
-CustomProgress.displayName = "Progress";
-// Override Progress to avoid modifying ui/progress.tsx
-(Progress as any) = CustomProgress;
