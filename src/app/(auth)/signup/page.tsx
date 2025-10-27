@@ -22,14 +22,15 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { initiateEmailSignUp, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { updateProfile } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { placeholderImages } from '@/lib/placeholder-images.json';
+import { GoogleIcon } from '@/components/icons/google';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -42,6 +43,41 @@ const formSchema = z.object({
     message: 'Password must be at least 6 characters.',
   }),
 });
+
+// Function to set up a new user profile in Firestore
+const setupNewUser = async (firestore: any, user: any) => {
+    if (!user) return;
+
+    const userRef = doc(firestore, 'users', user.uid);
+    const userSnap = await getDoc(userRef);
+
+    // Only create documents if the user is new
+    if (!userSnap.exists()) {
+        const userProgressRef = doc(firestore, 'userProgress', user.uid);
+        const gamificationRef = doc(firestore, 'gamification', user.uid);
+
+        setDocumentNonBlocking(userRef, {
+            name: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL || placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
+            selectedLanguage: 'yoruba',
+            level: 'beginner'
+        }, { merge: true });
+
+        setDocumentNonBlocking(userProgressRef, {
+            userId: user.uid,
+            completedLessons: [],
+            learningPath: [],
+        }, { merge: true });
+        
+        setDocumentNonBlocking(gamificationRef, {
+            userId: user.uid,
+            points: 0,
+            streaks: 0,
+            badges: [],
+        }, { merge: true });
+    }
+};
 
 export default function SignupPage() {
   const auth = useAuth();
@@ -66,6 +102,17 @@ export default function SignupPage() {
     }
   }, [user, isUserLoading, router]);
 
+  useEffect(() => {
+    if(auth) {
+      const unsubscribe = auth.onAuthStateChanged(async (newUser) => {
+        if(newUser) {
+          await setupNewUser(firestore, newUser);
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [auth, firestore]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
@@ -80,32 +127,8 @@ export default function SignupPage() {
                 photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
             });
 
-            // Create user documents in Firestore
-            const userRef = doc(firestore, 'users', newUser.uid);
-            const userProgressRef = doc(firestore, 'userProgress', newUser.uid);
-            const gamificationRef = doc(firestore, 'gamification', newUser.uid);
-
-            setDocumentNonBlocking(userRef, {
-                name: values.name,
-                email: values.email,
-                photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
-                selectedLanguage: 'yoruba',
-                level: 'beginner'
-            }, { merge: true });
-
-            setDocumentNonBlocking(userProgressRef, {
-                userId: newUser.uid,
-                completedLessons: [],
-                learningPath: [],
-            }, { merge: true });
+            // The onAuthStateChanged listener in the useEffect will handle setup
             
-            setDocumentNonBlocking(gamificationRef, {
-                userId: newUser.uid,
-                points: 0,
-                streaks: 0,
-                badges: [],
-            }, { merge: true });
-
           } catch (profileError: any) {
             console.error('Error setting up user profile:', profileError);
             toast({
@@ -145,6 +168,11 @@ export default function SignupPage() {
       });
     }
   }
+
+  const handleGoogleSignIn = () => {
+    initiateGoogleSignIn(auth);
+    // The useEffect with onAuthStateChanged will handle the user setup
+  };
 
   if (isUserLoading || user) {
     return (
@@ -226,12 +254,10 @@ export default function SignupPage() {
             </span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 mt-4">
-          <Button variant="outline" disabled>
+        <div className="grid grid-cols-1 gap-4 mt-4">
+           <Button variant="outline" onClick={handleGoogleSignIn}>
+            <GoogleIcon className="mr-2 h-4 w-4" />
             Google
-          </Button>
-          <Button variant="outline" disabled>
-            GitHub
           </Button>
         </div>
       </CardContent>

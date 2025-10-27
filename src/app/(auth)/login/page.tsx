@@ -22,11 +22,12 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useAuth, useUser } from '@/firebase';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { GoogleIcon } from '@/components/icons/google';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -86,6 +87,11 @@ export default function LoginPage() {
           error.message || 'An unexpected error occurred. Please try again.',
       });
     }
+  }
+
+  const handleGoogleSignIn = () => {
+    initiateGoogleSignIn(auth);
+    // The useUser hook will handle the redirect on successful login
   }
   
   if (isUserLoading || user) {
@@ -155,9 +161,11 @@ export default function LoginPage() {
             </span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 mt-4">
-          <Button variant="outline" disabled>Google</Button>
-          <Button variant="outline" disabled>GitHub</Button>
+        <div className="grid grid-cols-1 gap-4 mt-4">
+          <Button variant="outline" onClick={handleGoogleSignIn}>
+            <GoogleIcon className="mr-2 h-4 w-4" />
+            Google
+          </Button>
         </div>
       </CardContent>
       <div className="mt-4 p-6 pt-0 text-center text-sm">
