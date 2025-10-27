@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "yoruba-flag",
+      "description": "A placeholder image representing the Yoruba language or culture.",
+      "imageUrl": "https://images.unsplash.com/photo-1668814995532-f8ae8fe1bb11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxZb3J1YmElMjBjdWx0dXJlfGVufDB8fHx8MTc2MTU3OTY3NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Yoruba culture"
+    },
+    {
+      "id": "igbo-flag",
+      "description": "A placeholder image representing the Igbo language or culture.",
+      "imageUrl": "https://images.unsplash.com/photo-1549042201-28cefa61dc8d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxJZ2JvJTIwcGF0dGVybnxlbnwwfHx8fDE3NjE1Nzk2NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Igbo pattern"
+    },
+    {
+      "id": "hausa-flag",
+      "description": "A placeholder image representing the Hausa language or culture.",
+      "imageUrl": "https://images.unsplash.com/photo-1581360050420-119e24ff2f71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxIYXVzYSUyMGFyY2hpdGVjdHVyZXxlbnwwfHx8fDE3NjE1Nzk2NzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Hausa architecture"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "A placeholder avatar for a user.",
+      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm9maWxlJTIwcGljdHVyZXxlbnwwfHx8fDE3NjE1NjI0NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "profile picture"
+    },
+    {
+      "id": "lesson-greetings",
+      "description": "A placeholder image for a lesson about greetings.",
+      "imageUrl": "https://images.unsplash.com/photo-1730875650224-05f11eff82ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxoYW5kc2hha2UlMjBwZW9wbGV8ZW58MHx8fHwxNzYxNTc5Njc0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "handshake people"
+    },
+    {
+      "id": "lesson-market",
+      "description": "A placeholder image for a lesson about market vocabulary.",
+      "imageUrl": "https://images.unsplash.com/photo-1600104197373-c07cc35e4f61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtYXJrZXQlMjBzdGFsbHxlbnwwfHx8fDE3NjE1MzIyMDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "market stall"
+    },
+    {
+      "id": "lesson-family",
+      "description": "A placeholder image for a lesson about family.",
+      "imageUrl": "https://images.unsplash.com/photo-1588979355313-6711a095465f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGZhbWlseXxlbnwwfHx8fDE3NjE1Nzk2NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "happy family"
+    },
+    {
+      "id": "badge-beginner",
+      "description": "Placeholder for beginner badge",
+      "imageUrl": "https://images.unsplash.com/photo-1613825787346-ef9c6189774b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YnJvbnplJTIwbWVkYWx8ZW58MHx8fHwxNzYxNTQxNTAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bronze medal"
+    },
+    {
+      "id": "badge-streak",
+      "description": "Placeholder for streak badge",
+      "imageUrl": "https://images.unsplash.com/photo-1730303901743-8db428230fe9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmxhbWUlMjBpY29ufGVufDB8fHx8MTc2MTUxNzQwNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "flame icon"
+    },
+    {
+      "id": "badge-polyglot",
+      "description": "Placeholder for polyglot badge",
+      "imageUrl": "https://images.unsplash.com/photo-1584426237304-d7fabc3439d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxnb2xkJTIwY3Jvd258ZW58MHx8fHwxNzYxNTc5Njc0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gold crown"
+    }
+  ]
 }
