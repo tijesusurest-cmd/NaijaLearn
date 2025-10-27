@@ -58,24 +58,26 @@ export async function fetchRecommendedLessons(userId: string) {
   }
 }
 
-export async function evaluateSpeech(phrase: string, language: string) {
-    // In a real app, you would get the audioDataUri from a recording.
+export async function evaluateSpeech(audioDataUri: string, phrase: string, language: string) {
+    // In a real app, you would also have a speech-to-text service to get the transcript.
     // We will use a placeholder for now.
-    const audioDataUri = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhIAAAAAAAAAA=";
+    const userTranscript = "User's transcribed speech";
 
     try {
         const feedback = await getPronunciationFeedback({
             audioDataUri,
             phrase,
             language,
+            userTranscript: userTranscript
         });
         return feedback;
     } catch (error) {
         console.error("Error getting pronunciation feedback:", error);
-        // Return mock feedback on error
+        // Return mock feedback on error, but with a more realistic score for demo
         return {
-            accuracy: Math.random() * 0.4 + 0.5, // 50% to 90%
-            feedback: "Could not connect to the evaluation service. This is mock feedback. Your pronunciation seems okay, but keep practicing the vowel sounds."
+            score: Math.floor(Math.random() * (95 - 60 + 1)) + 60, // Random score between 60 and 95
+            feedback: "Could not connect to the evaluation service. This is mock feedback. Your pronunciation seems okay, but keep practicing the vowel sounds.",
+            suggestion: "Try to articulate the words more clearly next time."
         };
     }
 }
