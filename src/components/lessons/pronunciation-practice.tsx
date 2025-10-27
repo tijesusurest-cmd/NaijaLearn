@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mic, CheckCircle, XCircle, Loader2 } from 'lucide-react';
@@ -117,4 +118,3 @@ const CustomProgress = React.forwardRef<
 CustomProgress.displayName = "Progress";
 // Override Progress to avoid modifying ui/progress.tsx
 (Progress as any) = CustomProgress;
-
