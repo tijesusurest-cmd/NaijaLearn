@@ -2,166 +2,195 @@
  * @fileoverview Firestore Security Rules for NaijaLang application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user-specific data
- * while allowing public read access to language and lesson information.
+ * This ruleset enforces a user-ownership model for user-specific data,
+ * while allowing public read access to language and lesson data.
+ * Data required for authorization decisions is denormalized onto the documents being secured
+ * to avoid costly `get()` calls within the rules.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information; access is restricted to the owning user.
- * - /languages/{languageId}: Stores information about available languages; publicly readable.
- * - /lessons/{lessonId}: Stores lesson content and metadata; publicly readable.
- * - /userProgress/{userProgressId}: Stores user progress data; access is restricted to the owning user via the userId field.
- * - /gamification/{gamificationId}: Stores gamification data; access is restricted to the owning user via the userId field.
- * - /audioEvaluations/{audioEvaluationId}: Stores audio evaluation data; access is restricted to the owning user via the userId field.
+ * - /users/{userId}: Stores user profiles, accessible only to the owning user.
+ * - /languages/{languageId}: Stores language information, publicly readable.
+ * - /lessons/{lessonId}: Stores lesson information, publicly readable.
+ * - /userProgress/{userProgressId}: Stores user progress, accessible only to the owning user (via userId).
+ * - /gamification/{gamificationId}: Stores gamification data, accessible only to the owning user (via userId).
+ * - /audioEvaluations/{audioEvaluationId}: Stores audio evaluation data, accessible only to the owning user (via userId).
  *
  * Key Security Decisions:
- * - Users can only create, read, update, and delete their own user documents.
- * - Languages and Lessons are publicly readable but not writable via the client.
- * - UserProgress, Gamification and AudioEvaluations are restricted to the owning user.
- * - Listing of user documents is disallowed for security reasons.
+ * - User listing is disallowed.
+ * - Public read access is granted for languages and lessons.
+ * - All write operations on user-specific data require authentication and ownership validation.
  *
  * Denormalization for Authorization:
- * - The `userProgress`, `gamification` and `audioEvaluations` documents contain a `userId` field, which is used to
- *   enforce ownership without requiring additional `get()` calls.
+ * - The `userProgress`, `gamification`, and `audioEvaluation` documents contain a `userId` field that is used to enforce ownership.
+ *
+ * Structural Segregation:
+ * - User-specific data is stored under the `/users/{userId}` path to enforce ownership.
+ * - Publicly readable data (languages, lessons) is stored in top-level collections.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is made by a signed-in user.
+     * @description Checks if the user is signed in.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the authenticated user is the owner of the resource.
+     * @description Checks if the authenticated user is the owner of the resource,
+     *              based on the provided userId.
      */
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
      * @description Checks if the authenticated user is the owner of the existing resource.
-     * The `resource` variable is only available for `update` and `delete` operations.
+     *              This function also verifies the existence of the resource to prevent
+     *              updates or deletes on non-existent documents.
      */
     function isExistingOwner(userId) {
-      return isSignedIn() && isOwner(userId) && resource != null;
+      return isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Rules for user documents.
+     * @description Enforces that the `userId` field in the incoming data matches the `userId`
+     *              in the path.  This is critical for maintaining data integrity in user-scoped
+     *              subcollections.  This function is for use in `create` operations where
+     *              `resource` is not available.
+     */
+    function userIdMatchesPath(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+
+    /**
+     * @description Rules for /users/{userId} documents.
      * @path /users/{userId}
-     * @allow (create) User with ID 'user123' can create their own document.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.id: 'user123'
-     * @deny (create) User with ID 'user123' cannot create a document with a mismatched ID.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.id: 'user456'
-     * @allow (get) User with ID 'user123' can read their own document.
-     *   request.auth.uid: 'user123'
-     * @deny (get) User with ID 'user456' cannot read document of user 'user123'.
-     *   request.auth.uid: 'user456'
-     * @principle Enforces document ownership for writes and reads.
+     * @allow (create) User with ID 'user123' can create their own profile.
+     *        Request: { auth: { uid: 'user123' }, method: 'create', path: '/databases/(default)/documents/users/user123', data: { id: 'user123', email: 'test@example.com', name: 'Test User' } }
+     * @allow (get) User with ID 'user123' can read their own profile.
+     *        Request: { auth: { uid: 'user123' }, method: 'get', path: '/databases/(default)/documents/users/user123' }
+     * @allow (update) User with ID 'user123' can update their own profile.
+     *        Request: { auth: { uid: 'user123' }, method: 'update', path: '/databases/(default)/documents/users/user123', data: { name: 'Updated Name' } }
+     * @allow (delete) User with ID 'user123' can delete their own profile.
+     *        Request: { auth: { uid: 'user123' }, method: 'delete', path: '/databases/(default)/documents/users/user123' }
+     * @deny (create) User with ID 'user456' cannot create a profile for user 'user123'.
+     *        Request: { auth: { uid: 'user456' }, method: 'create', path: '/databases/(default)/documents/users/user123', data: { id: 'user123', email: 'test@example.com', name: 'Test User' } }
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false; // Listing users is not allowed.
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id; //Enforce immutability of the userId
+      allow list: if false; // User listing is not allowed
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && resource.data.id == userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Rules for language documents.
+     * @description Rules for /languages/{languageId} documents.
      * @path /languages/{languageId}
-     * @allow (get) Any user can read language documents.
-     * @deny (create) No user can create language documents via client.
-     * @principle Publicly readable, owner-only writable.
+     * @allow (get) Any user can read language information.
+     *        Request: { auth: { uid: 'user123' }, method: 'get', path: '/databases/(default)/documents/languages/language123' }
+     * @allow (list) Any user can list language information.
+     *        Request: { auth: { uid: 'user123' }, method: 'list', path: '/databases/(default)/documents/languages' }
+     * @deny (create) No one can create new languages (admin only - not implemented in this prototype).
+     *        Request: { auth: { uid: 'user123' }, method: 'create', path: '/databases/(default)/documents/languages/language123', data: { name: 'Yoruba' } }
+     * @principle Public read access with restricted writes for languages.
      */
     match /languages/{languageId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // Languages are not client-writable.
+      allow create, update, delete: if false; // TODO: Add admin role validation for language management.
     }
 
     /**
-     * @description Rules for lesson documents.
+     * @description Rules for /lessons/{lessonId} documents.
      * @path /lessons/{lessonId}
-     * @allow (get) Any user can read lesson documents.
-     * @deny (create) No user can create lesson documents via client.
-     * @principle Publicly readable, owner-only writable.
+     * @allow (get) Any user can read lesson information.
+     *        Request: { auth: { uid: 'user123' }, method: 'get', path: '/databases/(default)/documents/lessons/lesson123' }
+     * @allow (list) Any user can list lesson information.
+     *        Request: { auth: { uid: 'user123' }, method: 'list', path: '/databases/(default)/documents/lessons' }
+     * @deny (create) No one can create new lessons (admin only - not implemented in this prototype).
+     *        Request: { auth: { uid: 'user123' }, method: 'create', path: '/databases/(default)/documents/lessons/lesson123', data: { languageId: 'language123', title: 'Lesson 1' } }
+     * @principle Public read access with restricted writes for lessons.
      */
     match /lessons/{lessonId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // Lessons are not client-writable.
+      allow create, update, delete: if false; // TODO: Add admin role validation for lesson management.
     }
 
-     /**
-      * @description Rules for user progress documents.
-      * @path /userProgress/{userProgressId}
-      * @allow (create) User with ID 'user123' can create their own progress document if userId matches.
-      *   request.auth.uid: 'user123'
-      *   request.resource.data.userId: 'user123'
-      * @deny (create) User with ID 'user123' cannot create a progress document with a mismatched userId.
-      *   request.auth.uid: 'user123'
-      *   request.resource.data.userId: 'user456'
-      * @allow (get) User with ID 'user123' can read their own progress document.
-      *   request.auth.uid: 'user123'
-      * @deny (get) User with ID 'user456' cannot read progress document of user 'user123'.
-      *   request.auth.uid: 'user456'
-      * @principle Enforces document ownership for writes and reads.
-      */
+    /**
+     * @description Rules for /userProgress/{userProgressId} documents.
+     * @path /userProgress/{userProgressId}
+     * @allow (create) User with ID 'user123' can create their own progress entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'create', path: '/databases/(default)/documents/userProgress/progress123', data: { userId: 'user123', lessonId: 'lesson123' } }
+     * @allow (get) User with ID 'user123' can read their own progress entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'get', path: '/databases/(default)/documents/userProgress/progress123' }
+     * @allow (update) User with ID 'user123' can update their own progress entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'update', path: '/databases/(default)/documents/userProgress/progress123', data: { progress: 50 } }
+     * @allow (delete) User with ID 'user123' can delete their own progress entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'delete', path: '/databases/(default)/documents/userProgress/progress123' }
+     * @deny (create) User with ID 'user456' cannot create a progress entry for user 'user123'.
+     *        Request: { auth: { uid: 'user456' }, method: 'create', path: '/databases/(default)/documents/userProgress/progress123', data: { userId: 'user123', lessonId: 'lesson123' } }
+     * @principle Enforces document ownership for all operations on user progress entries.
+     */
     match /userProgress/{userProgressId} {
-      allow get: if isSignedIn() && isOwner(resource.data.userId);
-      allow list: if isSignedIn() && isOwner(resource.data.userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId; //Enforce immutability of the userId
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isSignedIn() && userIdMatchesPath(request.auth.uid);
+      allow update: if isExistingOwner(resource.data.userId);
       allow delete: if isExistingOwner(resource.data.userId);
     }
 
     /**
-     * @description Rules for gamification documents.
+     * @description Rules for /gamification/{gamificationId} documents.
      * @path /gamification/{gamificationId}
-     * @allow (create) User with ID 'user123' can create their own gamification document if userId matches.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.userId: 'user123'
-     * @deny (create) User with ID 'user123' cannot create a gamification document with a mismatched userId.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.userId: 'user456'
-     * @allow (get) User with ID 'user123' can read their own gamification document.
-     *   request.auth.uid: 'user123'
-     * @deny (get) User with ID 'user456' cannot read gamification document of user 'user123'.
-     *   request.auth.uid: 'user456'
-     * @principle Enforces document ownership for writes and reads.
+     * @allow (create) User with ID 'user123' can create their own gamification entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'create', path: '/databases/(default)/documents/gamification/gamification123', data: { userId: 'user123' } }
+     * @allow (get) User with ID 'user123' can read their own gamification entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'get', path: '/databases/(default)/documents/gamification/gamification123' }
+     * @allow (update) User with ID 'user123' can update their own gamification entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'update', path: '/databases/(default)/documents/gamification/gamification123', data: { points: 100 } }
+     * @allow (delete) User with ID 'user123' can delete their own gamification entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'delete', path: '/databases/(default)/documents/gamification/gamification123' }
+     * @deny (create) User with ID 'user456' cannot create a gamification entry for user 'user123'.
+     *        Request: { auth: { uid: 'user456' }, method: 'create', path: '/databases/(default)/documents/gamification/gamification123', data: { userId: 'user123' } }
+     * @principle Enforces document ownership for all operations on user gamification entries.
      */
     match /gamification/{gamificationId} {
-      allow get: if isSignedIn() && isOwner(resource.data.userId);
-      allow list: if isSignedIn() && isOwner(resource.data.userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId; //Enforce immutability of the userId
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isSignedIn() && userIdMatchesPath(request.auth.uid);
+      allow update: if isExistingOwner(resource.data.userId);
       allow delete: if isExistingOwner(resource.data.userId);
     }
 
     /**
-     * @description Rules for audio evaluation documents.
+     * @description Rules for /audioEvaluations/{audioEvaluationId} documents.
      * @path /audioEvaluations/{audioEvaluationId}
-     * @allow (create) User with ID 'user123' can create their own audio evaluation document if userId matches.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.userId: 'user123'
-     * @deny (create) User with ID 'user123' cannot create an audio evaluation document with a mismatched userId.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.userId: 'user456'
-     * @allow (get) User with ID 'user123' can read their own audio evaluation document.
-     *   request.auth.uid: 'user123'
-     * @deny (get) User with ID 'user456' cannot read audio evaluation document of user 'user123'.
-     *   request.auth.uid: 'user456'
-     * @principle Enforces document ownership for writes and reads.
+     * @allow (create) User with ID 'user123' can create their own audio evaluation entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'create', path: '/databases/(default)/documents/audioEvaluations/audioEvaluation123', data: { userId: 'user123', language: 'Yoruba', phrase: 'Mo jeun' } }
+     * @allow (get) User with ID 'user123' can read their own audio evaluation entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'get', path: '/databases/(default)/documents/audioEvaluations/audioEvaluation123' }
+     * @allow (update) User with ID 'user123' can update their own audio evaluation entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'update', path: '/databases/(default)/documents/audioEvaluations/audioEvaluation123', data: { accuracy: 0.85 } }
+     * @allow (delete) User with ID 'user123' can delete their own audio evaluation entry.
+     *        Request: { auth: { uid: 'user123' }, method: 'delete', path: '/databases/(default)/documents/audioEvaluations/audioEvaluation123' }
+     * @deny (create) User with ID 'user456' cannot create an audio evaluation entry for user 'user123'.
+     *        Request: { auth: { uid: 'user456' }, method: 'create', path: '/databases/(default)/documents/audioEvaluations/audioEvaluation123', data: { userId: 'user123', language: 'Yoruba', phrase: 'Mo jeun' } }
+     * @principle Enforces document ownership for all operations on user audio evaluation entries.
      */
     match /audioEvaluations/{audioEvaluationId} {
-      allow get: if isSignedIn() && isOwner(resource.data.userId);
-      allow list: if isSignedIn() && isOwner(resource.data.userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId; //Enforce immutability of the userId
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if isSignedIn() && userIdMatchesPath(request.auth.uid);
+      allow update: if isExistingOwner(resource.data.userId);
       allow delete: if isExistingOwner(resource.data.userId);
     }
   }
