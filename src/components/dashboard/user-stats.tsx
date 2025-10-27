@@ -1,24 +1,30 @@
+'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Flame, Star, Trophy } from 'lucide-react';
-import { user } from '@/lib/data';
 
-export default function UserStats() {
+type UserStatsProps = {
+    points: number;
+    streak: number;
+    level: string;
+}
+
+export default function UserStats({ points, streak, level }: UserStatsProps) {
   const stats = [
     {
       icon: Star,
-      value: user.progress.totalPoints,
+      value: points,
       label: 'Total Points',
       color: 'text-yellow-500',
     },
     {
       icon: Flame,
-      value: user.progress.streak,
+      value: streak,
       label: 'Day Streak',
       color: 'text-red-500',
     },
     {
       icon: Trophy,
-      value: user.profile.level,
+      value: level,
       label: 'Current Level',
       color: 'text-green-500',
     },

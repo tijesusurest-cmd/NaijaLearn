@@ -1,4 +1,4 @@
-import type { User, Language, Lesson, Badge } from './types';
+import type { Language, Lesson, Badge } from './types';
 import { placeholderImages } from './placeholder-images.json';
 
 const getImageUrl = (id: string) => placeholderImages.find(p => p.id === id)?.imageUrl || '';
@@ -112,24 +112,6 @@ export const lessons: Lesson[] = [
   },
 ];
 
-export const user: User = {
-  userId: 'user123',
-  profile: {
-    name: 'Alex',
-    email: 'alex@example.com',
-    photoURL: getImageUrl('user-avatar-1'),
-    selectedLanguage: 'yoruba',
-    level: 'beginner',
-  },
-  progress: {
-    lessonsCompleted: ['yor-1'],
-    totalPoints: 150,
-    streak: 5,
-  },
-  achievements: {
-    badgesEarned: ['badge-beginner', 'badge-streak'],
-  },
-};
 
 export const badges: Badge[] = [
     {

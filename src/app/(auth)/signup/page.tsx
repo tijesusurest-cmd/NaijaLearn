@@ -10,7 +10,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -22,15 +21,15 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth, useUser } from '@/firebase';
-import {
-  initiateEmailSignUp,
-} from '@/firebase/non-blocking-login';
+import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { updateProfile } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -46,6 +45,7 @@ const formSchema = z.object({
 
 export default function SignupPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -70,30 +70,71 @@ export default function SignupPage() {
     setIsLoading(true);
     try {
       initiateEmailSignUp(auth, values.email, values.password);
-      // We don't await the creation, but listen for auth state change
-      // A local listener to update the profile once the user is created
+
       const unsubscribe = auth.onAuthStateChanged(async (newUser) => {
         if (newUser) {
-          unsubscribe(); // Stop listening
+          unsubscribe();
           try {
-            await updateProfile(newUser, { displayName: values.name });
-             // The main useUser hook will catch the new user and redirect
+            await updateProfile(newUser, { 
+                displayName: values.name,
+                photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
+            });
+
+            // Create user documents in Firestore
+            const userRef = doc(firestore, 'users', newUser.uid);
+            const userProgressRef = doc(firestore, 'userProgress', newUser.uid);
+            const gamificationRef = doc(firestore, 'gamification', newUser.uid);
+
+            setDocumentNonBlocking(userRef, {
+                name: values.name,
+                email: values.email,
+                photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
+                selectedLanguage: 'yoruba',
+                level: 'beginner'
+            }, { merge: true });
+
+            setDocumentNonBlocking(userProgressRef, {
+                userId: newUser.uid,
+                completedLessons: [],
+                learningPath: [],
+            }, { merge: true });
+            
+            setDocumentNonBlocking(gamificationRef, {
+                userId: newUser.uid,
+                points: 0,
+                streaks: 0,
+                badges: [],
+            }, { merge: true });
+
           } catch (profileError: any) {
-            console.error('Error updating profile:', profileError);
+            console.error('Error setting up user profile:', profileError);
             toast({
               variant: 'destructive',
-              title: 'Profile Update Failed',
-              description: profileError.message || 'Could not set your name.',
+              title: 'Profile Setup Failed',
+              description:
+                profileError.message || 'Could not set up your profile.',
             });
           } finally {
             setIsLoading(false);
           }
         }
       });
-      // Handle cases where user creation fails before onAuthStateChanged fires
-      // This is a bit tricky with non-blocking calls. We rely on global error handlers
-      // or specific listeners if more granular control is needed. For now, we'll
-      // assume success and let the auth listener handle the redirect.
+      
+      const creationTimeout = setTimeout(() => {
+        setIsLoading(false);
+        unsubscribe();
+        toast({
+          variant: "destructive",
+          title: "Sign Up Failed",
+          description: "Could not create account. The email might be in use."
+        })
+      }, 8000)
+
+      auth.onAuthStateChanged(newUser => {
+        if(newUser) clearTimeout(creationTimeout);
+      })
+
+
     } catch (error: any) {
       setIsLoading(false);
       toast({
@@ -186,8 +227,12 @@ export default function SignupPage() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4 mt-4">
-          <Button variant="outline" disabled>Google</Button>
-          <Button variant="outline" disabled>GitHub</Button>
+          <Button variant="outline" disabled>
+            Google
+          </Button>
+          <Button variant="outline" disabled>
+            GitHub
+          </Button>
         </div>
       </CardContent>
       <div className="mt-4 p-6 pt-0 text-center text-sm">

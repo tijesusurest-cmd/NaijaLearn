@@ -7,10 +7,17 @@ export type UserProfile = {
 };
 
 export type UserProgress = {
-  lessonsCompleted: string[];
-  totalPoints: number;
-  streak: number;
+  userId: string;
+  completedLessons: string[];
+  learningPath: string[];
 };
+
+export type Gamification = {
+    userId: string;
+    points: number;
+    streaks: number;
+    badges: string[];
+}
 
 export type User = {
   userId: string;
