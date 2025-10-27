@@ -10,26 +10,23 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import wav from 'wav';
 
 const PronunciationFeedbackInputSchema = z.object({
   audioDataUri: z
     .string()
     .describe(
-      'The audio data URI of the user speaking the phrase. Must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
+      "The audio data URI of the user speaking the phrase. Must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   phrase: z.string().describe('The phrase that the user is trying to pronounce.'),
   language: z.string().describe('The language of the phrase.'),
+  userTranscript: z.string().describe("The user's transcribed speech from the audio."),
 });
 export type PronunciationFeedbackInput = z.infer<typeof PronunciationFeedbackInputSchema>;
 
 const PronunciationFeedbackOutputSchema = z.object({
-  accuracy: z
-    .number()
-    .describe(
-      'The accuracy score of the pronunciation, ranging from 0 to 1, where 1 is perfect accuracy.'
-    ),
-  feedback: z.string().describe('Detailed feedback on the pronunciation, highlighting areas for improvement.'),
+    score: z.number().describe("A score from 0-100 representing the pronunciation accuracy."),
+    feedback: z.string().describe("A detailed explanation of what was wrong with the pronunciation."),
+    suggestion: z.string().describe("Actionable advice for how the user can improve their pronunciation."),
 });
 export type PronunciationFeedbackOutput = z.infer<typeof PronunciationFeedbackOutputSchema>;
 
@@ -43,23 +40,35 @@ const pronunciationFeedbackPrompt = ai.definePrompt({
   name: 'pronunciationFeedbackPrompt',
   input: {schema: PronunciationFeedbackInputSchema},
   output: {schema: PronunciationFeedbackOutputSchema},
-  prompt: `You are an AI language tutor specializing in pronunciation assessment. A language learner will provide you with an audio recording of themselves speaking a specific phrase in {{{language}}}. Your task is to provide detailed feedback on their pronunciation.
+  prompt: `
+You are a strict pronunciation evaluator for a Nigerian language learning app called NaijaLang.
 
-  Specifically, you should:
-  1.  Assess the accuracy of the learner's pronunciation of each word in the phrase "{{{phrase}}}" based on the audio data.
-  2.  Assign an overall accuracy score (0-1) to the pronunciation.
-  3.  Provide specific, actionable feedback, highlighting any mispronounced sounds or words and suggesting how the learner can improve.
+Your task:
+- Compare how the user pronounced the target phrase versus the correct pronunciation.
+- Focus on **phonetic accuracy**, **syllable clarity**, **tone**, and **stress**.
+- Be strict: if pronunciation differs noticeably, the score must drop below 60.
+- Don’t reward near misses with high scores.
 
-  Audio Data: {{media url=audioDataUri}}
+Return ONLY a JSON object (no explanations, no markdown) using this structure:
 
-  Ensure your feedback is clear, concise, and encouraging.
-  Return a JSON object that conforms to PronunciationFeedbackOutputSchema.
+{
+  "score": number (0–100),
+  "feedback": "string explaining what was wrong",
+  "suggestion": "string giving improvement advice"
+}
 
-  Example feedback:
-  {
-    "accuracy": 0.75,
-    "feedback": "Your pronunciation of \"{{phrase}}\" is generally good. However, you should focus on improving the \"r\" sound and also speak at a slightly lower volume to improve clarity."
-  }`,
+Scoring Rules:
+- 90–100 → Excellent (native-like pronunciation)
+- 70–89 → Good (minor phonetic errors)
+- 50–69 → Fair (several mispronounced syllables)
+- Below 50 → Poor (major or tonal mistakes)
+
+Now evaluate this pronunciation:
+
+Target phrase: "{{phrase}}"
+User said: "{{userTranscript}}"
+Audio Data: {{media url=audioDataUri}}
+`,
 });
 
 const pronunciationFeedbackFlow = ai.defineFlow(
