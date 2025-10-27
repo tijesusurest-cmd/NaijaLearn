@@ -57,9 +57,7 @@ export default function DashboardPage() {
         level={userData?.level || 'beginner'}
       />
 
-      <Suspense fallback={<RecommendedLessonsSkeleton />}>
-        {user && <RecommendedLessons userId={user.uid} />}
-      </Suspense>
+      {user && <RecommendedLessons userId={user.uid} />}
 
       <div>
         <h2 className="text-2xl font-bold font-headline tracking-tight mb-4">
