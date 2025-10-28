@@ -8,8 +8,9 @@ import Link from 'next/link';
 import { ArrowLeft, Clock, Check } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
-export default function LessonPage({ params }: { params: { lessonId: string } }) {
-  const lesson = lessons.find((l) => l.id === params.lessonId);
+export default async function LessonPage({ params }: { params: { lessonId: string } }) {
+  const resolvedParams = await params;
+  const lesson = lessons.find((l) => l.id === resolvedParams.lessonId);
 
   if (!lesson) {
     notFound();
