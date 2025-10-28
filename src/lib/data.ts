@@ -1,3 +1,4 @@
+
 import type { Language, Lesson, Badge } from './types';
 import { placeholderImages } from './placeholder-images.json';
 
@@ -53,6 +54,8 @@ export const lessons: Lesson[] = [
       speakingPractice: [
         { phrase: 'E kaaro, bawo ni?' },
         { phrase: 'A dupe, o daabo' },
+        { phrase: 'O dara' },
+        { phrase: 'Odabo' },
       ],
     },
   },
@@ -75,7 +78,12 @@ export const lessons: Lesson[] = [
           answer: 'Eelo ni?',
         },
       ],
-      speakingPractice: [{ phrase: 'Eelo ni iresi yii?' }],
+      speakingPractice: [
+        { phrase: 'Eelo ni iresi yii?' },
+        { phrase: 'Jowo, fun mi ni iresi' },
+        { phrase: 'O ti won ju' },
+        { phrase: 'E se' },
+      ],
     },
   },
   {
@@ -91,7 +99,12 @@ export const lessons: Lesson[] = [
     },
     exercises: {
       quizzes: [],
-      speakingPractice: [{ phrase: 'Kedu ka i mere?' }, { phrase: 'Aha m bu Ada' }],
+      speakingPractice: [
+        { phrase: 'Kedu ka i mere?' },
+        { phrase: 'Aha m bu Ada' },
+        { phrase: 'I si n\'ebe a?' },
+        { phrase: 'Ka omesia' },
+      ],
     },
   },
   {
@@ -107,7 +120,12 @@ export const lessons: Lesson[] = [
     },
     exercises: {
       quizzes: [],
-      speakingPractice: [{ phrase: 'Sannu, sunana Musa' }, { phrase: 'Wannan shine ubana' }],
+      speakingPractice: [
+        { phrase: 'Sannu, sunana Musa' },
+        { phrase: 'Wannan shine ubana' },
+        { phrase: 'Ina kwana?' },
+        { phrase: 'Sai anjima' },
+      ],
     },
   },
 ];

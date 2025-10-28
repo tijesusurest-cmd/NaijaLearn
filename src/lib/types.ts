@@ -1,3 +1,4 @@
+
 export type UserProfile = {
   name: string;
   email: string;
@@ -39,23 +40,27 @@ export type Skill = {
 
 export type Lesson = {
   id: string;
-  skillId: string;
-  languageId: 'yoruba' | 'igbo' | 'hausa';
-  level: number;
   title: string;
   description: string;
-  requirements: string[];
+  duration: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  languageId: 'yoruba' | 'igbo' | 'hausa';
   content: {
-    type: 'vocab' | 'listen' | 'speak' | 'translate';
-    text?: string;
-    audioUrl?: string;
-    phrase?: string;
-  }[];
+    imageUrl?: string;
+    text: string;
+  };
   exercises: {
-    quizzes: { question: string; options: string[]; answer: string }[];
-    speakingPractice: { phrase: string }[];
+      quizzes: {
+          question: string;
+          options: string[];
+          answer: string;
+      }[];
+      speakingPractice: {
+          phrase: string;
+      }[];
   };
 };
+
 
 export type Badge = {
   id: string;

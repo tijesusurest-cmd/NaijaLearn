@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -72,25 +73,46 @@
       "description": "Represents a single lesson within a skill, containing various exercises.",
       "properties": {
         "skillId": { "type": "string", "description": "The ID of the skill this lesson belongs to." },
-        "language": { "type": "string", "description": "The language of the lesson (e.g., yoruba, igbo)." },
+        "languageId": { "type": "string", "description": "The language of the lesson (e.g., yoruba, igbo)." },
         "level": { "type": "number", "description": "The level of the lesson within the skill." },
-        "requirements": { "type": "array", "items": { "type": "string" }, "description": "An array of lesson IDs that must be completed before this one." },
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "duration": {"type": "number"},
+        "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
         "content": {
-          "type": "array",
-          "description": "An array of exercise objects within the lesson.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "type": { "type": "string", "enum": ["vocab", "listen", "speak", "translate"] },
-              "text": { "type": "string" },
-              "audioUrl": { "type": "string", "format": "uri" },
-              "phrase": { "type": "string" }
+          "type": "object",
+          "properties": {
+            "imageUrl": {"type": "string", "format": "uri"},
+            "text": {"type": "string"}
+          }
+        },
+        "exercises": {
+          "type": "object",
+          "properties": {
+            "quizzes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "question": {"type": "string"},
+                  "options": {"type": "array", "items": {"type": "string"}},
+                  "answer": {"type": "string"}
+                }
+              }
             },
-            "required": ["type"]
+            "speakingPractice": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "phrase": {"type": "string"}
+                }
+              }
+            }
           }
         }
       },
-      "required": ["skillId", "language", "level", "content"]
+      "required": ["skillId", "languageId", "level", "title"]
     },
     "UserProgress": {
       "title": "UserProgress",
