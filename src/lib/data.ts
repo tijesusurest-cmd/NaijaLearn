@@ -170,6 +170,48 @@ export const lessons: Lesson[] = [
       ],
     },
   },
+   {
+    id: 'yor-7',
+    languageId: 'yoruba',
+    title: 'Common Animals',
+    description: 'Learn the Yoruba names for common animals.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Discover the names of animals you might see around you. "Aja" is dog, "Ologbo" is cat.',
+      imageUrl: getImageUrl('lesson-animals'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'Aja kan' },
+        { phrase: 'Ologbo meji' },
+        { phrase: 'Adie nla' },
+        { phrase: 'Eja wewe' },
+      ],
+    },
+  },
+  {
+    id: 'yor-8',
+    languageId: 'yoruba',
+    title: 'Clothing Items',
+    description: 'Learn words for items of clothing.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Learn to name what you wear. "Buba" is a top or blouse, "Sokoto" are trousers.',
+      imageUrl: getImageUrl('lesson-clothing'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'Mo wo buba' },
+        { phrase: 'Sokoto mi' },
+        { phrase: 'Bata dudu' },
+        { phrase: 'Fila pupa' },
+      ],
+    },
+  },
   {
     id: 'igb-1',
     languageId: 'igbo',
