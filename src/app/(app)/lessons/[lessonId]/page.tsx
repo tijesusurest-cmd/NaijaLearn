@@ -8,7 +8,7 @@ import Image from 'next/image';
 import PronunciationPractice from '@/components/lessons/pronunciation-practice';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { ArrowLeft, Check, X, ArrowRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { useState, use } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -22,7 +22,7 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const { lessonId } = use(params);
+  const { lessonId } = params;
   const lesson = lessons.find((l) => l.id === lessonId);
 
   if (!lesson) {
@@ -46,12 +46,20 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   };
 
   const advanceStep = () => {
+    setShowResult(false);
     if(step < exercises.length - 1) {
         setStep(step + 1);
     } else {
         // End of lesson
         toast({ title: "Lesson Complete!", description: "Great job! You've finished this lesson." });
         router.push('/dashboard');
+    }
+  }
+  
+  const handlePrevious = () => {
+    setShowResult(false);
+    if(step > 0) {
+      setStep(step - 1);
     }
   }
 
@@ -61,7 +69,6 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   }
 
   const handleSkip = () => {
-    setShowResult(false); // Hide result footer if it was open
     advanceStep();
     toast({
         title: 'Skipped',
@@ -100,8 +107,11 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
             </motion.div>
         </AnimatePresence>
          {!showResult && (
-            <div className="w-full pt-4">
-                 <Button variant="ghost" className="w-full text-muted-foreground" onClick={handleSkip}>
+            <div className="w-full pt-4 flex justify-center gap-4">
+                 <Button variant="ghost" className="text-muted-foreground" onClick={handlePrevious} disabled={step === 0}>
+                    Previous
+                 </Button>
+                 <Button variant="ghost" className="text-muted-foreground" onClick={handleSkip}>
                     Skip
                  </Button>
             </div>
