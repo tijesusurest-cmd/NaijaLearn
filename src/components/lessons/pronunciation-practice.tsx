@@ -18,7 +18,7 @@ import {
   Volume2,
   RotateCw,
 } from 'lucide-react';
-import { evaluateAndSaveSpeech } from '@/lib/actions';
+import { evaluateAndSaveSpeech, getAudioForText } from '@/lib/actions';
 import { Progress } from '../ui/progress';
 import { cn } from '@/lib/utils';
 import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedback';
@@ -34,6 +34,8 @@ type PronunciationPracticeProps = {
 };
 
 type Status = 'idle' | 'recording' | 'evaluating' | 'complete' | 'error';
+type SpeakingStatus = 'idle' | 'loading' | 'speaking';
+
 
 export default function PronunciationPractice({
   phrase,
@@ -42,6 +44,7 @@ export default function PronunciationPractice({
 }: PronunciationPracticeProps) {
   const { user } = useUser();
   const [status, setStatus] = useState<Status>('idle');
+  const [speakingStatus, setSpeakingStatus] = useState<SpeakingStatus>('idle');
   const [feedback, setFeedback] = useState<PronunciationFeedbackOutput | null>(
     null
   );
@@ -49,62 +52,46 @@ export default function PronunciationPractice({
     null
   );
   const [hasPermission, setHasPermission] = useState(true);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+
   const audioChunks = useRef<Blob[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    // Ensure that speech synthesis is cancelled when the component unmounts
+    // Cleanup audio object URL on unmount
     return () => {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
       if (mediaRecorder) {
         mediaRecorder.stream.getTracks().forEach((track) => track.stop());
       }
-    };
-  }, [mediaRecorder]);
-
-  const handleSpeak = () => {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      const utterance = new SpeechSynthesisUtterance(phrase);
-      const langCode =
-        language === 'yoruba'
-          ? 'yo-NG'
-          : language === 'igbo'
-          ? 'ig-NG'
-          : 'ha-NG';
-      utterance.lang = langCode;
-      utterance.rate = 0.9;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-
-      // Voice selection logic
-      const voices = window.speechSynthesis.getVoices();
-      const nativeVoice = 
-        voices.find(v => v.lang === langCode && v.localService) || // Prefer local native voice
-        voices.find(v => v.lang === langCode) ||
-        voices.find(v => v.lang.startsWith(langCode.split('-')[0]) && v.localService) ||
-        voices.find(v => v.lang.startsWith(langCode.split('-')[0])) ||
-        voices.find(v => v.lang.includes('NG')); // Fallback to any Nigerian voice
-      
-      if (nativeVoice) {
-        utterance.voice = nativeVoice;
-      } else {
-        console.warn(`No native voice found for ${langCode}. Using default.`);
-        // Here you could implement the fallback to Gemini TTS if needed.
+      if (audioUrl) {
+          URL.revokeObjectURL(audioUrl);
       }
-      
-      window.speechSynthesis.cancel(); // Clear any previous utterances
-      window.speechSynthesis.speak(utterance);
+    };
+  }, [mediaRecorder, audioUrl]);
 
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'TTS Not Supported',
-        description: 'Your browser does not support text-to-speech.',
-      });
+  const handleSpeak = async () => {
+    if (speakingStatus !== 'idle') return;
+
+    setSpeakingStatus('loading');
+    try {
+        const audioDataUri = await getAudioForText(phrase);
+        setAudioUrl(audioDataUri);
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'TTS Failed',
+            description: 'Could not generate audio for this phrase.',
+        });
+        setSpeakingStatus('idle');
     }
   };
+
+  useEffect(() => {
+    if (audioUrl && audioRef.current) {
+        audioRef.current.play().catch(e => console.error("Audio play failed", e));
+    }
+  }, [audioUrl]);
 
   const startRecording = async () => {
     try {
@@ -201,13 +188,24 @@ export default function PronunciationPractice({
       </CardHeader>
       <CardContent className="space-y-6 text-center">
         <div className="flex items-center justify-center gap-4">
-          <Button variant="outline" size="icon" onClick={handleSpeak}>
-            <Volume2 className="h-5 w-5" />
+          <Button variant="outline" size="icon" onClick={handleSpeak} disabled={speakingStatus !== 'idle'}>
+            {speakingStatus === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5" />}
           </Button>
           <p className="text-xl md:text-2xl font-semibold font-headline text-primary">
             "{phrase}"
           </p>
         </div>
+        
+        {audioUrl && (
+            <audio 
+                ref={audioRef}
+                src={audioUrl} 
+                onPlay={() => setSpeakingStatus('speaking')}
+                onEnded={() => setSpeakingStatus('idle')}
+                className="hidden"
+            />
+        )}
+
 
         <AnimatePresence mode="wait">
           {status === 'idle' && (

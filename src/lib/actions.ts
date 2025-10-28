@@ -7,6 +7,7 @@ import type { Lesson } from "./types";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore/lite';
 import { initializeFirebase } from "@/firebase/server-actions";
 import { getAuth } from "firebase/auth";
+import { textToSpeech } from "@/ai/flows/text-to-speech";
 
 // Initialize server-side Firebase
 const { firestore } = initializeFirebase();
@@ -98,5 +99,15 @@ export async function evaluateAndSaveSpeech(
             feedback: "Could not connect to the evaluation service. This is mock feedback.",
             suggestion: "Try to articulate the words more clearly next time."
         };
+    }
+}
+
+export async function getAudioForText(text: string): Promise<string> {
+    try {
+        const result = await textToSpeech(text);
+        return result.media;
+    } catch (error) {
+        console.error("Error generating audio:", error);
+        throw new Error("Failed to generate audio.");
     }
 }
