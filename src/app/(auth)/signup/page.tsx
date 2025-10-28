@@ -68,6 +68,10 @@ const setupNewUser = async (firestore: any, user: User) => {
             photoURL: user.photoURL || placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
             selectedLanguage: null,
             level: null,
+            preferences: {
+              motivation: [],
+              dailyGoal: ''
+            }
         };
         await setDoc(userRef, userData, { merge: true });
 
