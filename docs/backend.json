@@ -125,15 +125,16 @@
     "PronunciationScore": {
         "title": "PronunciationScore",
         "type": "object",
-        "description": "Stores the result of a single pronunciation evaluation.",
+        "description": "Stores the result of a single pronunciation evaluation for a specific word or phrase.",
         "properties": {
             "userId": {"type": "string"},
-            "phrase": {"type": "string"},
-            "score": {"type": "number"},
+            "word": {"type": "string"},
+            "accuracy": {"type": "number"},
+            "attempts": {"type": "number"},
             "feedback": {"type": "string"},
             "timestamp": {"type": "string", "format": "date-time"}
         },
-        "required": ["userId", "phrase", "score", "timestamp"]
+        "required": ["userId", "word", "accuracy", "timestamp"]
     }
   },
   "auth": {
@@ -180,17 +181,17 @@
         }
       },
       {
+        "path": "/userProgress/{userId}/pronunciationScores/{wordId}",
+        "definition": {
+            "schema": { "$ref": "#/backend/entities/PronunciationScore" },
+            "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
+        }
+      },
+      {
         "path": "/gamification/{userId}",
         "definition": {
           "schema": { "$ref": "#/backend/entities/Gamification" },
           "description": "Stores user-specific gamification data like XP, streaks, and badges."
-        }
-      },
-      {
-        "path": "/pronunciationScores/{userId}/{scoreId}",
-        "definition": {
-            "schema": { "$ref": "#/backend/entities/PronunciationScore" },
-            "description": "Stores individual pronunciation scores for a user."
         }
       }
     ]

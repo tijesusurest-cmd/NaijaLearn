@@ -1,11 +1,12 @@
 'use server';
 
 import { getPersonalizedLessonRecommendations } from "@/ai/flows/personalized-lesson-recommendations";
-import { getPronunciationFeedback } from "@/ai/flows/pronunciation-feedback";
+import { getPronunciationFeedback, type PronunciationFeedbackOutput } from "@/ai/flows/pronunciation-feedback";
 import { lessons } from "./data";
 import type { Lesson } from "./types";
-import { getFirestore, doc, getDoc } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore/lite';
 import { initializeFirebase } from "@/firebase/server-actions";
+import { getAuth } from "firebase/auth";
 
 // Initialize server-side Firebase
 const { firestore } = initializeFirebase();
@@ -58,25 +59,43 @@ export async function fetchRecommendedLessons(userId: string) {
   }
 }
 
-export async function evaluateSpeech(audioDataUri: string, phrase: string, language: string) {
-    // In a real app, you would also have a speech-to-text service to get the transcript.
-    // We will use a placeholder for now.
-    const userTranscript = "User's transcribed speech";
+export async function evaluateAndSaveSpeech(
+    userId: string,
+    audioDataUri: string,
+    phrase: string,
+    language: string
+): Promise<PronunciationFeedbackOutput> {
+    // In a real app, a speech-to-text service would provide the transcript.
+    const userTranscript = "User's transcribed speech (placeholder)";
 
     try {
         const feedback = await getPronunciationFeedback({
             audioDataUri,
             phrase,
             language,
-            userTranscript: userTranscript
+            userTranscript
         });
+
+        // Save the score to Firestore
+        const scoreRef = collection(firestore, `userProgress/${userId}/pronunciationScores`);
+        await addDoc(scoreRef, {
+            userId,
+            word: phrase,
+            accuracy: feedback.score,
+            feedback: feedback.feedback,
+            attempts: 1, // In a real app, you'd increment this
+            timestamp: serverTimestamp()
+        });
+        
+        // TODO: Add logic to award XP and update badges if score is high
+
         return feedback;
     } catch (error) {
-        console.error("Error getting pronunciation feedback:", error);
-        // Return mock feedback on error, but with a more realistic score for demo
+        console.error("Error in evaluateAndSaveSpeech:", error);
+        // Return mock feedback on error to ensure UI doesn't break
         return {
-            score: Math.floor(Math.random() * (95 - 60 + 1)) + 60, // Random score between 60 and 95
-            feedback: "Could not connect to the evaluation service. This is mock feedback. Your pronunciation seems okay, but keep practicing the vowel sounds.",
+            score: Math.floor(Math.random() * (95 - 60 + 1)) + 60,
+            feedback: "Could not connect to the evaluation service. This is mock feedback.",
             suggestion: "Try to articulate the words more clearly next time."
         };
     }
