@@ -21,14 +21,20 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth, useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
-import { initiateEmailSignUp, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
+import { useAuth, useUser, useFirestore } from '@/firebase';
+import { 
+  getAuth,
+  createUserWithEmailAndPassword,
+  updateProfile,
+  signInWithPopup,
+  GoogleAuthProvider,
+  User,
+} from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { updateProfile } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { placeholderImages } from '@/lib/placeholder-images.json';
 import { GoogleIcon } from '@/components/icons/google';
 
@@ -45,7 +51,7 @@ const formSchema = z.object({
 });
 
 // Function to set up a new user profile in Firestore
-const setupNewUser = async (firestore: any, user: any) => {
+const setupNewUser = async (firestore: any, user: User) => {
     if (!user) return;
 
     const userRef = doc(firestore, 'users', user.uid);
@@ -56,27 +62,30 @@ const setupNewUser = async (firestore: any, user: any) => {
         const userProgressRef = doc(firestore, 'userProgress', user.uid);
         const gamificationRef = doc(firestore, 'gamification', user.uid);
 
-        setDocumentNonBlocking(userRef, {
+        const userData = {
             name: user.displayName,
             email: user.email,
             photoURL: user.photoURL || placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
             selectedLanguage: null,
-            level: null
-        }, { merge: true });
+            level: null,
+        };
+        await setDoc(userRef, userData, { merge: true });
 
-        setDocumentNonBlocking(userProgressRef, {
+        const userProgressData = {
             userId: user.uid,
             completedLessons: [],
             hearts: 5,
             learningPath: [],
-        }, { merge: true });
+        };
+        await setDoc(userProgressRef, userProgressData, { merge: true });
         
-        setDocumentNonBlocking(gamificationRef, {
+        const gamificationData = {
             userId: user.uid,
             points: 0,
             streaks: 0,
             badges: [],
-        }, { merge: true });
+        };
+        await setDoc(gamificationRef, gamificationData, { merge: true });
     }
 };
 
@@ -99,78 +108,76 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      router.push('/onboarding');
-    }
-  }, [user, isUserLoading, router]);
-
-  useEffect(() => {
-    if(auth) {
-      const unsubscribe = auth.onAuthStateChanged(async (newUser) => {
-        if(newUser) {
-          await setupNewUser(firestore, newUser);
+      // Check if user has completed onboarding before redirecting
+      const checkOnboarding = async () => {
+        if (firestore && user) {
+          const userRef = doc(firestore, 'users', user.uid);
+          const userSnap = await getDoc(userRef);
+          if (userSnap.exists() && userSnap.data().selectedLanguage) {
+            router.push('/dashboard');
+          } else {
+            router.push('/onboarding');
+          }
         }
-      });
-      return () => unsubscribe();
+      };
+      checkOnboarding();
     }
-  }, [auth, firestore]);
+  }, [user, isUserLoading, router, firestore]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    try {
-      initiateEmailSignUp(auth, values.email, values.password);
-
-      const unsubscribe = auth.onAuthStateChanged(async (newUser) => {
-        if (newUser) {
-          unsubscribe();
-          try {
-            await updateProfile(newUser, { 
-                displayName: values.name,
-                photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
-            });
-            
-          } catch (profileError: any) {
-            console.error('Error setting up user profile:', profileError);
-            toast({
-              variant: 'destructive',
-              title: 'Profile Setup Failed',
-              description:
-                profileError.message || 'Could not set up your profile.',
-            });
-          } finally {
-            setIsLoading(false);
-          }
-        }
-      });
-      
-      const creationTimeout = setTimeout(() => {
+    if (!auth) {
+        toast({ variant: 'destructive', title: 'Authentication service not available.'});
         setIsLoading(false);
-        unsubscribe();
-        toast({
-          variant: "destructive",
-          title: "Sign Up Failed",
-          description: "Could not create account. The email might be in use."
-        })
-      }, 8000)
+        return;
+    }
 
-      auth.onAuthStateChanged(newUser => {
-        if(newUser) clearTimeout(creationTimeout);
-      })
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const newUser = userCredential.user;
 
+      await updateProfile(newUser, { 
+          displayName: values.name,
+          photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
+      });
+
+      // Manually call setupNewUser because onAuthStateChanged might not be fast enough
+      await setupNewUser(firestore, newUser);
+
+      // No need to setIsLoading(false) here, the useEffect will handle the redirect.
 
     } catch (error: any) {
       setIsLoading(false);
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description:
-          error.message || 'An unexpected error occurred. Please try again.',
+        description: error.code === 'auth/email-already-in-use' 
+            ? 'This email is already in use. Please log in.' 
+            : (error.message || 'An unexpected error occurred. Please try again.'),
       });
     }
   }
 
-  const handleGoogleSignIn = () => {
-    initiateGoogleSignIn(auth);
-    // The useEffect with onAuthStateChanged will handle the user setup
+  const handleGoogleSignIn = async () => {
+    if (!auth || !firestore) {
+        toast({ variant: 'destructive', title: 'Service not available.'});
+        return;
+    }
+    setIsLoading(true);
+    const provider = new GoogleAuthProvider();
+    try {
+        const result = await signInWithPopup(auth, provider);
+        // This will trigger the onAuthStateChanged in useUser and the useEffect above
+        // which will then call setupNewUser if needed and redirect.
+        await setupNewUser(firestore, result.user);
+    } catch (error: any) {
+        setIsLoading(false);
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: error.message || "Could not sign in with Google."
+        });
+    }
   };
 
   if (isUserLoading || user) {
@@ -254,7 +261,8 @@ export default function SignupPage() {
           </div>
         </div>
         <div className="grid grid-cols-1 gap-4 mt-4">
-           <Button variant="outline" onClick={handleGoogleSignIn}>
+           <Button variant="outline" onClick={handleGoogleSignIn} disabled={isLoading}>
+             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             <GoogleIcon className="mr-2 h-4 w-4" />
             Google
           </Button>

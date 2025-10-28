@@ -29,31 +29,28 @@
           "description": "The user's current learning level."
         },
         "preferences": {
-            "type": "object",
-            "description": "User's onboarding preferences.",
-            "properties": {
-                "motivation": {
-                    "type": "array",
-                    "items": {"type": "string"}
-                },
-                "dailyGoal": {"type": "string"}
-            }
+          "type": "object",
+          "description": "User's onboarding preferences.",
+          "properties": {
+            "motivation": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "dailyGoal": { "type": "string" }
+          }
         }
       },
-      "required": [
-        "email",
-        "name"
-      ]
+      "required": ["email", "name"]
     },
-     "UserCourse": {
+    "UserCourse": {
       "title": "UserCourse",
       "type": "object",
       "description": "Stores the user's personalized course path.",
       "properties": {
-        "language": {"type": "string"},
-        "pathLevel": {"type": "number"},
-        "recommendedSkills": {"type": "array", "items": {"type": "string"}},
-        "startingSkill": {"type": "string"}
+        "language": { "type": "string" },
+        "pathLevel": { "type": "number" },
+        "recommendedSkills": { "type": "array", "items": { "type": "string" } },
+        "startingSkill": { "type": "string" }
       },
       "required": ["language"]
     },

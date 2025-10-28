@@ -28,6 +28,8 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { GoogleIcon } from '@/components/icons/google';
+import { doc, getDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -40,6 +42,7 @@ const formSchema = z.object({
 
 export default function LoginPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -54,44 +57,58 @@ export default function LoginPage() {
   });
 
   useEffect(() => {
-    if (!isUserLoading && user) {
-      router.push('/dashboard');
+    if (!isUserLoading && user && firestore) {
+      const checkOnboarding = async () => {
+        const userRef = doc(firestore, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+        if (userSnap.exists() && userSnap.data().selectedLanguage) {
+          router.push('/dashboard');
+        } else {
+          router.push('/onboarding');
+        }
+      };
+      checkOnboarding();
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, firestore]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+    if (!auth) {
+        toast({ variant: 'destructive', title: 'Authentication service not ready.' });
+        setIsLoading(false);
+        return;
+    }
     try {
-      initiateEmailSignIn(auth, values.email, values.password);
-      // Non-blocking call. We'll rely on the `useUser` hook to detect
-      // the auth state change and trigger the redirect in the useEffect.
-      // We can add a local listener if we need to know about login *failure*.
-       const unsubscribe = auth.onAuthStateChanged((newUser) => {
-         unsubscribe(); // We only need this once to know the result
-         setIsLoading(false);
-         if (!newUser) {
-            toast({
-              variant: 'destructive',
-              title: 'Login Failed',
-              description: 'Incorrect email or password. Please try again.',
-            });
-         }
-       });
-
+      await initiateEmailSignIn(auth, values.email, values.password);
+      // The useEffect will handle redirection.
     } catch (error: any) {
       setIsLoading(false);
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description:
-          error.message || 'An unexpected error occurred. Please try again.',
+        description: 'Incorrect email or password. Please try again.',
       });
     }
   }
 
-  const handleGoogleSignIn = () => {
-    initiateGoogleSignIn(auth);
-    // The useUser hook will handle the redirect on successful login
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    if (!auth) {
+        toast({ variant: 'destructive', title: 'Authentication service not ready.' });
+        setIsLoading(false);
+        return;
+    }
+    try {
+        await initiateGoogleSignIn(auth);
+        // The useEffect will handle redirection.
+    } catch (error: any) {
+        setIsLoading(false);
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: "Could not sign in with Google. Please try again."
+        });
+    }
   }
   
   if (isUserLoading || user) {
@@ -144,9 +161,7 @@ export default function LoginPage() {
               )}
             />
             <Button type="submit" className="w-full" disabled={isLoading}>
-               {isLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : null}
+               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign In
             </Button>
           </form>
@@ -162,7 +177,8 @@ export default function LoginPage() {
           </div>
         </div>
         <div className="grid grid-cols-1 gap-4 mt-4">
-          <Button variant="outline" onClick={handleGoogleSignIn}>
+          <Button variant="outline" onClick={handleGoogleSignIn} disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             <GoogleIcon className="mr-2 h-4 w-4" />
             Google
           </Button>

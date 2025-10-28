@@ -2,8 +2,8 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useUser, useFirestore } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import LanguageSelection from '@/components/onboarding/language-selection';
@@ -11,6 +11,7 @@ import Motivation from '@/components/onboarding/motivation';
 import ProficiencyLevel from '@/components/onboarding/proficiency-level';
 import GoalSetting from '@/components/onboarding/goal-setting';
 import Welcome from '@/components/onboarding/welcome';
+import { useToast } from '@/hooks/use-toast';
 
 const totalSteps = 5;
 
@@ -18,6 +19,7 @@ export default function OnboardingPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
 
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -59,26 +61,31 @@ export default function OnboardingPage() {
 
       try {
         // Save preferences to the user's document
-        updateDocumentNonBlocking(userRef, {
+        await setDoc(userRef, {
             selectedLanguage: finalData.language,
             level: finalData.level,
             preferences: {
               motivation: finalData.motivation,
               dailyGoal: finalData.dailyGoal,
             }
-        });
+        }, { merge: true });
 
         // Create the user's course path
-        updateDocumentNonBlocking(userCourseRef, {
+        await setDoc(userCourseRef, {
             language: finalData.language,
-            pathLevel: finalData.level === 'beginner' ? 1 : 3,
+            pathLevel: finalData.level === 'beginner' ? 1 : (finalData.level === 'intermediate' ? 2 : 3),
             recommendedSkills: ['greetings', 'family', 'numbers'], // Mock data for now
             startingSkill: 'greetings'
-        });
+        }, { merge: true });
 
         setStep(step + 1); // Move to welcome screen
-      } catch (error) {
+      } catch (error: any) {
         console.error('Failed to save onboarding data:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Onboarding Failed',
+            description: 'Could not save your preferences. Please try again.',
+        });
       } finally {
         setIsSaving(false);
       }

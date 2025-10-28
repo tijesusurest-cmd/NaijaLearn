@@ -36,13 +36,13 @@ export default function Motivation({ onNext }: MotivationProps) {
         {motivations.map((motivation) => (
           <div
             key={motivation}
-            className="flex items-center space-x-3 p-4 border-2 rounded-xl hover:bg-primary/10 data-[state=checked]:border-primary"
+            className="flex items-center space-x-3 p-4 border-2 rounded-xl hover:bg-primary/10 data-[state=checked]:border-primary cursor-pointer"
             data-state={selected.includes(motivation) ? 'checked' : 'unchecked'}
+            onClick={() => handleToggle(motivation)}
           >
             <Checkbox
               id={motivation}
               checked={selected.includes(motivation)}
-              onCheckedChange={() => handleToggle(motivation)}
               className="h-6 w-6"
             />
             <Label htmlFor={motivation} className="text-lg w-full cursor-pointer">

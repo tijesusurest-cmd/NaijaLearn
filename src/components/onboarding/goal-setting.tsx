@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const goals = [
   { id: 'casual', title: 'Casual', description: '5 mins/day' },
@@ -46,13 +47,4 @@ export default function GoalSetting({ onNext, isSaving }: GoalSettingProps) {
       </Button>
     </div>
   );
-}
-
-// cn function needs to be available in this file scope. 
-// Assuming it exists in a utils file like this.
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
 }
