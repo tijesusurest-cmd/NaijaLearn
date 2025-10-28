@@ -1,3 +1,4 @@
+
 'use client';
 
 import { lessons } from '@/lib/data';
@@ -14,7 +15,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
-export default function LessonPage({ params }: { params: Promise<{ lessonId: string }> }) {
+export default function LessonPage({ params }: { params: { lessonId: string } }) {
   const router = useRouter();
   const { toast } = useToast();
   const [step, setStep] = useState(0);
@@ -31,7 +32,7 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
   const exercises = lesson.exercises.speakingPractice;
   const currentExercise = exercises[step];
   
-  const progress = Math.round(((step + 1) / exercises.length) * 100);
+  const progress = Math.round(((step) / exercises.length) * 100);
 
   const handleCheck = (correct: boolean, score: number) => {
       setIsCorrect(correct);
@@ -44,8 +45,7 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
       });
   };
 
-  const handleContinue = () => {
-    setShowResult(false);
+  const advanceStep = () => {
     if(step < exercises.length - 1) {
         setStep(step + 1);
     } else {
@@ -53,6 +53,20 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
         toast({ title: "Lesson Complete!", description: "Great job! You've finished this lesson." });
         router.push('/dashboard');
     }
+  }
+
+  const handleContinue = () => {
+    setShowResult(false);
+    advanceStep();
+  }
+
+  const handleSkip = () => {
+    setShowResult(false); // Hide result footer if it was open
+    advanceStep();
+    toast({
+        title: 'Skipped',
+        description: `Moving to the next item.`,
+    });
   }
 
   return (
@@ -66,7 +80,7 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
             <Progress value={progress} className="h-4 flex-1" />
        </div>
        
-      <div className="flex-grow flex flex-col justify-center items-center text-center space-y-8">
+      <div className="flex-grow flex flex-col justify-center items-center text-center space-y-4">
         <AnimatePresence mode="wait">
             <motion.div
                 key={step}
@@ -87,6 +101,13 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
                 )}
             </motion.div>
         </AnimatePresence>
+         {!showResult && (
+            <div className="w-full pt-4">
+                 <Button variant="ghost" className="w-full text-muted-foreground" onClick={handleSkip}>
+                    Skip
+                 </Button>
+            </div>
+        )}
       </div>
       
       <AnimatePresence>
