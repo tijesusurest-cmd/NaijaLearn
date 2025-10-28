@@ -60,20 +60,20 @@ const setupNewUser = async (firestore: any, user: any) => {
             name: user.displayName,
             email: user.email,
             photoURL: user.photoURL || placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
-            selectedLanguage: 'yoruba',
-            level: 'beginner'
+            selectedLanguage: null,
+            level: null
         }, { merge: true });
 
         setDocumentNonBlocking(userProgressRef, {
             userId: user.uid,
             completedLessons: [],
-            hearts: 5, // Start with 5 hearts
+            hearts: 5,
             learningPath: [],
         }, { merge: true });
         
         setDocumentNonBlocking(gamificationRef, {
             userId: user.uid,
-            points: 0, // Start with 0 XP
+            points: 0,
             streaks: 0,
             badges: [],
         }, { merge: true });
@@ -99,7 +99,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      router.push('/dashboard');
+      router.push('/onboarding');
     }
   }, [user, isUserLoading, router]);
 

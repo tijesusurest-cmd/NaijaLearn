@@ -1,0 +1,130 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Loader2 } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import LanguageSelection from '@/components/onboarding/language-selection';
+import Motivation from '@/components/onboarding/motivation';
+import ProficiencyLevel from '@/components/onboarding/proficiency-level';
+import GoalSetting from '@/components/onboarding/goal-setting';
+import Welcome from '@/components/onboarding/welcome';
+
+const totalSteps = 5;
+
+export default function OnboardingPage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const router = useRouter();
+
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState({
+    language: '',
+    motivation: [] as string[],
+    level: '',
+    dailyGoal: '',
+  });
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin" />
+      </div>
+    );
+  }
+
+  const handleNext = (data: Partial<typeof formData>) => {
+    setFormData((prev) => ({ ...prev, ...data }));
+    setStep((prev) => prev + 1);
+  };
+
+  const handleFinish = async (data: Partial<typeof formData>) => {
+    const finalData = { ...formData, ...data };
+    setFormData(finalData);
+    setIsSaving(true);
+    
+    if (user && firestore) {
+      const userRef = doc(firestore, 'users', user.uid);
+      const userCourseRef = doc(firestore, 'userCourses', user.uid);
+
+      try {
+        // Save preferences to the user's document
+        updateDocumentNonBlocking(userRef, {
+            selectedLanguage: finalData.language,
+            level: finalData.level,
+            preferences: {
+              motivation: finalData.motivation,
+              dailyGoal: finalData.dailyGoal,
+            }
+        });
+
+        // Create the user's course path
+        updateDocumentNonBlocking(userCourseRef, {
+            language: finalData.language,
+            pathLevel: finalData.level === 'beginner' ? 1 : 3,
+            recommendedSkills: ['greetings', 'family', 'numbers'], // Mock data for now
+            startingSkill: 'greetings'
+        });
+
+        setStep(step + 1); // Move to welcome screen
+      } catch (error) {
+        console.error('Failed to save onboarding data:', error);
+      } finally {
+        setIsSaving(false);
+      }
+    }
+  };
+
+
+  const progress = (step / totalSteps) * 100;
+
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return <LanguageSelection onNext={handleNext} />;
+      case 2:
+        return <Motivation onNext={handleNext} />;
+      case 3:
+        return <ProficiencyLevel onNext={handleNext} />;
+      case 4:
+        return <GoalSetting onNext={handleFinish} isSaving={isSaving} />;
+      case 5:
+        return <Welcome user={user} />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="flex h-screen flex-col items-center justify-center bg-background p-4">
+      <div className="w-full max-w-lg">
+        {step < totalSteps && (
+           <div className="mb-8">
+              <Progress value={progress} className="h-2" />
+           </div>
+        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.3 }}
+          >
+            {renderStep()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

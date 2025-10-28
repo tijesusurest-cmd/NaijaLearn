@@ -80,7 +80,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <footer className="sticky bottom-0 w-full bg-background border-t md:hidden">
             <nav className="flex justify-around items-center h-16">
                 {menuItems.map((item) => {
-                    const isActive = pathname === item.href;
+                    const isActive = pathname.startsWith(item.href);
                     return (
                         <Link href={item.href} key={item.href} className="relative flex flex-col items-center justify-center text-muted-foreground hover:text-primary transition-colors">
                             <item.icon className={cn("h-6 w-6", isActive && "text-primary")} />

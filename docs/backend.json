@@ -22,18 +22,40 @@
         },
         "selectedLanguage": {
           "type": "string",
-          "description": "The language the user has selected to learn (e.g., Yoruba, Igbo, Hausa).",
-          "format": "string"
+          "description": "The language the user has selected to learn (e.g., Yoruba, Igbo, Hausa)."
         },
         "level": {
           "type": "string",
           "description": "The user's current learning level."
+        },
+        "preferences": {
+            "type": "object",
+            "description": "User's onboarding preferences.",
+            "properties": {
+                "motivation": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                },
+                "dailyGoal": {"type": "string"}
+            }
         }
       },
       "required": [
         "email",
         "name"
       ]
+    },
+     "UserCourse": {
+      "title": "UserCourse",
+      "type": "object",
+      "description": "Stores the user's personalized course path.",
+      "properties": {
+        "language": {"type": "string"},
+        "pathLevel": {"type": "number"},
+        "recommendedSkills": {"type": "array", "items": {"type": "string"}},
+        "startingSkill": {"type": "string"}
+      },
+      "required": ["language"]
     },
     "Skill": {
       "title": "Skill",
@@ -130,6 +152,13 @@
         "definition": {
           "schema": { "$ref": "#/backend/entities/User" },
           "description": "Stores public user profile information."
+        }
+      },
+       {
+        "path": "/userCourses/{userId}",
+        "definition": {
+          "schema": { "$ref": "#/backend/entities/UserCourse" },
+          "description": "Stores the user's personalized course path."
         }
       },
       {
