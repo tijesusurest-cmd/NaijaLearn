@@ -4,28 +4,15 @@ import { useState, useRef, useEffect } from 'react';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mic, Loader2, StopCircle, AlertTriangle } from 'lucide-react';
+import { Mic, Loader2, StopCircle, AlertTriangle, Volume2 } from 'lucide-react';
 import { evaluateSpeech } from '@/lib/actions';
-import { Progress as OriginalProgress } from '../ui/progress';
+import { Progress } from '../ui/progress';
 import { cn } from '@/lib/utils';
 import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedback';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { motion } from 'framer-motion';
 
-// Define a custom Progress component that accepts an indicatorClassName
-const ProgressWithIndicator = React.forwardRef<
-  React.ElementRef<typeof OriginalProgress>,
-  React.ComponentPropsWithoutRef<typeof OriginalProgress> & { indicatorClassName?: string }
->(({ className, value, indicatorClassName, ...props }, ref) => (
-  <OriginalProgress
-    ref={ref}
-    className={cn("h-3", className)}
-    {...props}
-    value={value}
-    indicatorClassName={indicatorClassName}
-  />
-));
-ProgressWithIndicator.displayName = "ProgressWithIndicator";
 
 type PronunciationPracticeProps = {
   phrase: string;
@@ -75,7 +62,7 @@ export default function PronunciationPractice({ phrase, language }: Pronunciatio
           setStatus('complete');
         };
         audioChunks.current = [];
-        stream.getTracks().forEach(track => track.stop()); // Stop the stream after recording
+        stream.getTracks().forEach(track => track.stop());
       };
       recorder.start();
       setStatus('recording');
@@ -105,50 +92,59 @@ export default function PronunciationPractice({ phrase, language }: Pronunciatio
   const score = feedback?.score ?? 0;
   
   const getAccuracyColor = (acc: number) => {
-    if (acc >= 90) return 'bg-green-500';
-    if (acc >= 70) return 'bg-yellow-500';
+    if (acc >= 85) return 'bg-green-500';
+    if (acc >= 60) return 'bg-yellow-500';
     return 'bg-red-500';
   }
 
   return (
-    <Card className="mt-8">
+    <Card className="mt-8 shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline">Pronunciation Practice</CardTitle>
-        <CardDescription>Practice saying the phrase below and get instant feedback from our AI tutor.</CardDescription>
+        <CardTitle className="font-headline text-center">Pronunciation Practice</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6 text-center">
-        <p className="text-2xl font-semibold font-headline text-primary">"{phrase}"</p>
+        <div className='flex items-center justify-center gap-4'>
+            <Button variant="outline" size="icon">
+                <Volume2 className="h-5 w-5" />
+            </Button>
+            <p className="text-xl md:text-2xl font-semibold font-headline text-primary">"{phrase}"</p>
+        </div>
         
         {status === 'idle' && (
-          <Button size="lg" onClick={startRecording}>
-            <Mic className="mr-2 h-5 w-5" />
-            Start Recording
-          </Button>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button size="lg" className="rounded-full w-24 h-24 shadow-lg bg-gradient-to-br from-primary to-green-400" onClick={startRecording}>
+                <Mic className="h-10 w-10" />
+            </Button>
+          </motion.div>
         )}
         
         {status === 'recording' && (
-          <Button size="lg" onClick={stopRecording} variant="destructive">
-            <StopCircle className="mr-2 h-5 w-5" />
-            Stop Recording
-          </Button>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button size="lg" onClick={stopRecording} variant="destructive" className="rounded-full w-24 h-24 shadow-lg">
+                <StopCircle className="h-10 w-10 animate-pulse" />
+            </Button>
+          </motion.div>
         )}
 
         {status === 'evaluating' && (
-          <div className="flex items-center justify-center gap-2 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Evaluating your speech...</span>
+          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground h-24">
+            <Loader2 className="h-8 w-8 animate-spin" />
+            <span>Evaluating...</span>
           </div>
         )}
 
         {status === 'complete' && feedback && (
-          <div className="space-y-4 text-left p-4 border rounded-lg bg-secondary/30">
-            <h3 className="font-semibold text-lg">Feedback</h3>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-4 text-left p-4 border rounded-lg bg-secondary/30">
+            <h3 className="font-semibold text-lg text-center">{score >= 85 ? 'Excellent!' : (score >= 60 ? 'Good Job!' : 'Keep Practicing!')}</h3>
             <div className='space-y-2'>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium">Pronunciation Score</span>
                 <span className={cn('font-bold text-lg', getAccuracyColor(score).replace('bg-','text-'))}>{score}/100</span>
               </div>
-              <ProgressWithIndicator value={score} indicatorClassName={getAccuracyColor(score)} />
+              <Progress value={score} indicatorClassName={getAccuracyColor(score)} className="h-3" />
             </div>
              <div className="text-sm text-muted-foreground p-3 bg-background rounded-md space-y-2">
                 <p><span className="font-semibold text-foreground">Feedback:</span> {feedback.feedback}</p>
@@ -157,7 +153,7 @@ export default function PronunciationPractice({ phrase, language }: Pronunciatio
             <Button onClick={handleReset} variant="outline" className="w-full sm:w-auto">
               Try Again
             </Button>
-          </div>
+          </motion.div>
         )}
 
         {!hasPermission && status === 'error' && (
@@ -165,7 +161,7 @@ export default function PronunciationPractice({ phrase, language }: Pronunciatio
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Microphone Access Required</AlertTitle>
               <AlertDescription>
-                You need to allow microphone access in your browser to use this feature. Please check your browser settings.
+                You need to allow microphone access. Please check your browser settings.
               </AlertDescription>
             </Alert>
         )}

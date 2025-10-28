@@ -5,6 +5,9 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Award } from "lucide-react";
+import { motion } from "framer-motion";
+
 
 export default function AchievementsPage() {
     const { user, isUserLoading } = useUser();
@@ -29,7 +32,10 @@ export default function AchievementsPage() {
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="text-3xl font-bold font-headline tracking-tight">Your Achievements</h1>
+                <h1 className="text-3xl font-bold font-headline tracking-tight flex items-center gap-2">
+                    <Award className="text-yellow-500 h-8 w-8" />
+                    Achievements
+                </h1>
                 <p className="text-muted-foreground">A gallery of all the badges you've earned.</p>
             </div>
             <Card>
@@ -40,12 +46,18 @@ export default function AchievementsPage() {
                 <CardContent>
                      {userBadges.length > 0 ? (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8">
-                            {userBadges.map(badge => (
-                                <div key={badge.id} className="flex flex-col items-center text-center gap-2 p-4 border rounded-lg hover:shadow-lg transition-shadow">
+                            {userBadges.map((badge, index) => (
+                                <motion.div 
+                                    key={badge.id} 
+                                    className="flex flex-col items-center text-center gap-2 p-4 border rounded-lg hover:shadow-lg transition-shadow"
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.3, delay: index * 0.1 }}
+                                >
                                      <Image src={badge.icon} alt={badge.name} width={100} height={100} className="rounded-full border-4 border-accent" data-ai-hint="award badge"/>
                                     <h3 className="font-semibold mt-2">{badge.name}</h3>
                                     <p className="text-xs text-muted-foreground">{badge.description}</p>
-                                </div>
+                                </motion.div>
                             ))}
                         </div>
                     ) : (
