@@ -22,7 +22,7 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const { lessonId } = params;
+  const { lessonId } = use(params);
   const lesson = lessons.find((l) => l.id === lessonId);
 
   if (!lesson) {
