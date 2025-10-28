@@ -1,13 +1,32 @@
-import { lessons } from "@/lib/data";
+'use client';
+
+import { lessons as allLessons } from "@/lib/data";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { motion } from "framer-motion";
-
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function LessonsPage() {
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+
+    const userDocRef = useMemoFirebase(
+        () => (user ? doc(firestore, 'users', user.uid) : null),
+        [firestore, user]
+    );
+    const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
+
+    if (isUserLoading || isUserDocLoading) {
+        return <LessonsSkeleton />;
+    }
+
+    const selectedLanguage = userData?.selectedLanguage;
+    const lessons = allLessons.filter(lesson => lesson.languageId === selectedLanguage);
+
     return (
         <div className="space-y-8">
             <div>
@@ -15,7 +34,7 @@ export default function LessonsPage() {
                     <BookOpen className="h-8 w-8 text-primary"/>
                     All Lessons
                 </h1>
-                <p className="text-muted-foreground">Browse all available lessons and start learning.</p>
+                <p className="text-muted-foreground">Browse all available {selectedLanguage ? `${selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)}` : ''} lessons and start learning.</p>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,6 +67,28 @@ export default function LessonsPage() {
                     </Card>
                 ))}
             </div>
+             {lessons.length === 0 && (
+                <Card className="text-center p-12">
+                    <CardTitle>No lessons available</CardTitle>
+                    <CardDescription className="mt-2">There are currently no lessons for your selected language. Please check back later!</CardDescription>
+                </Card>
+            )}
         </div>
     )
+}
+
+function LessonsSkeleton() {
+    return (
+        <div className="space-y-8">
+            <div>
+                <Skeleton className="h-10 w-1/3 mb-2" />
+                <Skeleton className="h-6 w-1/2" />
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+            </div>
+        </div>
+    );
 }
