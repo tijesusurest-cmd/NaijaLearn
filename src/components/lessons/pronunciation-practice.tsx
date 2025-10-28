@@ -75,7 +75,7 @@ export default function PronunciationPractice({
 
     setSpeakingStatus('loading');
     try {
-        const audioDataUri = await getAudioForText(phrase);
+        const audioDataUri = await getAudioForText(phrase, language);
         setAudioUrl(audioDataUri);
     } catch (error) {
         toast({

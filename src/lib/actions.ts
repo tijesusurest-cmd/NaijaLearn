@@ -102,9 +102,9 @@ export async function evaluateAndSaveSpeech(
     }
 }
 
-export async function getAudioForText(text: string): Promise<string> {
+export async function getAudioForText(text: string, language: string): Promise<string> {
     try {
-        const result = await textToSpeech(text);
+        const result = await textToSpeech({ text, language });
         return result.media;
     } catch (error) {
         console.error("Error generating audio:", error);

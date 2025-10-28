@@ -9,7 +9,10 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import wav from 'wav';
 
-const TextToSpeechInputSchema = z.string();
+const TextToSpeechInputSchema = z.object({
+  text: z.string().describe('The text to be converted to speech.'),
+  language: z.string().describe('The language of the text (e.g., yoruba, igbo, hausa).'),
+});
 export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
 
 const TextToSpeechOutputSchema = z.object({
@@ -51,24 +54,44 @@ async function toWav(
   });
 }
 
+const getVoiceForLanguage = (language: string) => {
+    switch (language.toLowerCase()) {
+        case 'yoruba':
+            return { name: 'yo-NG-Standard-A', gender: 'FEMALE' }; // Yoruba, Nigeria
+        case 'igbo':
+            return { name: 'ig-NG-Standard-A', gender: 'FEMALE' }; // Igbo, Nigeria
+        case 'hausa':
+            return { name: 'ha-NG-Standard-A', gender: 'FEMALE' }; // Hausa, Nigeria
+        default:
+            return { name: 'en-US-Standard-C', gender: 'FEMALE' }; // Fallback
+    }
+}
+
+
 const textToSpeechFlow = ai.defineFlow(
   {
     name: 'textToSpeechFlow',
     inputSchema: TextToSpeechInputSchema,
     outputSchema: TextToSpeechOutputSchema,
   },
-  async (query) => {
+  async ({ text, language }) => {
+
+    const voice = getVoiceForLanguage(language);
+
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' }, // A standard voice
+            customVoiceConfig: {
+                name: voice.name,
+                gender: voice.gender,
+            }
           },
         },
       },
-      prompt: query,
+      prompt: text,
     });
 
     if (!media) {
