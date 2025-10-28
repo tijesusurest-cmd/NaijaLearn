@@ -55,15 +55,16 @@ async function toWav(
 }
 
 const getVoiceForLanguage = (language: string) => {
+    // These are example voices. More can be found in the Gemini documentation.
     switch (language.toLowerCase()) {
         case 'yoruba':
-            return { name: 'yo-NG-Standard-A', gender: 'FEMALE' }; // Yoruba, Nigeria
+            return 'Alhaja';
         case 'igbo':
-            return { name: 'ig-NG-Standard-A', gender: 'FEMALE' }; // Igbo, Nigeria
+            return 'Eze'; 
         case 'hausa':
-            return { name: 'ha-NG-Standard-A', gender: 'FEMALE' }; // Hausa, Nigeria
+            return 'Adama';
         default:
-            return { name: 'en-US-Standard-C', gender: 'FEMALE' }; // Fallback
+            return 'Chiron'; // A standard English voice as a fallback.
     }
 }
 
@@ -76,7 +77,7 @@ const textToSpeechFlow = ai.defineFlow(
   },
   async ({ text, language }) => {
 
-    const voice = getVoiceForLanguage(language);
+    const voiceName = getVoiceForLanguage(language);
 
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
@@ -84,9 +85,8 @@ const textToSpeechFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            customVoiceConfig: {
-                name: voice.name,
-                gender: voice.gender,
+            prebuiltVoiceConfig: {
+                voiceName: voiceName,
             }
           },
         },
