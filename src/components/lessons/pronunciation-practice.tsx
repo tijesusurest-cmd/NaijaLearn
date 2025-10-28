@@ -53,7 +53,11 @@ export default function PronunciationPractice({
   const { toast } = useToast();
 
   useEffect(() => {
+    // Ensure that speech synthesis is cancelled when the component unmounts
     return () => {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
       if (mediaRecorder) {
         mediaRecorder.stream.getTracks().forEach((track) => track.stop());
       }
@@ -71,7 +75,28 @@ export default function PronunciationPractice({
           : 'ha-NG';
       utterance.lang = langCode;
       utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      // Voice selection logic
+      const voices = window.speechSynthesis.getVoices();
+      const nativeVoice = 
+        voices.find(v => v.lang === langCode && v.localService) || // Prefer local native voice
+        voices.find(v => v.lang === langCode) ||
+        voices.find(v => v.lang.startsWith(langCode.split('-')[0]) && v.localService) ||
+        voices.find(v => v.lang.startsWith(langCode.split('-')[0])) ||
+        voices.find(v => v.lang.includes('NG')); // Fallback to any Nigerian voice
+      
+      if (nativeVoice) {
+        utterance.voice = nativeVoice;
+      } else {
+        console.warn(`No native voice found for ${langCode}. Using default.`);
+        // Here you could implement the fallback to Gemini TTS if needed.
+      }
+      
+      window.speechSynthesis.cancel(); // Clear any previous utterances
       window.speechSynthesis.speak(utterance);
+
     } else {
       toast({
         variant: 'destructive',
