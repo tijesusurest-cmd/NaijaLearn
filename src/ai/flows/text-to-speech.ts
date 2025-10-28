@@ -6,7 +6,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import wav from 'wav';
 
 const TextToSpeechInputSchema = z.string();
@@ -15,7 +15,7 @@ export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
 const TextToSpeechOutputSchema = z.object({
   media: z.string().describe('The audio data URI of the spoken text.'),
 });
-export type TextToSpeechOutput = z-infer<typeof TextToSpeechOutputSchema>;
+export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
 
 export async function textToSpeech(
   input: TextToSpeechInput
