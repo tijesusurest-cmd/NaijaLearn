@@ -9,19 +9,20 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
-export default function LessonPage({ params }: { params: { lessonId: string } }) {
+export default function LessonPage({ params }: { params: Promise<{ lessonId: string }> }) {
   const router = useRouter();
   const { toast } = useToast();
   const [step, setStep] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const lesson = lessons.find((l) => l.id === params.lessonId);
+  const { lessonId } = use(params);
+  const lesson = lessons.find((l) => l.id === lessonId);
 
   if (!lesson) {
     notFound();
