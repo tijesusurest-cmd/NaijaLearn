@@ -230,6 +230,33 @@ export const lessons: Lesson[] = [
       ],
     },
   },
+   {
+    id: 'yor-9',
+    languageId: 'yoruba',
+    title: 'Yoruba Names',
+    description: 'Learn beautiful Yoruba names and their meanings.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Yoruba names are rich with meaning. Many names reflect the circumstances of birth or the family\'s heritage.',
+      imageUrl: getImageUrl('lesson-names'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'Adebayo - The crown meets joy (Male)' },
+        { phrase: 'Ayomide - My joy has arrived (Female)' },
+        { phrase: 'Babatunde - Father has returned (Male)' },
+        { phrase: 'Folasade - Honor confers a crown (Female)' },
+        { phrase: 'Olumide - My God has come (Male)' },
+        { phrase: 'Temitope - Mine is worthy of thanks (Unisex)' },
+        { phrase: 'Yetunde - Mother has returned (Female)' },
+        { phrase: 'Abiodun - Born during a festival (Unisex)' },
+        { phrase: 'Adewale - The crown has come home (Male)' },
+        { phrase: 'Titilayo - Joy is forever (Female)' },
+      ],
+    },
+  },
   {
     id: 'igb-1',
     languageId: 'igbo',

@@ -73,6 +73,12 @@
       "imageHint": "nigerian clothing"
     },
     {
+      "id": "lesson-names",
+      "description": "A placeholder image for a lesson about Yoruba names.",
+      "imageUrl": "https://images.unsplash.com/photo-1620367290034-2895a9821815?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxZb3J1YmElMjBhcnR8ZW58MHx8fHwxNzYzMDAxMDIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Yoruba art"
+    },
+    {
       "id": "badge-beginner",
       "description": "Placeholder for beginner badge",
       "imageUrl": "https://images.unsplash.com/photo-1613825787346-ef9c6189774b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YnJvbnplJTIwbWVkYWx8ZW58MHx8fHwxNzYxNTQxNTAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
