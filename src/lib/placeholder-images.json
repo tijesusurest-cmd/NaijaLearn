@@ -43,6 +43,24 @@
       "imageHint": "happy family"
     },
     {
+      "id": "lesson-numbers",
+      "description": "A placeholder image for a lesson about numbers.",
+      "imageUrl": "https://images.unsplash.com/photo-1517431099232-a4dd5543c7b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxudW1iZXJzJTIwYmxvY2tzfGVufDB8fHx8MTc2MjE3Mzg1N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "number blocks"
+    },
+    {
+      "id": "lesson-food",
+      "description": "A placeholder image for a lesson about food.",
+      "imageUrl": "https://images.unsplash.com/photo-1547592180-85f173990554?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuaWdlcmlhbiUyMGZvb2R8ZW58MHx8fHwxNzYyMTczODU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nigerian food"
+    },
+    {
+      "id": "lesson-phrases",
+      "description": "A placeholder image for a lesson about common phrases.",
+      "imageUrl": "https://images.unsplash.com/photo-1529194042858-a53a9dc73c9f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb252ZXJzYXRpb258ZW58MHx8fHwxNzYyMTczODU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "conversation"
+    },
+    {
       "id": "badge-beginner",
       "description": "Placeholder for beginner badge",
       "imageUrl": "https://images.unsplash.com/photo-1613825787346-ef9c6189774b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YnJvbnplJTIwbWVkYWx8ZW58MHx8fHwxNzYxNTQxNTAzfDA&ixlib=rb-4.1.0&q=80&w=1080",

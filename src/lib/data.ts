@@ -86,6 +86,90 @@ export const lessons: Lesson[] = [
       ],
     },
   },
+    {
+    id: 'yor-3',
+    languageId: 'yoruba',
+    title: 'Family Members',
+    description: 'Learn the Yoruba words for your family members.',
+    duration: 12,
+    difficulty: 'easy',
+    content: {
+      text: 'Family is central to Yoruba culture. "Baba" means father, "Iya" means mother, "Omo" means child.',
+      imageUrl: getImageUrl('lesson-family'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'Iya mi, e kaaro' },
+        { phrase: 'Baba mi, e se' },
+        { phrase: 'Omo mi ni' },
+        { phrase: 'Egbon mi' },
+      ],
+    },
+  },
+  {
+    id: 'yor-4',
+    languageId: 'yoruba',
+    title: 'Numbers 1-10',
+    description: 'Learn how to count from one to ten in Yoruba.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Counting is a basic skill. One is "Ookan", two is "Eeji", three is "Eeta".',
+      imageUrl: getImageUrl('lesson-numbers'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'Ookan, eeji, eeta' },
+        { phrase: 'Eerin, aarun, eefa' },
+        { phrase: 'Eeje, eejo, eesan' },
+        { phrase: 'Eewa' },
+      ],
+    },
+  },
+    {
+    id: 'yor-5',
+    languageId: 'yoruba',
+    title: 'Ordering Food',
+    description: 'Learn how to order popular Nigerian dishes in Yoruba.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Ready to eat? "Mo fe jeun" means "I want to eat". A popular dish is "Iyan" (pounded yam).',
+      imageUrl: getImageUrl('lesson-food'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'Mo fe je iyan' },
+        { phrase: 'Jowo, fun mi ni omi' },
+        { phrase: 'Obe efo riro' },
+        { phrase: 'E se fun ounje' },
+      ],
+    },
+  },
+    {
+    id: 'yor-6',
+    languageId: 'yoruba',
+    title: 'Common Phrases',
+    description: 'Learn essential phrases for everyday conversation.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Being polite is key. "E jowo" means "Please". "E se" means "Thank you".',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      quizzes: [],
+      speakingPractice: [
+        { phrase: 'E jowo, bawo ni?' },
+        { phrase: 'E se pupo' },
+        { phrase: 'Ko si wahala' },
+        { phrase: 'Ma binu' },
+      ],
+    },
+  },
   {
     id: 'igb-1',
     languageId: 'igbo',
