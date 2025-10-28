@@ -1,182 +1,144 @@
-/**
- * @file NaijaLang Firestore Security Rules
- * @version Prototyping
- *
- * @description This ruleset enforces a user-ownership model for user-specific data while allowing public read access to language and lesson data.
- *
- * @data_structure
- * - /users/{userId}: Stores user profiles. Accessible only by the user with matching `userId`.
- * - /languages/{languageId}: Stores information about languages. Publicly readable.
- * - /lessons/{lessonId}: Stores information about lessons. Publicly readable.
- * - /userProgress/{userProgressId}: Stores user progress data. Accessible only by the user with matching `userId` in the document.
- * - /gamification/{gamificationId}: Stores gamification data. Accessible only by the user with matching `userId` in the document.
- * - /audioEvaluations/{audioEvaluationId}: Stores audio evaluation data. Accessible only by the user with matching `userId` in the document.
- *
- * @key_security_decisions
- * - User data is strictly controlled by the owning user.
- * - Languages and lessons are publicly readable.
- * - User progress, gamification and audio evaluations are strictly controlled by the owning user.
- * - Listing of user documents is allowed for the owner.
- *
- * @denormalization_for_authorization
- * - The `userProgress`, `gamification` and `audioEvaluations` documents contain a `userId` field that is used to authorize access. This avoids the need to perform a `get()` operation on the `/users/{userId}` document to verify ownership.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Checks if the request is made by the owner of the resource.
+     * @param {string} userId - The user ID to compare against the request's authentication UID.
+     * @return {bool} - True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the request is made by the owner of the resource and the resource exists.
+     * @param {string} userId - The user ID to compare against the request's authentication UID.
+     * @return {bool} - True if the user is the owner and the resource exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && exists(resource.data);
+    }
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {bool} - True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Rules for the /users/{userId} collection.
      * @path /users/{userId}
-     * @allow (create) Signed-in user can create their own profile (if userId matches auth.uid).
-     * @allow (get, list, update, delete) Signed-in user can only access their own profile.
-     * @deny (create) User cannot create a profile with an ID that does not match their own.
-     * @deny (update, delete) User cannot modify or delete another user's profile.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - A user can create their own profile.
+     * @allow (get, update, delete) - A user can only access their own profile.
+     * @deny (list) - Listing all users is not allowed.
+     * @deny (create) - A user cannot create a profile for another user.
+     * @principle Enforces document ownership and prevents unauthorized access.
      */
     match /users/{userId} {
-      // Helper function to check if the authenticated user is the owner of the document.
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      // Allows a user to create their own profile if the userId matches their auth.uid.
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
-
-      // Allows a user to get their own profile.
       allow get: if isOwner(userId);
-
-      // Allows a user to list their own profile.
-      allow list: if isOwner(userId);
-
-      // Allows a user to update their own profile. Enforces immutability of the userId field
-      allow update: if isOwner(userId) && resource.data.id == request.resource.data.id && resource != null;
-
-      // Allows a user to delete their own profile.
-      allow delete: if isOwner(userId) && resource != null;
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to language documents.
-     * @path /languages/{languageId}
-     * @allow (get, list) Any user can read language data.
-     * @deny (create, update, delete) No user can create, update, or delete language data.
-     * @principle Public read access with no write access.
+     * @description Rules for the /userCourses/{userId} collection.
+     * @path /userCourses/{userId}
+     * @allow (get, update, delete) - A user can only access their own course.
+     * @allow (create) - A user can create their own course.
+     * @deny (list) - Listing all user courses is not allowed.
+     * @deny (create) - A user cannot create a course for another user.
+     * @principle Enforces document ownership and prevents unauthorized access.
      */
-    match /languages/{languageId} {
-      // Allows anyone to read language data.
+    match /userCourses/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /skills/{skillId} collection.
+     * @path /skills/{skillId}
+     * @allow (get, list) - Skills are publicly readable.
+     * @deny (create, update, delete) - Only admins can modify skills.
+     * @principle Public read access with restricted write access.
+     */
+    match /skills/{skillId} {
       allow get, list: if true;
-
-      // Denies anyone from creating language data.
       allow create: if false;
-
-      // Denies anyone from updating language data.
       allow update: if false;
-
-      // Denies anyone from deleting language data.
       allow delete: if false;
     }
 
     /**
-     * @description Controls access to lesson documents.
+     * @description Rules for the /lessons/{lessonId} collection.
      * @path /lessons/{lessonId}
-     * @allow (get, list) Any user can read lesson data.
-     * @deny (create, update, delete) No user can create, update, or delete lesson data.
-     * @principle Public read access with no write access.
+     * @allow (get, list) - Lessons are publicly readable.
+     * @deny (create, update, delete) - Only admins can modify lessons.
+     * @principle Public read access with restricted write access.
      */
     match /lessons/{lessonId} {
-      // Allows anyone to read lesson data.
       allow get, list: if true;
-
-      // Denies anyone from creating lesson data.
       allow create: if false;
-
-      // Denies anyone from updating language data.
       allow update: if false;
-
-      // Denies anyone from deleting language data.
       allow delete: if false;
     }
 
-    /**
-     * @description Controls access to user progress documents.
-     * @path /userProgress/{userProgressId}
-     * @allow (get, list) Signed-in user can only read their own progress data.
-     * @allow (create) Signed-in user can create progress data for themselves if userId matches auth.uid.
-     * @allow (update, delete) Signed-in user can only modify or delete their own progress data.
-     * @deny (create) User cannot create progress data for another user.
-     * @deny (update, delete) User cannot modify or delete another user's progress data.
-     * @principle Enforces document ownership using the `userId` field.
+     /**
+     * @description Rules for the /userProgress/{userId} collection.
+     * @path /userProgress/{userId}
+     * @allow (get, update, delete) - A user can only access their own progress.
+     * @allow (create) - A user can create their own progress.
+     * @deny (list) - Listing all user progress is not allowed.
+     * @deny (create) - A user cannot create a progress for another user.
+     * @principle Enforces document ownership and prevents unauthorized access.
      */
-    match /userProgress/{userProgressId} {
-       // Allows a user to create their own progress if the userId matches their auth.uid.
-      allow create: if request.resource.data.userId == request.auth.uid;
-
-      // Allows a user to get their own progress data.
-      allow get: if resource.data.userId == request.auth.uid;
-
-      // Allows a user to list their own progress data.
-      allow list: if request.auth.uid != null;
-
-      // Allows a user to update their own progress data.
-      allow update: if request.resource.data.userId == request.auth.uid && resource.data.userId == request.auth.uid && resource != null;
-
-      // Allows a user to delete their own progress data.
-      allow delete: if resource.data.userId == request.auth.uid && resource != null;
+    match /userProgress/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to gamification documents.
-     * @path /gamification/{gamificationId}
-     * @allow (get, list) Signed-in user can only read their own gamification data.
-     * @allow (create) Signed-in user can create gamification data for themselves if userId matches auth.uid.
-     * @allow (update, delete) Signed-in user can only modify or delete their own gamification data.
-     * @deny (create) User cannot create gamification data for another user.
-     * @deny (update, delete) User cannot modify or delete another user's gamification data.
-     * @principle Enforces document ownership using the `userId` field.
+     * @description Rules for the /gamification/{userId} collection.
+     * @path /gamification/{userId}
+     * @allow (get, update, delete) - A user can only access their own gamification data.
+     * @allow (create) - A user can create their own gamification data.
+     * @deny (list) - Listing all user gamification data is not allowed.
+     * @deny (create) - A user cannot create gamification data for another user.
+     * @principle Enforces document ownership and prevents unauthorized access.
      */
-    match /gamification/{gamificationId} {
-       // Allows a user to create their own gamification data if the userId matches their auth.uid.
-      allow create: if request.resource.data.userId == request.auth.uid;
-
-      // Allows a user to get their own gamification data.
-      allow get: if resource.data.userId == request.auth.uid;
-
-      // Allows a user to list their own gamification data.
-      allow list: if request.auth.uid != null;
-
-      // Allows a user to update their own gamification data.
-      allow update: if request.resource.data.userId == request.auth.uid && resource.data.userId == request.auth.uid && resource != null;
-
-      // Allows a user to delete their own gamification data.
-      allow delete: if resource.data.userId == request.auth.uid && resource != null;
+    match /gamification/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
-    /**
-     * @description Controls access to audio evaluation documents.
-     * @path /audioEvaluations/{audioEvaluationId}
-     * @allow (get, list) Signed-in user can only read their own audio evaluation data.
-     * @allow (create) Signed-in user can create audio evaluation data for themselves if userId matches auth.uid.
-     * @allow (update, delete) Signed-in user can only modify or delete their own audio evaluation data.
-     * @deny (create) User cannot create audio evaluation data for another user.
-     * @deny (update, delete) User cannot modify or delete another user's audio evaluation data.
-     * @principle Enforces document ownership using the `userId` field.
-     */
-    match /audioEvaluations/{audioEvaluationId} {
-      // Allows a user to create their own audio evaluation data if the userId matches their auth.uid.
-      allow create: if request.resource.data.userId == request.auth.uid;
-
-      // Allows a user to get their own audio evaluation data.
-      allow get: if resource.data.userId == request.auth.uid;
-
-      // Allows a user to list their own audio evaluation data.
-      allow list: if request.auth.uid != null;
-
-      // Allows a user to update their own audio evaluation data.
-      allow update: if request.resource.data.userId == request.auth.uid && resource.data.userId == request.auth.uid && resource != null;
-
-      // Allows a user to delete their own audio evaluation data.
-      allow delete: if resource.data.userId == request.auth.uid && resource != null;
+      /**
+       * @description Rules for the /pronunciationScores/{userId}/{scoreId} collection.
+       * @path /pronunciationScores/{userId}/{scoreId}
+       * @allow (get, update, delete) - A user can only access their own pronunciation scores.
+       * @allow (create) - A user can create their own pronunciation score.
+       * @deny (list) - Listing all user pronunciation scores is not allowed.
+       * @deny (create) - A user cannot create a pronunciation score for another user.
+       * @principle Enforces document ownership and prevents unauthorized access.
+       */
+    match /pronunciationScores/{userId}/{scoreId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
   }
 }
