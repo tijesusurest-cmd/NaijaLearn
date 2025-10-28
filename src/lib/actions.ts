@@ -8,6 +8,7 @@ import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc 
 import { initializeFirebase } from "@/firebase/server-actions";
 import { getAuth } from "firebase/auth";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { speechToText } from "@/ai/flows/speech-to-text";
 
 // Initialize server-side Firebase
 const { firestore } = initializeFirebase();
@@ -66,15 +67,15 @@ export async function evaluateAndSaveSpeech(
     phrase: string,
     language: string
 ): Promise<PronunciationFeedbackOutput> {
-    // In a real app, a speech-to-text service would provide the transcript.
-    const userTranscript = "User's transcribed speech (placeholder)";
-
+    
     try {
+        const { transcript } = await speechToText({ audioDataUri });
+
         const feedback = await getPronunciationFeedback({
             audioDataUri,
             phrase,
             language,
-            userTranscript
+            userTranscript: transcript
         });
 
         // Save the score to Firestore
