@@ -34,13 +34,15 @@ export default function LeaderboardPage() {
     }
 
     const leaderboard = leaderboardData.map((entry, index) => {
-        const userData = usersData.find(u => u.id === entry.userId);
+        // The document ID in the 'gamification' collection is the user's UID
+        const userId = entry.id;
+        const userData = usersData.find(u => u.id === userId);
         return {
             rank: index + 1,
             name: userData?.name || 'Anonymous User',
             points: entry.points,
             photoURL: userData?.photoURL,
-            isCurrentUser: user?.uid === entry.userId,
+            isCurrentUser: user?.uid === userId,
         };
     });
 

@@ -86,7 +86,7 @@ export default function ProfilePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
               <div className="text-2xl font-bold">{gamificationData.points}</div>
-              <div className="text-xs text-muted-foreground">Total Points</div>
+              <div className="text-xs text-muted-foreground">Total XP</div>
             </div>
             <div>
               <div className="text-2xl font-bold">{gamificationData.streaks}</div>
@@ -101,8 +101,8 @@ export default function ProfilePage() {
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold capitalize">{userData.level}</div>
-              <div className="text-xs text-muted-foreground">Level</div>
+              <div className="text-2xl font-bold">{userProgressData.hearts || 5}</div>
+              <div className="text-xs text-muted-foreground">Hearts</div>
             </div>
           </div>
         </CardContent>

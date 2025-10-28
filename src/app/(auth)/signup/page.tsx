@@ -67,12 +67,13 @@ const setupNewUser = async (firestore: any, user: any) => {
         setDocumentNonBlocking(userProgressRef, {
             userId: user.uid,
             completedLessons: [],
+            hearts: 5, // Start with 5 hearts
             learningPath: [],
         }, { merge: true });
         
         setDocumentNonBlocking(gamificationRef, {
             userId: user.uid,
-            points: 0,
+            points: 0, // Start with 0 XP
             streaks: 0,
             badges: [],
         }, { merge: true });
@@ -126,8 +127,6 @@ export default function SignupPage() {
                 displayName: values.name,
                 photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
             });
-
-            // The onAuthStateChanged listener in the useEffect will handle setup
             
           } catch (profileError: any) {
             console.error('Error setting up user profile:', profileError);

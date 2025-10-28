@@ -1,7 +1,6 @@
 'use client';
 import { Suspense } from 'react';
 import { languages, lessons } from '@/lib/data';
-import LanguageCard from '@/components/dashboard/language-card';
 import RecommendedLessons from '@/components/dashboard/recommended-lessons';
 import UserStats from '@/components/dashboard/user-stats';
 import { Skeleton } from '@/components/ui/skeleton';

@@ -6,26 +6,18 @@ export type UserProfile = {
   level: 'beginner' | 'intermediate' | 'advanced';
 };
 
-export type UserProgress = {
-  userId: string;
-  completedLessons: string[];
-  learningPath: string[];
-};
-
 export type Gamification = {
     userId: string;
-    points: number;
+    points: number; // Duolingo calls this XP
     streaks: number;
     badges: string[];
 }
 
-export type User = {
+export type UserProgress = {
   userId: string;
-  profile: UserProfile;
-  progress: UserProgress;
-  achievements: {
-    badgesEarned: string[];
-  };
+  completedLessons: string[];
+  hearts: number;
+  learningPath: string[];
 };
 
 export type Language = {
@@ -37,18 +29,28 @@ export type Language = {
   imageUrl: string;
 };
 
-export type Lesson = {
+export type Skill = {
   id: string;
-  languageId: 'yoruba' | 'igbo' | 'hausa';
   title: string;
   description: string;
-  duration: number;
-  difficulty: 'easy' | 'medium' | 'hard';
+  languageId: string;
+  order: number;
+}
+
+export type Lesson = {
+  id: string;
+  skillId: string;
+  languageId: 'yoruba' | 'igbo' | 'hausa';
+  level: number;
+  title: string;
+  description: string;
+  requirements: string[];
   content: {
-    text: string;
-    audioURL?: string;
-    imageUrl?: string;
-  };
+    type: 'vocab' | 'listen' | 'speak' | 'translate';
+    text?: string;
+    audioUrl?: string;
+    phrase?: string;
+  }[];
   exercises: {
     quizzes: { question: string; options: string[]; answer: string }[];
     speakingPractice: { phrase: string }[];
@@ -61,3 +63,11 @@ export type Badge = {
   description: string;
   icon: string;
 };
+
+export type PronunciationScore = {
+    userId: string;
+    phrase: string;
+    score: number;
+    feedback: string;
+    timestamp: any;
+}
