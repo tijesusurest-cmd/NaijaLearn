@@ -76,3 +76,12 @@ export type PronunciationScore = {
     feedback: string;
     timestamp: any;
 }
+
+export type LexiconEntry = {
+    id: string;
+    orthography: string;
+    ipa: string;
+    english: string;
+    category: 'noun' | 'verb' | 'adjective' | 'adverb' | 'expression' | 'proper noun';
+    audioUrl: string;
+};

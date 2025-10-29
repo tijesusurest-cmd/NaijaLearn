@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "User": {
@@ -157,6 +156,19 @@
             "timestamp": {"type": "string", "format": "date-time"}
         },
         "required": ["userId", "word", "accuracy", "timestamp"]
+    },
+    "LexiconEntry": {
+        "title": "LexiconEntry",
+        "type": "object",
+        "description": "A single vocabulary entry in a language's lexicon, including pronunciation and meaning.",
+        "properties": {
+            "orthography": { "type": "string", "description": "The written form of the word in Yoruba." },
+            "ipa": { "type": "string", "description": "The International Phonetic Alphabet (IPA) representation." },
+            "english": { "type": "string", "description": "The English translation of the word." },
+            "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] },
+            "audioUrl": { "type": "string", "format": "uri", "description": "A URL pointing to the audio pronunciation file in Firebase Storage." }
+        },
+        "required": ["orthography", "ipa", "english", "category", "audioUrl"]
     }
   },
   "auth": {
@@ -214,6 +226,13 @@
         "definition": {
           "schema": { "$ref": "#/backend/entities/Gamification" },
           "description": "Stores user-specific gamification data like XP, streaks, and badges."
+        }
+      },
+      {
+        "path": "/courses/{languageId}/lexicon/{entryId}",
+        "definition": {
+          "schema": { "$ref": "#/backend/entities/LexiconEntry" },
+          "description": "Stores vocabulary entries for a specific language course."
         }
       }
     ]
