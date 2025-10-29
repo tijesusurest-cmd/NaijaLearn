@@ -115,8 +115,8 @@ export default function OnboardingPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background p-4">
-      <div className="absolute top-8 left-8">
-        <Logo />
+      <div className="absolute top-8 left-8 group">
+        <Logo expandOnHover={true} />
       </div>
       <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-lg">

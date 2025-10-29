@@ -7,8 +7,8 @@ export default function AuthLayout({
 }) {
   return (
     <div className="flex flex-col min-h-screen items-center justify-center bg-gray-50 p-4">
-        <div className="absolute top-8 left-8">
-            <Logo />
+        <div className="absolute top-8 left-8 group">
+            <Logo expandOnHover={true} />
         </div>
       {children}
     </div>
