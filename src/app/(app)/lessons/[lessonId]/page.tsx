@@ -13,6 +13,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useFirestore } from '@/firebase';
 import { doc, updateDoc, arrayUnion, increment } from 'firebase/firestore';
+import LessonIntro from '@/components/lessons/lesson-intro';
 
 export default function LessonPage({ params }: { params: { lessonId: string } }) {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   const { user } = useUser();
   const firestore = useFirestore();
 
+  const [phase, setPhase] = useState<'learn' | 'quiz'>('learn');
   const [step, setStep] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
@@ -82,6 +84,10 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
 
   const handleContinue = () => {
     advanceStep();
+  }
+  
+  if (phase === 'learn') {
+    return <LessonIntro lesson={lesson} onStart={() => setPhase('quiz')} />
   }
 
   return (

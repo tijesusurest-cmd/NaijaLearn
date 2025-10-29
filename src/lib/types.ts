@@ -47,6 +47,7 @@ export type QuizExercise = {
 
 export type Lesson = {
   id: string;
+  level?: number;
   title: string;
   description: string;
   duration: number;
