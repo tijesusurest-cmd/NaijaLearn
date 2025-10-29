@@ -83,10 +83,10 @@ export default function LoginPage() {
       let message = 'An unexpected error occurred. Please try again.';
       switch (error.code) {
         case 'auth/user-not-found':
-          message = 'No account found with this email. Please sign up first.';
+        case 'auth/invalid-credential':
+          message = 'Incorrect email or password. Please try again.';
           break;
         case 'auth/wrong-password':
-        case 'auth/invalid-credential':
           message = 'Incorrect password. Please try again.';
           break;
         case 'auth/too-many-requests':
@@ -114,41 +114,8 @@ export default function LoginPage() {
       return;
     }
     try {
-      const userCredential = await initiateGoogleSignIn(auth);
-      const user = userCredential.user;
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (!userDoc.exists()) {
-        // This is a new user, send them to onboarding
-         await setDoc(userDocRef, {
-            uid: user.uid,
-            email: user.email,
-            name: user.displayName,
-            photoURL: user.photoURL,
-            selectedLanguage: 'yoruba', // default
-        }, { merge: true });
-
-        const userProgressRef = doc(firestore, 'userProgress', user.uid);
-        await setDoc(userProgressRef, {
-            userId: user.uid,
-            completedLessons: [],
-            hearts: 5,
-        }, { merge: true });
-
-        const gamificationRef = doc(firestore, 'gamification', user.uid);
-        await setDoc(gamificationRef, {
-            userId: user.uid,
-            points: 0,
-            streaks: 0,
-            badges: [],
-        }, { merge: true });
-        
-        router.push('/onboarding');
-      } else {
-        // Existing user, send to dashboard
+        await initiateGoogleSignIn(auth);
         router.push('/dashboard');
-      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
