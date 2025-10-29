@@ -3,7 +3,7 @@
 
 import { lessons } from '@/lib/data';
 import { notFound, useRouter, useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,14 @@ import { cn } from '@/lib/utils';
 import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc, arrayUnion, increment } from 'firebase/firestore';
 import LessonLearn from '@/components/lessons/lesson-learn';
+import { getAudioForText } from '@/lib/actions';
+
+type AudioStatus = 'idle' | 'loading' | 'playing';
+type AudioState = {
+    id: string | null;
+    status: AudioStatus;
+};
+
 
 export default function LessonPage() {
   const router = useRouter();
@@ -29,6 +37,53 @@ export default function LessonPage() {
   
   const lessonId = params.lessonId as string;
   const lesson = lessons.find((l) => l.id === lessonId);
+
+  const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    // Create the audio element on the client
+    audioRef.current = new Audio();
+    audioRef.current.onended = () => setAudioState({ id: audioState.id, status: 'idle' });
+    return () => {
+        // Cleanup
+        audioRef.current?.pause();
+        audioRef.current = null;
+    }
+  }, [audioState.id]);
+
+   const playAudio = async (text: string, language: string) => {
+        const wordId = text;
+        const currentAudio = audioRef.current;
+        if (!currentAudio) return;
+
+        if (currentAudio.src && audioState.id === wordId) {
+            if (audioState.status === 'playing') {
+                currentAudio.pause();
+                setAudioState({ id: wordId, status: 'idle' });
+            } else {
+                currentAudio.play();
+                setAudioState({ id: wordId, status: 'playing' });
+            }
+            return;
+        }
+
+        setAudioState({ id: wordId, status: 'loading' });
+        try {
+            const audioDataUri = await getAudioForText(text, language);
+            currentAudio.src = audioDataUri;
+            currentAudio.play();
+            setAudioState({ id: wordId, status: 'playing' });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Audio Failed',
+                description: 'Could not generate audio for this word.',
+            });
+            setAudioState({ id: null, status: 'idle' });
+        }
+    };
+
 
   if (!lesson) {
     notFound();
@@ -49,7 +104,6 @@ export default function LessonPage() {
             description: "You selected the right answer.",
             variant: 'default',
           });
-          // Optional: Award points
           if (user && firestore) {
               const gamificationRef = doc(firestore, 'gamification', user.uid);
               updateDocumentNonBlocking(gamificationRef, { points: increment(10) });
@@ -105,7 +159,7 @@ export default function LessonPage() {
   };
   
   if (phase === 'learn') {
-    return <LessonLearn lesson={lesson} onStart={() => setPhase('quiz')} />
+    return <LessonLearn lesson={lesson} onStart={() => setPhase('quiz')} playAudio={playAudio} audioState={audioState} />
   }
 
   return (

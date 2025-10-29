@@ -1,69 +1,24 @@
-
 'use client';
-import type { Lesson } from '@/lib/types';
+import type { Lesson, VocabularyItem } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Volume2, Loader2, Pause } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { useState, useRef } from 'react';
-import { getAudioForText } from '@/lib/actions';
-import { useToast } from '@/hooks/use-toast';
 
 type LessonLearnProps = {
   lesson: Lesson;
   onStart: () => void;
+  playAudio: (text: string, language: string) => Promise<void>;
+  audioState: { id: string | null; status: 'idle' | 'loading' | 'playing' };
 };
 
-type AudioStatus = 'idle' | 'loading' | 'playing';
-type AudioState = {
-    id: string | null;
-    status: AudioStatus;
-};
-
-export default function LessonLearn({ lesson, onStart }: LessonLearnProps) {
+export default function LessonLearn({ lesson, onStart, playAudio, audioState }: LessonLearnProps) {
     const router = useRouter();
-    const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
-    const audioRef = useRef<HTMLAudioElement | null>(null);
-    const { toast } = useToast();
-
-    const handlePlayAudio = async (item: {word: string, meaning: string}) => {
-        const wordId = item.word;
-        if (audioRef.current && audioState.id === wordId && audioState.status === 'playing') {
-            audioRef.current.pause();
-            setAudioState({ id: wordId, status: 'idle' });
-            return;
-        }
-        
-        if (audioRef.current && audioState.id === wordId) {
-             audioRef.current.play();
-             setAudioState({ id: wordId, status: 'playing' });
-             return;
-        }
-
-        setAudioState({ id: wordId, status: 'loading' });
-        try {
-            const audioDataUri = await getAudioForText(item.word, lesson.languageId);
-            if(audioRef.current) {
-                audioRef.current.src = audioDataUri;
-                audioRef.current.play();
-                setAudioState({ id: wordId, status: 'playing' });
-            }
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Audio Failed',
-                description: 'Could not generate audio for this word.',
-            });
-            setAudioState({ id: null, status: 'idle' });
-        }
-    };
-
-     if(audioRef.current) {
-        audioRef.current.onended = () => {
-            setAudioState({ id: audioState.id, status: 'idle' });
-        };
+    
+    const handlePlayAudio = async (item: VocabularyItem) => {
+        await playAudio(item.word, lesson.languageId);
     }
 
   return (
@@ -73,7 +28,6 @@ export default function LessonLearn({ lesson, onStart }: LessonLearnProps) {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
     >
-        <audio ref={audioRef} className="hidden" />
         <Button variant="ghost" onClick={() => router.back()} className="mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Lessons
         </Button>
