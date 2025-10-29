@@ -480,7 +480,7 @@ export const lessons: Lesson[] = [
     difficulty: 'easy',
     content: {
         text: 'Learn the basic numbers to get you started with counting.',
-        imageUrl: getImageUrl('lesson-numbers')
+        imageUrl: getImageUrl('lesson-counting')
     },
     exercises: {
       speakingPractice: [],
@@ -715,7 +715,7 @@ export const lessons: Lesson[] = [
         { question: 'Lafiya', options: ['Fine / Good', 'Bad', 'Big', 'Small'], answer: 'Fine / Good' },
         { question: 'Mummuna', options: ['Bad / Ugly', 'Good / Fine', 'Hot', 'Cold'], answer: 'Bad / Ugly' },
         { question: 'Yau', options: ['Today', 'Tomorrow', 'Yesterday', 'Now'], answer: 'Today' },
-        { question: 'Gobe', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Gobe' },
+        { question: 'Gobe', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Tomorrow' },
         { question: 'Jiya', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Jiya' },
         { question: 'Yanzu', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Yanzu' },
         { question: 'Me?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
