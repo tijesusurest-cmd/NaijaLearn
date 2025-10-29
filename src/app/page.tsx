@@ -13,7 +13,7 @@ import { useUser } from '@/firebase';
 export default function Home() {
   const { user, isUserLoading } = useUser();
 
-  const getStartedLink = user ? '/dashboard' : '/signup';
+  const getStartedLink = '/signup';
   const loginLink = user ? '/dashboard' : '/login';
   const loginText = user ? 'Sign In' : 'Log In';
 
