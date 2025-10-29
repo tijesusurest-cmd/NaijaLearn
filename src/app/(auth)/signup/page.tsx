@@ -279,12 +279,6 @@ export default function SignupPage() {
           </Button>
         </div>
       </CardContent>
-      <div className="mt-4 p-6 pt-0 text-center text-sm">
-        Already have an account?{' '}
-        <Link href="/login" className="underline text-primary font-medium">
-          Log in
-        </Link>
-      </div>
     </Card>
   );
 }
