@@ -60,15 +60,9 @@ export default function LessonPage() {
     const currentAudio = audioRef.current;
     if (!currentAudio) return;
 
-    if (currentAudio.src && audioState.id === wordId && audioState.status === 'playing') {
+    if (audioState.status === 'playing' && audioState.id === wordId) {
         currentAudio.pause();
         setAudioState({ id: wordId, status: 'idle' });
-        return;
-    }
-
-    if (currentAudio.src && audioState.id === wordId && audioState.status === 'idle') {
-        currentAudio.play();
-        setAudioState({ id: wordId, status: 'playing' });
         return;
     }
 
