@@ -15,10 +15,9 @@ import {
   Loader2,
   StopCircle,
   AlertTriangle,
-  Volume2,
   RotateCw,
 } from 'lucide-react';
-import { evaluateAndSaveSpeech, getAudioForText } from '@/lib/actions';
+import { evaluateAndSaveSpeech } from '@/lib/actions';
 import { Progress } from '../ui/progress';
 import { cn } from '@/lib/utils';
 import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedback';
@@ -34,8 +33,6 @@ type PronunciationPracticeProps = {
 };
 
 type Status = 'idle' | 'recording' | 'evaluating' | 'complete' | 'error';
-type SpeakingStatus = 'idle' | 'loading' | 'speaking';
-
 
 export default function PronunciationPractice({
   phrase,
@@ -44,7 +41,6 @@ export default function PronunciationPractice({
 }: PronunciationPracticeProps) {
   const { user } = useUser();
   const [status, setStatus] = useState<Status>('idle');
-  const [speakingStatus, setSpeakingStatus] = useState<SpeakingStatus>('idle');
   const [feedback, setFeedback] = useState<PronunciationFeedbackOutput | null>(
     null
   );
@@ -55,7 +51,6 @@ export default function PronunciationPractice({
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
 
   const audioChunks = useRef<Blob[]>([]);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -70,28 +65,6 @@ export default function PronunciationPractice({
     };
   }, [mediaRecorder, audioUrl]);
 
-  const handleSpeak = async () => {
-    if (speakingStatus !== 'idle') return;
-
-    setSpeakingStatus('loading');
-    try {
-        const audioDataUri = await getAudioForText(phrase, language);
-        setAudioUrl(audioDataUri);
-    } catch (error) {
-        toast({
-            variant: 'destructive',
-            title: 'TTS Failed',
-            description: 'Could not generate audio for this phrase.',
-        });
-        setSpeakingStatus('idle');
-    }
-  };
-
-  useEffect(() => {
-    if (audioUrl && audioRef.current) {
-        audioRef.current.play().catch(e => console.error("Audio play failed", e));
-    }
-  }, [audioUrl]);
 
   const startRecording = async () => {
     try {
@@ -161,11 +134,6 @@ export default function PronunciationPractice({
     }
   };
 
-  const handleReset = () => {
-    setStatus('idle');
-    setFeedback(null);
-  };
-
   const score = feedback?.score ?? 0;
 
   const getAccuracyColor = (acc: number) => {
@@ -188,24 +156,10 @@ export default function PronunciationPractice({
       </CardHeader>
       <CardContent className="space-y-6 text-center">
         <div className="flex items-center justify-center gap-4">
-          <Button variant="outline" size="icon" onClick={handleSpeak} disabled={speakingStatus !== 'idle'}>
-            {speakingStatus === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5" />}
-          </Button>
           <p className="text-xl md:text-2xl font-semibold font-headline text-primary">
             "{phrase}"
           </p>
         </div>
-        
-        {audioUrl && (
-            <audio 
-                ref={audioRef}
-                src={audioUrl} 
-                onPlay={() => setSpeakingStatus('speaking')}
-                onEnded={() => setSpeakingStatus('idle')}
-                className="hidden"
-            />
-        )}
-
 
         <AnimatePresence mode="wait">
           {status === 'idle' && (
