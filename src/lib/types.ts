@@ -1,4 +1,5 @@
 
+
 export type UserProfile = {
   name: string;
   email: string;
@@ -38,6 +39,12 @@ export type Skill = {
   order: number;
 }
 
+export type QuizExercise = {
+  question: string;
+  options: string[];
+  answer: string;
+};
+
 export type Lesson = {
   id: string;
   title: string;
@@ -50,11 +57,7 @@ export type Lesson = {
     text: string;
   };
   exercises: {
-      quizzes: {
-          question: string;
-          options: string[];
-          answer: string;
-      }[];
+      quizzes: QuizExercise[];
       speakingPractice: {
           phrase: string;
       }[];

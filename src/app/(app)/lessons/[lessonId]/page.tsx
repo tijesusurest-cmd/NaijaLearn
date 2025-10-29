@@ -3,17 +3,14 @@
 
 import { lessons } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
-import Image from 'next/image';
-import PronunciationPractice from '@/components/lessons/pronunciation-practice';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { ArrowLeft, Check, X, ArrowRight } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
 import { useState, use } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import MultipleChoiceQuiz from '@/components/lessons/multiple-choice-quiz';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useToast } from '@/hooks/use-toast';
 
 export default function LessonPage({ params }: { params: { lessonId: string } }) {
   const router = useRouter();
@@ -29,18 +26,18 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
     notFound();
   }
 
-  const exercises = lesson.exercises.speakingPractice;
+  const exercises = lesson.exercises.quizzes;
   const currentExercise = exercises[step];
   
   const progress = Math.round(((step) / exercises.length) * 100);
 
-  const handleCheck = (correct: boolean, score: number) => {
+  const handleCheck = (correct: boolean) => {
       setIsCorrect(correct);
       setShowResult(true);
 
       toast({
         title: correct ? "Correct!" : "Nice Try!",
-        description: `Your pronunciation score was ${score}.`,
+        description: correct ? "You selected the right answer." : "That's not quite right. Try again!",
         variant: correct ? 'default' : 'destructive',
       });
   };
@@ -50,30 +47,14 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
     if(step < exercises.length - 1) {
         setStep(step + 1);
     } else {
-        // End of lesson
         toast({ title: "Lesson Complete!", description: "Great job! You've finished this lesson." });
         router.push('/dashboard');
-    }
-  }
-  
-  const handlePrevious = () => {
-    setShowResult(false);
-    if(step > 0) {
-      setStep(step - 1);
     }
   }
 
   const handleContinue = () => {
     setShowResult(false);
     advanceStep();
-  }
-
-  const handleSkip = () => {
-    advanceStep();
-    toast({
-        title: 'Skipped',
-        description: `Moving to the next item.`,
-    });
   }
 
   return (
@@ -95,27 +76,17 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
                 transition={{ duration: 0.3 }}
                 className="w-full"
             >
-                <h1 className="text-2xl md:text-3xl font-bold font-headline mb-4">{lesson.title}</h1>
+              <h1 className="text-xl md:text-2xl font-bold mb-4">Listen and choose the correct meaning</h1>
                 
-                {currentExercise && (
-                    <PronunciationPractice
-                        phrase={currentExercise.phrase}
-                        language={lesson.languageId}
-                        onCheck={handleCheck}
-                    />
-                )}
+              {currentExercise && (
+                  <MultipleChoiceQuiz
+                      exercise={currentExercise}
+                      language={lesson.languageId}
+                      onCheck={handleCheck}
+                  />
+              )}
             </motion.div>
         </AnimatePresence>
-         {!showResult && (
-            <div className="w-full pt-4 flex justify-center gap-4">
-                 <Button variant="ghost" className="text-muted-foreground" onClick={handlePrevious} disabled={step === 0}>
-                    Previous
-                 </Button>
-                 <Button variant="ghost" className="text-muted-foreground" onClick={handleSkip}>
-                    Skip
-                 </Button>
-            </div>
-        )}
       </div>
       
       <AnimatePresence>
