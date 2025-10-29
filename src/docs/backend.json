@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the NaijaLang application.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "selectedLanguage": {
+          "type": "string",
+          "description": "The language the user has selected to learn (e.g., yoruba, igbo, hausa)."
+        }
+      },
+      "required": ["email", "name"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "type": "object",
+      "description": "Represents one learning topic, containing content and linking to the next lesson.",
+      "properties": {
+        "language": { "type": "string", "enum": ["yoruba", "igbo", "hausa"] },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": { "type": "string" },
+              "meaning": { "type": "string" },
+              "audioUrl": { "type": "string", "format": "uri" },
+              "example": { "type": "string" },
+              "translation": { "type": "string" }
+            },
+            "required": ["word", "meaning"]
+          }
+        },
+        "nextLesson": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] }
+      },
+      "required": ["language", "title", "content"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "type": "object",
+      "description": "A quiz linked to a lesson, containing questions to test user retention.",
+      "properties": {
+        "lessonId": { "type": "string" },
+        "language": { "type": "string", "enum": ["yoruba", "igbo", "hausa"] },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["multiple_choice", "speech"] },
+              "question": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswer": { "type": "string" },
+              "expectedAnswer": { "type": "string" },
+              "evaluation": {
+                "type": "object",
+                "properties": {
+                  "method": { "type": "string" },
+                  "accuracyThreshold": { "type": "number" }
+                }
+              }
+            },
+            "required": ["type", "question"]
+          }
+        },
+        "passingScore": { "type": "number" }
+      },
+      "required": ["lessonId", "language", "questions", "passingScore"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "type": "object",
+      "description": "Tracks a user's performance, quiz scores, unlocked lessons, and achievements.",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string", "enum": ["yoruba", "igbo", "hausa"] },
+        "completedLessons": { "type": "array", "items": { "type": "string" } },
+        "quizScores": {
+          "type": "object",
+          "patternProperties": {
+            "^quiz_\\d+$": { "type": "number" }
+          }
+        },
+        "unlockedLessons": { "type": "array", "items": { "type": "string" } },
+        "totalXP": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "streakCount": { "type": "number" },
+        "feedbackHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quizId": { "type": "string" },
+              "feedback": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "language"]
+    },
+    "PronunciationScore": {
+      "title": "PronunciationScore",
+      "type": "object",
+      "description": "Stores the result of a single pronunciation evaluation for a specific word or phrase.",
+      "properties": {
+        "userId": {"type": "string"},
+        "word": {"type": "string"},
+        "accuracy": {"type": "number"},
+        "attempts": {"type": "number"},
+        "feedback": {"type": "string"},
+        "timestamp": {"type": "string", "format": "date-time"}
+      },
+      "required": ["userId", "word", "accuracy", "timestamp"]
+    },
+    "LexiconEntry": {
+        "title": "LexiconEntry",
+        "type": "object",
+        "description": "A single vocabulary entry in a language's lexicon, including pronunciation and meaning.",
+        "properties": {
+            "orthography": { "type": "string", "description": "The written form of the word in Yoruba." },
+            "ipa": { "type": "string", "description": "The International Phonetic Alphabet (IPA) representation." },
+            "english": { "type": "string", "description": "The English translation of the word." },
+            "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] },
+            "audioUrl": { "type": "string", "format": "uri", "description": "A URL pointing to the audio pronunciation file in Firebase Storage." }
+        },
+        "required": ["orthography", "ipa", "english", "category", "audioUrl"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores public user profile information."
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Stores all available lessons for all courses."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Stores quizzes associated with lessons."
+    },
+    "/userProgress/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Stores user-specific progress data, scores, and unlocked content."
+    },
+    "/userProgress/{userId}/pronunciationScores/{wordId}": {
+      "schema": { "$ref": "#/entities/PronunciationScore" },
+      "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
+    },
+    "/courses/{languageId}/lexicon/{entryId}": {
+      "schema": { "$ref": "#/entities/LexiconEntry" },
+      "description": "Stores vocabulary entries for a specific language course."
+    }
+  }
+}
