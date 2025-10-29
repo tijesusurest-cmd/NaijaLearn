@@ -8,6 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
@@ -224,7 +225,7 @@ export default function LoginPage() {
           Welcome back! Please enter your details to continue.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-4">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
             <FormField
@@ -304,7 +305,7 @@ export default function LoginPage() {
             </Button>
           </form>
         </Form>
-        <div className="relative mt-4">
+        <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t" />
           </div>
@@ -314,7 +315,7 @@ export default function LoginPage() {
             </span>
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-4 mt-4">
+        <div className="grid grid-cols-1">
           <Button variant="outline" onClick={handleGoogleSignIn} disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             <GoogleIcon className="mr-2 h-4 w-4" />
@@ -322,12 +323,12 @@ export default function LoginPage() {
           </Button>
         </div>
       </CardContent>
-      <div className="mt-4 p-6 pt-0 text-center text-sm">
+      <CardFooter className="justify-center text-sm">
         Don't have an account?{' '}
-        <Link href="/signup" className="underline text-primary font-medium">
-          Sign up
-        </Link>
-      </div>
+        <Button asChild variant="link" className="px-1">
+            <Link href="/signup">Sign up</Link>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
