@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -23,8 +24,8 @@ export default function MultipleChoiceQuiz({
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectionStatus, setSelectionStatus] = useState<SelectionStatus>('unselected');
 
+  // Memoize the shuffled options to prevent re-shuffling on every render for the same question
   const shuffledOptions = useMemo(() => {
-    // Shuffle the options array when the exercise changes
     return [...exercise.options].sort(() => Math.random() - 0.5);
   }, [exercise]);
 
