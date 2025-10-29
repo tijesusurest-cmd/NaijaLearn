@@ -25,6 +25,7 @@ type AudioState = {
 
 export default function LexiconPage() {
     const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
     const [filter, setFilter] = useState('all');
     const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
     
@@ -44,8 +45,8 @@ export default function LexiconPage() {
 
 
     const userDocRef = useMemoFirebase(
-        () => (user ? doc(useFirestore(), 'users', user.uid) : null),
-        [user]
+        () => (user && firestore ? doc(firestore, 'users', user.uid) : null),
+        [user, firestore]
     );
     const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
 
