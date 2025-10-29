@@ -3,7 +3,7 @@
 
 import { lessons } from '@/lib/data';
 import { notFound, useRouter } from 'next/navigation';
-import { useState, use } from 'react';
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -11,15 +11,20 @@ import { useToast } from '@/hooks/use-toast';
 import MultipleChoiceQuiz from '@/components/lessons/multiple-choice-quiz';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useUser, useFirestore } from '@/firebase';
+import { doc, updateDoc, arrayUnion, increment } from 'firebase/firestore';
 
 export default function LessonPage({ params }: { params: { lessonId: string } }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [step, setStep] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const { lessonId } = use(params);
+  const { lessonId } = params;
   const lesson = lessons.find((l) => l.id === lessonId);
 
   if (!lesson) {
@@ -35,25 +40,47 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
       setIsCorrect(correct);
       setShowResult(true);
 
-      toast({
-        title: correct ? "Correct!" : "Nice Try!",
-        description: correct ? "You selected the right answer." : "That's not quite right. Try again!",
-        variant: correct ? 'default' : 'destructive',
-      });
+      if (correct) {
+          toast({
+            title: "Correct!",
+            description: "You selected the right answer.",
+            variant: 'default',
+          });
+          // Optional: Award points
+          if (user && firestore) {
+              const gamificationRef = doc(firestore, 'gamification', user.uid);
+              updateDoc(gamificationRef, { points: increment(10) });
+          }
+      } else {
+          toast({
+            title: "Nice Try!",
+            description: "That's not quite right. Let's keep practicing.",
+            variant: 'destructive',
+          });
+      }
   };
+
+  const handleLessonComplete = async () => {
+    if (user && firestore) {
+      const userProgressRef = doc(firestore, 'userProgress', user.uid);
+      await updateDoc(userProgressRef, {
+        completedLessons: arrayUnion(lesson.id)
+      });
+    }
+  }
 
   const advanceStep = () => {
     setShowResult(false);
     if(step < exercises.length - 1) {
         setStep(step + 1);
     } else {
+        handleLessonComplete();
         toast({ title: "Lesson Complete!", description: "Great job! You've finished this lesson." });
         router.push('/dashboard');
     }
   }
 
   const handleContinue = () => {
-    setShowResult(false);
     advanceStep();
   }
 
@@ -76,7 +103,7 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
                 transition={{ duration: 0.3 }}
                 className="w-full"
             >
-              <h1 className="text-xl md:text-2xl font-bold mb-4">Listen and choose the correct meaning</h1>
+              <h1 className="text-xl md:text-2xl font-bold mb-4">Choose the correct meaning</h1>
                 
               {currentExercise && (
                   <MultipleChoiceQuiz
@@ -98,16 +125,16 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 className={cn(
                     "fixed bottom-0 left-0 right-0 p-4 border-t-4",
-                    isCorrect ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'
+                    isCorrect ? 'bg-green-100 border-green-500 dark:bg-green-900/50 dark:border-green-700' : 'bg-red-100 border-red-500 dark:bg-red-900/50 dark:border-red-700'
                 )}
              >
                 <div className="max-w-2xl mx-auto flex items-center justify-between">
                     <div>
-                        <h2 className={cn("text-xl font-bold", isCorrect ? 'text-green-700' : 'text-red-700')}>
+                        <h2 className={cn("text-xl font-bold", isCorrect ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300')}>
                             {isCorrect ? 'Excellent!' : 'Good try!'}
                         </h2>
-                        <p className={cn("text-sm", isCorrect ? 'text-green-600' : 'text-red-600')}>
-                            {isCorrect ? "You're a natural!" : "Let's keep practicing."}
+                        <p className={cn("text-sm", isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
+                            {isCorrect ? `The correct answer was "${currentExercise.answer}".` : `The correct answer is "${currentExercise.answer}".`}
                         </p>
                     </div>
                     <Button onClick={handleContinue} className={cn(isCorrect ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700')}>
