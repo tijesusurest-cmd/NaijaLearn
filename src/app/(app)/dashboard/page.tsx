@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import LanguageSwitcher from '@/components/dashboard/language-switcher';
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -35,14 +36,14 @@ export default function DashboardPage() {
   );
   const { data: userProgressData, isLoading: isProgressLoading } = useDoc(userProgressDocRef);
 
-  if (isUserDocLoading || isGamificationLoading || isProgressLoading) {
+  if (isUserDocLoading || isGamificationLoading || isProgressLoading || !user) {
     return <DashboardSkeleton />;
   }
 
   const activeLanguageId = userData?.selectedLanguage;
   const activeLanguage = languages.find(l => l.id === activeLanguageId);
   const activeLessons = lessons.filter(l => l.languageId === activeLanguageId);
-  const completedLessonsCount = userProgressData?.completedLessons?.length || 0;
+  const completedLessonsCount = userProgressData?.completedLessons?.filter(lessonId => activeLessons.some(l => l.id === lessonId)).length || 0;
   const totalLessonsCount = activeLessons.length;
   const overallProgress = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
 
@@ -58,10 +59,10 @@ export default function DashboardPage() {
             </p>
         </div>
          {activeLanguage && (
-             <div className="flex items-center gap-2">
-                 <span className="text-2xl">{activeLanguage.flag}</span>
-                 <span className="font-bold text-lg">{activeLanguage.name}</span>
-             </div>
+             <LanguageSwitcher 
+                userId={user.uid}
+                currentLanguageId={activeLanguageId}
+             />
         )}
       </div>
 
@@ -73,7 +74,7 @@ export default function DashboardPage() {
       
       <Card>
         <CardHeader>
-            <CardTitle className="font-headline">Your Progress</CardTitle>
+            <CardTitle className="font-headline">Your Progress for {activeLanguage?.name}</CardTitle>
         </CardHeader>
         <CardContent>
              <div className="flex justify-between items-center mb-2">
@@ -100,10 +101,14 @@ export default function DashboardPage() {
 function DashboardSkeleton() {
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="h-6 w-1/2" />
+      <div className="flex justify-between items-start">
+        <div className="space-y-2">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-6 w-48" />
+        </div>
+        <Skeleton className="h-10 w-28" />
       </div>
+
 
       <div className="grid gap-4 md:grid-cols-2">
         <Skeleton className="h-24 w-full" />
