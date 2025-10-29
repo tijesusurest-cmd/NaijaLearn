@@ -42,4 +42,11 @@ export const igboLexicon: LexiconEntry[] = [
     { id: "igb-lex-38", orthography: "Nwaanyị bụ úkwú ébì", ipa: "/nwáà.ɲī bù ú.kwú é.bì/", english: "A woman is a family's backbone (proverb)", category: "expression" },
     { id: "igb-lex-39", orthography: "Egbe bere, ugo bere", ipa: "/é.ɡbè bè.rè, ú.ɡò bè.rè/", english: "Let the eagle perch and let the hawk perch (proverb)", category: "expression" },
     { id: "igb-lex-40", orthography: "A hụrụ, a gbaa nkịtị", ipa: "/à hụ́.rụ́, à ɡbàà ǹ.kị́.tị́/", english: "One sees and keeps quiet (proverb)", category: "expression" },
+    { id: "igb-lex-41", orthography: "Anya bewe, imi ebewe", ipa: "/á.ɲā bè.wé, í.mī è.bé.wé/", english: "When the eyes cry, the nose cries too (Shared solidarity)", category: "expression" },
+    { id: "igb-lex-42", orthography: "Otu onye anaghị amụ amamihe", ipa: "/ó.tú ɔ́.ɲɛ́ à.ná.ɣī̀ à.mụ́ à.mā.mí.hè/", english: "One person does not learn wisdom (Two heads are better than one)", category: "expression" },
+    { id: "igb-lex-43", orthography: "Chi bọọ, chi alọọ", ipa: "/tʃí bɔ̀ɔ́, tʃí à.lɔ̀ɔ́/", english: "A new day, a new beginning", category: "expression" },
+    { id: "igb-lex-44", orthography: "Ebe onye dara ka chi ya kwaturu ya", ipa: "/é.bé ɔ́.ɲɛ́ dá.rà ká tʃí já kwà.tù.rú jā/", english: "Where one falls is where their god pushed them (Accept fate)", category: "expression" },
+    { id: "igb-lex-45", orthography: "Nwata kwochaa aka, o soro okenye rie nri", ipa: "/nwá.tà kwó.tʃàː á.ká, ó sò.rò ò.ké.ɲé ríé ǹ.rí/", english: "If a child washes his hands, he can eat with elders (Respect earns a seat at the table)", category: "expression" }
 ];
+
+    

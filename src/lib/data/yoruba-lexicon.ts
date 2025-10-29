@@ -42,4 +42,9 @@ export const yorubaLexicon: LexiconEntry[] = [
     { id: "yor-lex-38", orthography: "Bí a bá rìn, a ó fẹsẹ̀ kọ́", ipa: "/bí a bá rĩ, a ó fɛsɛ kɔ́/", english: "If we walk, we will stumble (proverb)", category: "expression" },
     { id: "yor-lex-39", orthography: "Má fòwúro sọ̀ pèkun ọjọ́", ipa: "/má fòwúro sɔ̀ pɛ̃kũ ɔdʒɔ́/", english: "Don't let the morning decide the end of the day (proverb)", category: "expression" },
     { id: "yor-lex-40", orthography: "Àìsùn àìgbé, kì í jẹ́ kí ọ̀rọ̀ ó di ti àtijọ́", ipa: "/àìsũ àìɡbé, kì í dʒɛ́ kí ɔ̀rɔ̀ ó di ti àtidʒɔ́/", english: "Sleeplessness doesn't let a matter become old (proverb)", category: "expression" },
+    { id: "yor-lex-41", orthography: "A kì í mọ iyì ẹni tó wà lọ́wọ́ ẹni àfi tó bá sọnù", ipa: "/a kì í mɔ iyì ɛni tó wà lɔ́wɔ́ ɛni àfi tó bá sɔnù/", english: "One doesn't know the value of what one has until it is lost", category: "expression" },
+    { id: "yor-lex-42", orthography: "Kò sí ibi tí a kì í ti dé ibẹ̀", ipa: "/kò sí ibi tí a kì í ti dé ibɛ̀/", english: "There is no place one cannot get to (with effort)", category: "expression" },
+    { id: "yor-lex-43", orthography: "Ohun tó wù mí kò wù ọ́", ipa: "/ohun tó wù mí kò wù ɔ́/", english: "What I like, you don't like (To each their own)", category: "expression" },
+    { id: "yor-lex-44", orthography: "Bí ọmọdé bá subú, á wo iwájú; bí àgbàlagbà bá subú, á wo ẹ̀yìn", ipa: "/bí ɔmɔdé bá subú, á wo iwádʒú; bí àɡbàlaɡbà bá subú, á wo ɛ̀jì/", english: "If a child falls, they look forward; if an elder falls, they look back (The young look to the future, the old to the past)", category: "expression" },
+    { id: "yor-lex-45", orthography: "Adìẹ funfun kò mọ ara rẹ̀ lágbà", ipa: "/adìɛ funfun kò mɔ ara rɛ̀ láɡbà/", english: "The white chicken does not realize its age (Said of someone who doesn't act their age)", category: "expression" }
 ];

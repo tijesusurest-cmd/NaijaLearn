@@ -42,4 +42,9 @@ export const hausaLexicon: LexiconEntry[] = [
     { id: "hau-lex-38", orthography: "Hankali daidai da tsohon wando", ipa: "/hàn.kà.lí daɪ.daɪ dà tsó.hō̃ wán.dò/", english: "Patience is like an old pair of trousers (proverb)", category: "expression" },
     { id: "hau-lex-39", orthography: "Wanda bai ji bari ba, zai ji hoho", ipa: "/wán.dà baɪ dʒí bà.rí bà, zaɪ dʒí hó.hó/", english: "He who does not listen to 'stop' will hear 'alas' (proverb)", category: "expression" },
     { id: "hau-lex-40", orthography: "Gishiri na yi ma rana kariya", ipa: "/ɡí.ʃi.rí ná jī má ràː.ná kà.rí.jà/", english: "Salt lies to the sun (it will melt) (proverb)", category: "expression" },
+    { id: "hau-lex-41", orthography: "Kada ka yanke hukunci da ganin ido", ipa: "/ká.dà ká ján.ké hú.kũn.tʃí dá ɡá.nĩn í.dò/", english: "Don't judge a book by its cover", category: "expression" },
+    { id: "hau-lex-42", orthography: "Da sannu ake cin kankana", ipa: "/dá sàn.nú á.ké tʃín kán.kà.ná/", english: "You eat a watermelon slowly (Patience is key)", category: "expression" },
+    { id: "hau-lex-43", orthography: "Kowa ya tono, da shi za'a rufe", ipa: "/kó.wá já tó.nó, dá ʃí zá.ʔá rú.fé/", english: "Whoever digs a pit will be buried in it", category: "expression" },
+    { id: "hau-lex-44", orthography: "Zumunci a kafa, ba a baki ba", ipa: "/zú.mũn.tʃí á ká.fá, bá à bá.kí bá/", english: "Friendship is in the feet, not in the mouth (Actions speak louder)", category: "expression" },
+    { id: "hau-lex-45", orthography: "Idan rai ya so, ko a dutse a kan zauna", ipa: "/í.dán ráɪ já só, kó à dú.tsè à kán záw.ná/", english: "If the spirit is willing, one can sit even on a rock", category: "expression" }
 ];
