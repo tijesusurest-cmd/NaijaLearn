@@ -1,17 +1,31 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, limit } from "firebase/firestore";
+import { collection, query, orderBy, limit, doc, getDocs, where, documentId } from "firebase/firestore";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import type { UserProfile } from "@/lib/types";
+
+type LeaderboardEntry = {
+    rank: number;
+    name: string;
+    points: number;
+    photoURL?: string;
+    isCurrentUser: boolean;
+};
 
 export default function LeaderboardPage() {
     const { user } = useUser();
     const firestore = useFirestore();
+
+    const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
     const leaderboardQuery = useMemoFirebase(
         () => (firestore ? query(collection(firestore, 'gamification'), orderBy('points', 'desc'), limit(10)) : null),
@@ -19,32 +33,73 @@ export default function LeaderboardPage() {
     );
     const { data: leaderboardData, isLoading: isLeaderboardLoading } = useCollection(leaderboardQuery);
 
-    const usersQuery = useMemoFirebase(
-        () => (firestore ? collection(firestore, 'users') : null),
-        [firestore]
-    );
-    const { data: usersData, isLoading: isUsersLoading } = useCollection(usersQuery);
+    useEffect(() => {
+        const fetchLeaderboardDetails = async () => {
+            if (isLeaderboardLoading || !leaderboardData || !firestore) {
+                return;
+            }
 
-    if(isLeaderboardLoading || isUsersLoading) {
+            if (leaderboardData.length === 0) {
+                setLeaderboard([]);
+                setIsLoading(false);
+                return;
+            }
+
+            const userIds = leaderboardData.map(entry => entry.id);
+            const usersQuery = query(collection(firestore, 'users'), where(documentId(), 'in', userIds));
+            
+            try {
+                const usersSnapshot = await getDocs(usersQuery);
+                const usersData: Record<string, UserProfile> = {};
+                usersSnapshot.forEach(doc => {
+                    usersData[doc.id] = doc.data() as UserProfile;
+                });
+
+                const populatedLeaderboard = leaderboardData.map((entry, index) => {
+                    const userData = usersData[entry.id];
+                    return {
+                        rank: index + 1,
+                        name: userData?.name || 'Anonymous User',
+                        points: entry.points,
+                        photoURL: userData?.photoURL,
+                        isCurrentUser: user?.uid === entry.id,
+                    };
+                });
+
+                setLeaderboard(populatedLeaderboard);
+            } catch (error) {
+                console.error("Error fetching user details for leaderboard:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchLeaderboardDetails();
+    }, [isLeaderboardLoading, leaderboardData, firestore, user?.uid]);
+
+
+    if(isLoading) {
         return <LeaderboardSkeleton />
     }
 
-    if(!leaderboardData || !usersData) {
-        return <div>Could not load leaderboard.</div>
+    if(!leaderboard || leaderboard.length === 0) {
+        return (
+            <div className="space-y-8">
+                <div>
+                    <h1 className="text-3xl font-bold font-headline tracking-tight flex items-center gap-2">
+                        <Trophy className="text-yellow-500 h-8 w-8"/>
+                        Leaderboard
+                    </h1>
+                    <p className="text-muted-foreground">See how you rank against other learners.</p>
+                </div>
+                 <Card>
+                    <CardContent className="p-12 text-center">
+                        <p className="text-muted-foreground">The leaderboard is empty. Start learning to get on the board!</p>
+                    </CardContent>
+                </Card>
+            </div>
+        )
     }
-
-    const leaderboard = leaderboardData.map((entry, index) => {
-        // The document ID in the 'gamification' collection is the user's UID
-        const userId = entry.id;
-        const userData = usersData.find(u => u.id === userId);
-        return {
-            rank: index + 1,
-            name: userData?.name || 'Anonymous User',
-            points: entry.points,
-            photoURL: userData?.photoURL,
-            isCurrentUser: user?.uid === userId,
-        };
-    });
 
     const getRankColor = (rank: number) => {
         if (rank === 1) return 'bg-yellow-400 text-yellow-900';
