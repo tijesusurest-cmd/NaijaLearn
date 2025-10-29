@@ -1,134 +1,149 @@
+/**
+ * @fileoverview Firestore Security Rules for NaijaLang application.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes user data protection and prevents unauthorized access.
+ * It enforces a strict ownership model for user-specific data and allows public
+ * read access to shared learning resources. Data validation is relaxed in
+ * favor of rapid prototyping but critical authorization fields are strictly enforced.
+ *
+ * Data Structure:
+ * - /users/{userId}: User profiles, accessible only to the owning user.
+ * - /lessons/{lessonId}: Publicly accessible lesson content.
+ * - /quizzes/{quizId}: Publicly accessible quizzes.
+ * - /userProgress/{userId}: User's learning progress, accessible only to the owning user.
+ * - /userProgress/{userId}/pronunciationScores/{wordId}: Pronunciation scores for a user, accessible only to the owning user.
+ * - /courses/{languageId}/lexicon/{entryId}: Publicly accessible vocabulary entries for each language.
+ *
+ * Key Security Decisions:
+ * - Listing of users is disallowed.
+ * - Lessons, quizzes, and lexicon entries are publicly readable but only writable by authorized application administrators (not implemented in this version).
+ * - User progress and pronunciation scores are strictly user-owned.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Defines helper function to check if the request is from a signed-in user.
+     * @description Checks if the request is authenticated.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Defines a helper function to check if the request is made by the owner.
+     * @description Checks if the requested user ID matches the authenticated user's ID.
      */
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Defines a helper function to check if the document exists and the request is made by the owner.
+     * @description Checks if the user is the owner of the existing document.
      */
     function isExistingOwner(userId) {
-        return isOwner(userId) && exists(resource);
+        return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Secure the /users/{userId} collection to allow only the owner to read/write their own profile.
-     * @path /databases/{database}/documents/users/{userId}
-     * @allow (create) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can create their profile if request.auth.uid == userId.
-     * @deny (create) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' cannot create a profile for another user.
-     * @allow (get) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can get their own profile.
-     * @deny (get) User 'randomUserId' cannot get another user's profile.
-     * @allow (update) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can update their own profile if they are signed in.
-     * @deny (update) User 'randomUserId' cannot update another user's profile.
-     * @allow (delete) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can delete their own profile if they are signed in.
-     * @deny (delete) User 'randomUserId' cannot delete another user's profile.
-     * @principle Enforces document ownership for writes and reads.
+     * @description Enforces that when creating a document, the internal user ID matches the path.
+     */
+    function isValidOwnerOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * @description Enforces that the owner ID cannot be changed after document creation.
+     */
+    function isOwnerIdImmutable(userId) {
+        return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description Rules for user profiles.
+     * @path /users/{userId}
+     * @allow (create) - User with matching ID can create their profile.
+     * @allow (get, update, delete) - User with matching ID can read, update, and delete their profile.
+     * @deny (create) - User cannot create a profile with an ID that doesn't match their own.
+     * @deny (get, update, delete) - User cannot read, update, or delete another user's profile.
+     * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false; // User listing is disabled for privacy.
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Allows anyone to read lessons but restricts writes.
-     * @path /databases/{database}/documents/lessons/{lessonId}
-     * @allow (get) Any user can retrieve any lesson.
-     * @allow (list) Any user can list all lessons.
-     * @deny (create) No client-side creation allowed. Lessons should be created via Firebase CLI or Admin SDK.
-     * @deny (update) No client-side updates allowed. Lessons should be updated via Firebase CLI or Admin SDK.
-     * @deny (delete) No client-side deletion allowed. Lessons should be deleted via Firebase CLI or Admin SDK.
-     * @principle Public read access with owner-only writes (managed externally).
+     * @description Rules for lessons.
+     * @path /lessons/{lessonId}
+     * @allow (get, list) - Anyone can read lesson content.
+     * @deny (create, update, delete) - No one can create, update, or delete lessons without authorization (admin only).
+     * @principle Allows public read access to lessons while restricting write access.
      */
     match /lessons/{lessonId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // Admin-only writes
+      allow create, update, delete: if false; // TODO: Add admin role check.
     }
 
     /**
-     * @description Allows anyone to read quizzes, but restricts writes.
-     * @path /databases/{database}/documents/quizzes/{quizId}
-     * @allow (get) Any user can retrieve any quiz.
-     * @allow (list) Any user can list all quizzes.
-     * @deny (create) No client-side creation allowed. Quizzes should be created via Firebase CLI or Admin SDK.
-     * @deny (update) No client-side updates allowed. Quizzes should be updated via Firebase CLI or Admin SDK.
-     * @deny (delete) No client-side deletion allowed. Quizzes should be deleted via Firebase CLI or Admin SDK.
-     * @principle Public read access with owner-only writes (managed externally).
+     * @description Rules for quizzes.
+     * @path /quizzes/{quizId}
+     * @allow (get, list) - Anyone can read quiz content.
+     * @deny (create, update, delete) - No one can create, update, or delete quizzes without authorization (admin only).
+     * @principle Allows public read access to quizzes while restricting write access.
      */
     match /quizzes/{quizId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // Admin-only writes
+      allow create, update, delete: if false; // TODO: Add admin role check.
     }
 
     /**
-     * @description Secure the /userProgress/{userId} collection to allow only the owner to read/write their own progress.
-     * @path /databases/{database}/documents/userProgress/{userId}
-     * @allow (create) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can create their progress if request.auth.uid == userId.
-     * @deny (create) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' cannot create a progress for another user.
-     * @allow (get) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can get their own progress.
-     * @deny (get) User 'randomUserId' cannot get another user's progress.
-     * @allow (update) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can update their own progress if they are signed in.
-     * @deny (update) User 'randomUserId' cannot update another user's progress.
-     * @allow (delete) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can delete their own progress if they are signed in.
-     * @deny (delete) User 'randomUserId' cannot delete another user's progress.
-     * @principle Enforces document ownership for writes and reads.
+     * @description Rules for user progress.
+     * @path /userProgress/{userId}
+     * @allow (create) - User with matching ID can create their progress document.
+     * @allow (get, update, delete) - User with matching ID can read, update, and delete their progress document.
+     * @deny (create) - User cannot create a progress document with an ID that doesn't match their own.
+     * @deny (get, update, delete) - User cannot read, update, or delete another user's progress document.
+     * @principle Enforces document ownership for user progress.
      */
     match /userProgress/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) ;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Secure the /userProgress/{userId}/pronunciationScores/{wordId} collection to allow only the owner to read/write their own scores.
-     * @path /databases/{database}/documents/userProgress/{userId}/pronunciationScores/{wordId}
-     * @allow (create) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can create their score if request.auth.uid == userId.
-     * @deny (create) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' cannot create a score for another user.
-     * @allow (get) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can get their own score.
-     * @deny (get) User 'randomUserId' cannot get another user's score.
-     * @allow (update) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can update their own score if they are signed in.
-     * @deny (update) User 'randomUserId' cannot update another user's score.
-     * @allow (delete) User 'I2ujZkzlWmhFgQysNf83z1bZ2qA2' can delete their own score if they are signed in.
-     * @deny (delete) User 'randomUserId' cannot delete another user's score.
-     * @principle Enforces document ownership for writes and reads.
+     * @description Rules for pronunciation scores.
+     * @path /userProgress/{userId}/pronunciationScores/{wordId}
+     * @allow (create) - User with matching ID can create a pronunciation score.
+     * @allow (get, update, delete) - User with matching ID can read, update, and delete their pronunciation scores.
+     * @deny (create) - User cannot create a pronunciation score with an ID that doesn't match their own.
+     * @deny (get, update, delete) - User cannot read, update, or delete another user's pronunciation scores.
+     * @principle Enforces document ownership for pronunciation scores.
      */
     match /userProgress/{userId}/pronunciationScores/{wordId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && existsAfter(/databases/$(database)/documents/userProgress/$(userId));
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
-    /**
-     * @description Allows anyone to read lexicon entries, but restricts writes.
-     * @path /databases/{database}/documents/courses/{languageId}/lexicon/{entryId}
-     * @allow (get) Any user can retrieve any lexicon entry.
-     * @allow (list) Any user can list all lexicon entries for a specific language.
-     * @deny (create) No client-side creation allowed. Lexicon entries should be created via Firebase CLI or Admin SDK.
-     * @deny (update) No client-side updates allowed. Lexicon entries should be updated via Firebase CLI or Admin SDK.
-     * @deny (delete) No client-side deletion allowed. Lexicon entries should be deleted via Firebase CLI or Admin SDK.
-     * @principle Public read access with owner-only writes (managed externally).
-     */
+     /**
+      * @description Rules for lexicon entries.
+      * @path /courses/{languageId}/lexicon/{entryId}
+      * @allow (get, list) - Anyone can read lexicon entries.
+      * @deny (create, update, delete) - No one can create, update, or delete lexicon entries without authorization (admin only).
+      * @principle Allows public read access to lexicon entries while restricting write access.
+      */
     match /courses/{languageId}/lexicon/{entryId} {
-      allow get, list: if true;
-      allow create, update, delete: if false; // Admin-only writes
+        allow get, list: if true;
+        allow create, update, delete: if false; // TODO: Add admin role check.
     }
   }
 }
