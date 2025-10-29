@@ -498,6 +498,102 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+  {
+    id: 'igb-short-expressions',
+    languageId: 'igbo',
+    title: 'Short Expressions & Words',
+    description: 'Essential words and short phrases for everyday use.',
+    duration: 15,
+    difficulty: 'easy',
+    content: {
+      text: 'Quickly learn useful single words and short expressions in Igbo.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ee', options: ['Yes', 'No', 'Good', 'Bad'], answer: 'Yes' },
+        { question: 'Mba', options: ['No', 'Yes', 'Please', 'Thank you'], answer: 'No' },
+        { question: 'Ọma', options: ['Good', 'Bad', 'Big', 'Small'], answer: 'Good' },
+        { question: 'Ọjọọ', options: ['Bad', 'Good', 'Hot', 'Cold'], answer: 'Bad' },
+        { question: 'Taa', options: ['Today', 'Tomorrow', 'Yesterday', 'Now'], answer: 'Today' },
+        { question: 'Echi', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Tomorrow' },
+        { question: 'Ụnyahụ', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Yesterday' },
+        { question: 'Ugbu a', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Now' },
+        { question: 'Gịnị?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
+        { question: 'Onye?', options: ['Who?', 'What?', 'How?', 'Why?'], answer: 'Who?' },
+        { question: 'Ebee?', options: ['Where?', 'When?', 'What?', 'Who?'], answer: 'Where?' },
+      ]
+    },
+  },
+  {
+    id: 'igb-daily-expressions',
+    languageId: 'igbo',
+    title: 'Daily Expressions',
+    description: 'Phrases you will use in your daily life in Igbo.',
+    duration: 12,
+    difficulty: 'medium',
+    content: {
+      text: 'Common Igbo expressions for day-to-day situations.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Agụụ na-agụ m', options: ["I'm hungry", "I'm thirsty", "I'm tired", "I'm happy"], answer: "I'm hungry" },
+        { question: 'Akpịrị na-akpọ m nkụ', options: ["I'm thirsty", "I'm hungry", "I'm full", "I'm sleepy"], answer: "I'm thirsty" },
+        { question: 'Oge agaala', options: ["It's late", "It's early", "What time is it?", "It's time"], answer: "It's late" },
+        { question: 'E jisikwala ike', options: ['Well done', 'Thank you', 'Keep trying', 'Good job'], answer: 'Well done' },
+        { question: 'Aghọtaghị m', options: ["I don't understand", "I don't know", "I can't hear you", "I don't agree"], answer: "I don't understand" },
+      ]
+    },
+  },
+  {
+    id: 'igb-intro',
+    languageId: 'igbo',
+    title: 'Introducing Yourself',
+    description: 'Learn how to introduce yourself and share basic information in Igbo.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Introduce yourself and get to know others in Igbo.',
+      imageUrl: getImageUrl('lesson-greetings'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Gini bụ aha gị?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
+        { question: 'Aha m bụ...', options: ['My name is...', 'Your name is...', 'I am from...', 'I am...'], answer: 'My name is...' },
+        { question: 'E si ebee?', options: ['Where are you from?', "What's your name?", 'Where do you live?', 'What do you do?'], answer: 'Where are you from?' },
+        { question: 'A si m na...', options: ["I'm from...", 'I live in...', 'My home is...', 'I come from...'], answer: "I'm from..." },
+        { question: 'Ọ na-atọ m ụtọ izute gị', options: ['Nice to meet you!', 'It is a pleasure', 'Good to see you', 'Welcome!'], answer: 'Nice to meet you!' },
+      ]
+    },
+  },
+  {
+    id: 'igb-emergency',
+    languageId: 'igbo',
+    title: 'Emergency Phrases',
+    description: 'Crucial Igbo phrases for emergency situations.',
+    duration: 18,
+    difficulty: 'hard',
+    content: {
+      text: 'Stay safe with these important survival phrases in Igbo.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Nyere m aka!', options: ['Help!', 'Stop!', 'Fire!', 'Thief!'], answer: 'Help!' },
+        { question: 'Kwụsị!', options: ['Stop!', 'Go!', 'Run!', 'Wait!'], answer: 'Stop!' },
+        { question: 'Ọkụ!', options: ['Fire!', 'Water!', 'Danger!', 'Police!'], answer: 'Fire!' },
+        { question: 'Onye ohi!', options: ['Thief!', 'Help!', 'Police!', 'Stop!'], answer: 'Thief!' },
+        { question: 'Kpọọ ndị uwe ojii!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call an ambulance!'], answer: 'Call the police!' },
+        { question: 'Ahụ adịghị m', options: ["I feel sick", "I am hurt", "I am tired", "I am lost"], answer: "I feel sick" },
+        { question: 'Achọrọ m dọkịta', options: ['I need a doctor', 'I need help', 'I need medicine', 'I need to go to the hospital'], answer: 'I need a doctor' },
+      ]
+    },
+  },
 
   // HAUSA LESSONS
   {
@@ -597,6 +693,102 @@ export const lessons: Lesson[] = [
         { question: 'Ina so in saya...', options: ['I want to buy...', 'I am looking for...', 'Do you have...?', 'Where can I find...?'], answer: 'I want to buy...' },
         { question: 'Wannan yana da kyau', options: ['This one is good', 'I like this one', 'This is nice', 'This is what I want'], answer: 'This one is good' },
         { question: 'Akwai wani?', options: ['Do you have another one?', 'Is there another type?', 'Can I see another one?', 'Show me a different one'], answer: 'Do you have another one?' },
+      ]
+    },
+  },
+  {
+    id: 'hau-short-expressions',
+    languageId: 'hausa',
+    title: 'Short Expressions & Words',
+    description: 'Essential words and short phrases for everyday use.',
+    duration: 15,
+    difficulty: 'easy',
+    content: {
+      text: 'Quickly learn useful single words and short expressions in Hausa.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Eh', options: ['Yes', 'No', 'Good', 'Bad'], answer: 'Yes' },
+        { question: 'A\'a', options: ['No', 'Yes', 'Please', 'Okay'], answer: 'No' },
+        { question: 'Lafiya', options: ['Fine / Good', 'Bad', 'Big', 'Small'], answer: 'Fine / Good' },
+        { question: 'Mummuna', options: ['Bad / Ugly', 'Good / Fine', 'Hot', 'Cold'], answer: 'Bad / Ugly' },
+        { question: 'Yau', options: ['Today', 'Tomorrow', 'Yesterday', 'Now'], answer: 'Today' },
+        { question: 'Gobe', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Gobe' },
+        { question: 'Jiya', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Jiya' },
+        { question: 'Yanzu', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Yanzu' },
+        { question: 'Me?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
+        { question: 'Wa?', options: ['Who?', 'What?', 'How?', 'Why?'], answer: 'Who?' },
+        { question: 'Ina?', options: ['Where?', 'When?', 'What?', 'Who?'], answer: 'Where?' },
+      ]
+    },
+  },
+  {
+    id: 'hau-daily-expressions',
+    languageId: 'hausa',
+    title: 'Daily Expressions',
+    description: 'Phrases you will use in your daily life in Hausa.',
+    duration: 12,
+    difficulty: 'medium',
+    content: {
+      text: 'Common Hausa expressions for day-to-day situations.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Yunwa nake ji', options: ["I'm hungry", "I'm thirsty", "I'm tired", "I'm happy"], answer: "I'm hungry" },
+        { question: 'Kishi nake ji', options: ["I'm thirsty", "I'm hungry", "I'm full", "I'm sleepy"], answer: "I'm thirsty" },
+        { question: 'Ban gane ba', options: ["I don't understand", "I don't know", "I can't hear you", "I don't agree"], answer: "I don't understand" },
+        { question: 'Angama', options: ['It is finished', 'It has started', 'It is good', 'It is bad'], answer: 'It is finished' },
+        { question: 'Madalla', options: ['Excellent / Well done', 'Thank you', 'Good job', 'That is right'], answer: 'Excellent / Well done' },
+      ]
+    },
+  },
+  {
+    id: 'hau-intro',
+    languageId: 'hausa',
+    title: 'Introducing Yourself',
+    description: 'Learn how to introduce yourself and share basic information in Hausa.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Introduce yourself and get to know others in Hausa.',
+      imageUrl: getImageUrl('lesson-greetings'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Mene ne sunanka?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
+        { question: 'Sunana...', options: ['My name is...', 'Your name is...', 'I am from...', 'I am...'], answer: 'My name is...' },
+        { question: 'Daga ina kake?', options: ['Where are you from?', "What's your name?", 'Where do you live?', 'What do you do?'], answer: 'Where are you from?' },
+        { question: 'Ni daga...', options: ["I'm from...", 'I live in...', 'My home is...', 'I come from...'], answer: "I'm from..." },
+        { question: 'Na ji daɗin haɗuwa da kai', options: ['Nice to meet you!', 'It is a pleasure', 'Good to see you', 'Welcome!'], answer: 'Nice to meet you!' },
+      ]
+    },
+  },
+  {
+    id: 'hau-emergency',
+    languageId: 'hausa',
+    title: 'Emergency Phrases',
+    description: 'Crucial Hausa phrases for emergency situations.',
+    duration: 18,
+    difficulty: 'hard',
+    content: {
+      text: 'Stay safe with these important survival phrases in Hausa.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'A taimaka!', options: ['Help!', 'Stop!', 'Fire!', 'Thief!'], answer: 'Help!' },
+        { question: 'Tsaya!', options: ['Stop!', 'Go!', 'Run!', 'Wait!'], answer: 'Stop!' },
+        { question: 'Wuta!', options: ['Fire!', 'Water!', 'Danger!', 'Police!'], answer: 'Fire!' },
+        { question: 'An yi sata!', options: ['There is a thief!', 'Help!', 'Police!', 'Stop!'], answer: 'There is a thief!' },
+        { question: 'Kira yan sanda!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call an ambulance!'], answer: 'Call the police!' },
+        { question: 'Bana jin dadi', options: ["I feel sick", "I am hurt", "I am tired", "I am lost"], answer: "I feel sick" },
+        { question: 'Ina neman likita', options: ['I need a doctor', 'I need help', 'I need medicine', 'I need to go to the hospital'], answer: 'I need a doctor' },
       ]
     },
   },
