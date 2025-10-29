@@ -37,4 +37,9 @@ export const igboLexicon: LexiconEntry[] = [
     { id: "igb-lex-33", orthography: "Kedu maka ezinụlọ?", ipa: "/ké.dú má.kà è.zí.nụ̀.lɔ̀/", english: "How is the family?", category: "expression" },
     { id: "igb-lex-34", orthography: "Ego ole?", ipa: "/é.ɡó ó.lé/", english: "How much?", category: "expression" },
     { id: "igb-lex-35", orthography: "Achọrọ m", ipa: "/à.tʃɔ́.rɔ́ ḿ/", english: "I want", category: "expression" },
+    { id: "igb-lex-36", orthography: "Igwe bu ike", ipa: "/í.ɡwè bù í.ké/", english: "There is strength in unity (proverb)", category: "expression" },
+    { id: "igb-lex-37", orthography: "Onye wetere oji, wetere ndu", ipa: "/ɔ́.ɲɛ̀ wɛ̀.tɛ̀.rɛ̀ ɔ́.dʒì, wɛ̀.tɛ̀.rɛ̀ ǹ.dù/", english: "He who brings kola brings life (proverb)", category: "expression" },
+    { id: "igb-lex-38", orthography: "Nwaanyị bụ úkwú ébì", ipa: "/nwáà.ɲī bù ú.kwú é.bì/", english: "A woman is a family's backbone (proverb)", category: "expression" },
+    { id: "igb-lex-39", orthography: "Egbe bere, ugo bere", ipa: "/é.ɡbè bè.rè, ú.ɡò bè.rè/", english: "Let the eagle perch and let the hawk perch (proverb)", category: "expression" },
+    { id: "igb-lex-40", orthography: "A hụrụ, a gbaa nkịtị", ipa: "/à hụ́.rụ́, à ɡbàà ǹ.kị́.tị́/", english: "One sees and keeps quiet (proverb)", category: "expression" },
 ];

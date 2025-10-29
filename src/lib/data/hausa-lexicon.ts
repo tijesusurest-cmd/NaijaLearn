@@ -37,4 +37,9 @@ export const hausaLexicon: LexiconEntry[] = [
     { id: "hau-lex-33", orthography: "Yaya gida?", ipa: "/jáː.jáː ɡī.dā/", english: "How is the family?", category: "expression" },
     { id: "hau-lex-34", orthography: "Nawa ne?", ipa: "/ná.wáː nèː/", english: "How much is it?", category: "expression" },
     { id: "hau-lex-35", orthography: "Ina so", ipa: "/ʔí.náː sòː/", english: "I want", category: "expression" },
+    { id: "hau-lex-36", orthography: "Gani ya kori ji", ipa: "/ɡá.ní jáː kó.rì dʒí/", english: "Seeing is believing (proverb)", category: "expression" },
+    { id: "hau-lex-37", orthography: "Komai nisan dare, gari zai waye", ipa: "/kó.maɪ ní.sán dà.rē, ɡá.rì zaɪ wá.jē/", english: "No matter how long the night, day will break (proverb)", category: "expression" },
+    { id: "hau-lex-38", orthography: "Hankali daidai da tsohon wando", ipa: "/hàn.kà.lí daɪ.daɪ dà tsó.hō̃ wán.dò/", english: "Patience is like an old pair of trousers (proverb)", category: "expression" },
+    { id: "hau-lex-39", orthography: "Wanda bai ji bari ba, zai ji hoho", ipa: "/wán.dà baɪ dʒí bà.rí bà, zaɪ dʒí hó.hó/", english: "He who does not listen to 'stop' will hear 'alas' (proverb)", category: "expression" },
+    { id: "hau-lex-40", orthography: "Gishiri na yi ma rana kariya", ipa: "/ɡí.ʃi.rí ná jī má ràː.ná kà.rí.jà/", english: "Salt lies to the sun (it will melt) (proverb)", category: "expression" },
 ];

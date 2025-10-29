@@ -37,4 +37,9 @@ export const yorubaLexicon: LexiconEntry[] = [
     { id: "yor-lex-33", orthography: "Ṣé dáadáa ni?", ipa: "/ʃé dáːdáː ni/", english: "Are you okay?", category: "expression" },
     { id: "yor-lex-34", orthography: "Èló ni?", ipa: "/éló ni/", english: "How much?", category: "expression" },
     { id: "yor-lex-35", orthography: "Mo fẹ́", ipa: "/mo fɛ́/", english: "I want", category: "expression" },
+    { id: "yor-lex-36", orthography: "Ọwọ́ kan kò gbẹ́rù dórí", ipa: "/ɔwɔ́ kã kò ɡbérù dórí/", english: "One hand cannot lift a load to the head (proverb)", category: "expression" },
+    { id: "yor-lex-37", orthography: "Ilé ọba tójó, ẹwà ló bùsi", ipa: "/ilé ɔba tódʒó, ɛwà ló bùsi/", english: "When a king's palace burns down, it adds to its beauty (proverb)", category: "expression" },
+    { id: "yor-lex-38", orthography: "Bí a bá rìn, a ó fẹsẹ̀ kọ́", ipa: "/bí a bá rĩ, a ó fɛsɛ kɔ́/", english: "If we walk, we will stumble (proverb)", category: "expression" },
+    { id: "yor-lex-39", orthography: "Má fòwúro sọ̀ pèkun ọjọ́", ipa: "/má fòwúro sɔ̀ pɛ̃kũ ɔdʒɔ́/", english: "Don't let the morning decide the end of the day (proverb)", category: "expression" },
+    { id: "yor-lex-40", orthography: "Àìsùn àìgbé, kì í jẹ́ kí ọ̀rọ̀ ó di ti àtijọ́", ipa: "/àìsũ àìɡbé, kì í dʒɛ́ kí ɔ̀rɔ̀ ó di ti àtidʒɔ́/", english: "Sleeplessness doesn't let a matter become old (proverb)", category: "expression" },
 ];
