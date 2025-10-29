@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, Mic, Star } from 'lucide-react';
 import Logo from '@/components/logo';
 import { languages } from '@/lib/data';
-import { placeholderImages } from '@/lib/placeholder-images.json';
 import { useUser } from '@/firebase';
 
 export default function Home() {
@@ -50,27 +49,27 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-muted/30">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-headline text-3xl font-bold text-center mb-12">
               Explore Our Languages
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {languages.map((lang) => (
-                <Card key={lang.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                  <CardContent className="p-0 text-center">
-                     <Image
-                        src={lang.imageUrl}
-                        alt={`${lang.name} flag`}
-                        width={600}
-                        height={400}
-                        className="w-full h-48 object-cover"
-                        data-ai-hint={`${lang.name} symbol`}
-                      />
-                    <div className="p-6">
-                      <h3 className="font-headline text-2xl font-semibold">{lang.name}</h3>
-                      <p className="mt-2 text-muted-foreground">{lang.description}</p>
-                    </div>
+                <Card key={lang.id} className="flex flex-col overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                   <Image
+                      src={lang.imageUrl}
+                      alt={`${lang.name} flag`}
+                      width={600}
+                      height={400}
+                      className="w-full h-48 object-cover"
+                      data-ai-hint={`${lang.name} symbol`}
+                    />
+                  <CardHeader>
+                    <CardTitle className="font-headline text-2xl font-semibold">{lang.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-grow">
+                    <CardDescription>{lang.description}</CardDescription>
                   </CardContent>
                 </Card>
               ))}
@@ -83,16 +82,31 @@ export default function Home() {
             <h2 className="font-headline text-3xl font-bold text-center mb-12">
               Why Choose NaijaLearn?
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               <div className="p-4">
+                 <div className="flex justify-center mb-4">
+                    <div className="p-3 bg-primary/10 rounded-full">
+                        <Mic className="h-8 w-8 text-primary" />
+                    </div>
+                </div>
                 <h3 className="font-headline text-xl font-semibold">AI-Powered Feedback</h3>
                 <p className="mt-2 text-muted-foreground">Perfect your pronunciation with instant, intelligent analysis of your speech.</p>
               </div>
               <div className="p-4">
+                 <div className="flex justify-center mb-4">
+                    <div className="p-3 bg-primary/10 rounded-full">
+                        <Star className="h-8 w-8 text-primary" />
+                    </div>
+                </div>
                 <h3 className="font-headline text-xl font-semibold">Gamified Experience</h3>
                 <p className="mt-2 text-muted-foreground">Earn points, unlock badges, and climb the leaderboard as you learn.</p>
               </div>
               <div className="p-4">
+                 <div className="flex justify-center mb-4">
+                    <div className="p-3 bg-primary/10 rounded-full">
+                        <BookOpen className="h-8 w-8 text-primary" />
+                    </div>
+                </div>
                 <h3 className="font-headline text-xl font-semibold">Personalized Paths</h3>
                 <p className="mt-2 text-muted-foreground">Get lesson recommendations tailored just for you, based on your progress.</p>
               </div>
@@ -101,10 +115,10 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="bg-gray-800 text-white py-8">
+      <footer className="bg-foreground text-primary-foreground py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Logo light />
-          <p className="mt-4 text-sm text-gray-400">&copy; {new Date().getFullYear()} NaijaLearn. All rights reserved.</p>
+          <p className="mt-4 text-sm text-muted-foreground">&copy; {new Date().getFullYear()} NaijaLearn. All rights reserved.</p>
         </div>
       </footer>
     </div>
