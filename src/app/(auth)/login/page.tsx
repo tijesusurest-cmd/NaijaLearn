@@ -29,7 +29,6 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-  DialogClose,
 } from '@/components/ui/dialog';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { initiateEmailSignIn, initiateGoogleSignIn, initiatePasswordReset } from '@/firebase/non-blocking-login';
@@ -38,7 +37,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { GoogleIcon } from '@/components/icons/google';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, Firestore } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { placeholderImages } from '@/lib/placeholder-images.json';
 
@@ -58,7 +57,7 @@ const resetSchema = z.object({
 });
 
 // Function to set up a new user profile in Firestore
-const setupNewUser = async (firestore: any, user: User) => {
+const setupNewUser = async (firestore: Firestore, user: User) => {
     if (!user) return;
 
     const userRef = doc(firestore, 'users', user.uid);

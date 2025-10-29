@@ -26,12 +26,12 @@ import {
   initiateEmailSignUp,
   initiateGoogleSignIn
 } from '@/firebase/non-blocking-login';
-import { type User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, Firestore } from 'firebase/firestore';
 import { placeholderImages } from '@/lib/placeholder-images.json';
 import { GoogleIcon } from '@/components/icons/google';
 
@@ -48,7 +48,7 @@ const formSchema = z.object({
 });
 
 // Function to set up a new user profile in Firestore
-const setupNewUser = async (firestore: any, user: User) => {
+const setupNewUser = async (firestore: Firestore, user: User) => {
     if (!user) return;
 
     const userRef = doc(firestore, 'users', user.uid);
@@ -136,10 +136,8 @@ export default function SignupPage() {
     try {
       const userCredential = await initiateEmailSignUp(auth, values.email, values.password, values.name);
       
-      // Manually call setupNewUser because onAuthStateChanged might not be fast enough
       await setupNewUser(firestore, userCredential.user);
-
-      // No need to setIsLoading(false) here, the useEffect will handle the redirect.
+      // The useEffect hook will handle redirection on user state change.
 
     } catch (error: any) {
       setIsLoading(false);
@@ -161,9 +159,8 @@ export default function SignupPage() {
     setIsLoading(true);
     try {
         const result = await initiateGoogleSignIn(auth);
-        // This will trigger the onAuthStateChanged in useUser and the useEffect above
-        // which will then call setupNewUser if needed and redirect.
         await setupNewUser(firestore, result.user);
+        // The useEffect hook will handle redirection.
     } catch (error: any) {
         setIsLoading(false);
         toast({
