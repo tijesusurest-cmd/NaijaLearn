@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -100,24 +101,21 @@
             "^quiz_\\d+$": { "type": "number" }
           }
         },
-        "unlockedLessons": { "type": "array", "items": { "type": "string" } },
-        "totalXP": { "type": "number" },
-        "badges": { "type": "array", "items": { "type": "string" } },
-        "streakCount": { "type": "number" },
-        "feedbackHistory": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "quizId": { "type": "string" },
-              "feedback": { "type": "string" },
-              "timestamp": { "type": "string", "format": "date-time" }
-            }
-          }
-        },
-        "lastUpdated": { "type": "string", "format": "date-time" }
+        "unlockedLessons": { "type": "array", "items": { "type": "string" } }
       },
       "required": ["userId", "language"]
+    },
+    "Gamification": {
+        "title": "Gamification",
+        "type": "object",
+        "description": "Tracks a user's points, streaks, and badges.",
+        "properties": {
+            "userId": { "type": "string" },
+            "points": { "type": "number" },
+            "streaks": { "type": "number" },
+            "badges": { "type": "array", "items": { "type": "string" }}
+        },
+        "required": ["userId", "points", "streaks"]
     },
     "PronunciationScore": {
       "title": "PronunciationScore",
@@ -138,13 +136,26 @@
         "type": "object",
         "description": "A single vocabulary entry in a language's lexicon, including pronunciation and meaning.",
         "properties": {
-            "orthography": { "type": "string", "description": "The written form of the word in Yoruba." },
+            "id": { "type": "string" },
+            "orthography": { "type": "string", "description": "The written form of the word." },
             "ipa": { "type": "string", "description": "The International Phonetic Alphabet (IPA) representation." },
             "english": { "type": "string", "description": "The English translation of the word." },
-            "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] },
-            "audioUrl": { "type": "string", "format": "uri", "description": "A URL pointing to the audio pronunciation file in Firebase Storage." }
+            "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] }
         },
-        "required": ["orthography", "ipa", "english", "category"]
+        "required": ["id", "orthography", "ipa", "english", "category"]
+    },
+    "SpeechExample": {
+        "title": "SpeechExample",
+        "type": "object",
+        "description": "A native speech audio sample with its corresponding transcript.",
+        "properties": {
+            "sampleId": { "type": "string" },
+            "text": { "type": "string" },
+            "speaker": { "type": "string" },
+            "language": { "type": "string" },
+            "audioUrl": { "type": "string", "format": "uri" }
+        },
+        "required": ["sampleId", "text", "language", "audioUrl"]
     }
   },
   "auth": {
@@ -168,15 +179,23 @@
     },
     "/userProgress/{userId}": {
       "schema": { "$ref": "#/entities/UserProgress" },
-      "description": "Stores user-specific progress data, scores, and unlocked content."
+      "description": "Stores user-specific progress data and scores."
+    },
+    "/gamification/{userId}": {
+        "schema": { "$ref": "#/entities/Gamification" },
+        "description": "Stores user gamification data like points and streaks."
     },
     "/userProgress/{userId}/pronunciationScores/{wordId}": {
       "schema": { "$ref": "#/entities/PronunciationScore" },
-      "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
+      "description": "Stores individual pronunciation scores for a user."
     },
     "/courses/{languageId}/lexicon/{entryId}": {
       "schema": { "$ref": "#/entities/LexiconEntry" },
       "description": "Stores vocabulary entries for a specific language course."
+    },
+    "/speechExamples/{language}/samples/{sampleId}": {
+      "schema": { "$ref": "#/entities/SpeechExample" },
+      "description": "Stores native speech audio samples with their transcripts."
     }
   }
 }

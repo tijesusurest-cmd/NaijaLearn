@@ -1,50 +1,55 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset enforces a strict user-ownership model for user-specific data and allows public read access to lessons and quizzes.
+ * @file Firestore Security Rules for NaijaLang Application
+ * @description This ruleset enforces a user-ownership model for user profiles and progress,
+ * with public read access to lessons and quizzes. Lexicon entries are also publicly readable.
  *
  * Data Structure:
- * - /users/{userId}: Stores public user profile information. Accessible only by the user.
- * - /lessons/{lessonId}: Stores all available lessons. Publicly readable.
- * - /quizzes/{quizId}: Stores quizzes associated with lessons. Publicly readable.
- * - /userProgress/{userId}: Stores user-specific progress data. Accessible only by the user.
- * - /userProgress/{userId}/pronunciationScores/{wordId}: Stores pronunciation scores. Accessible only by the user.
- * - /courses/{languageId}/lexicon/{entryId}: Stores vocabulary entries for a specific language course. Publicly readable.
+ * - /users/{userId}: User profiles, owned by the user.
+ * - /lessons/{lessonId}: Publicly accessible lesson content.
+ * - /quizzes/{quizId}: Publicly accessible quiz data.
+ * - /userProgress/{userId}: User-specific progress tracking, owned by the user.
+ * - /userProgress/{userId}/pronunciationScores/{wordId}: Pronunciation scores for a user, owned by the user.
+ * - /courses/{languageId}/lexicon/{entryId}: Publicly accessible lexicon entries.
  *
  * Key Security Decisions:
- * - Users can only read and write their own data under /users/{userId} and /userProgress/{userId}.
- * - Lessons, quizzes, and lexicon entries are publicly readable but not writable through the client.
- * - User listing is disallowed.
+ * - Users can only read and write their own profile data and progress.
+ * - Lessons, quizzes, and lexicon entries are publicly readable.
+ * - User listing is disallowed for privacy.
  *
  * Denormalization for Authorization:
- * - UserProgress documents require a 'userId' field that must match the document ID to ensure ownership.
+ *  - User progress is stored under /userProgress/{userId} to simplify ownership checks.
+ *  - Pronunciation scores are stored under a user's progress to simplify ownership checks.
+ *
+ * Structural Segregation:
+ *  - No structural segregation is used in this ruleset.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile information.
+     * @description Controls access to user profile data.
      * @path /users/{userId}
-     * @allow (create) - User with UID 'user123' can create their own profile document at /users/user123 if request.auth.uid == 'user123'.
-     * @allow (get, update, delete) - User with UID 'user123' can read, update, and delete their own profile document at /users/user123 if request.auth.uid == 'user123'.
-     * @deny (create) - User with UID 'user456' cannot create a profile document for user 'user123' at /users/user123.
-     * @deny (get, update, delete) - User with UID 'user456' cannot read, update, or delete the profile document of user 'user123' at /users/user123.
+     * @allow (create) User with matching ID can create their own profile.
+     * @allow (get, update, delete) User with matching ID can read, update, and delete their profile.
+     * @deny (create) User cannot create a profile with an ID that does not match their own.
+     * @deny (get, update, delete) User cannot read, update, or delete another user's profile.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false; // User listing is not permitted.
+      allow list: if false; // Listing users is not permitted.
       allow create: if isOwner(userId) && request.resource.data.email is string && request.resource.data.name is string;
-      allow update: if isExistingOwner(userId);
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id; // Enforce immutability of userId.
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to lessons.  Lessons are publicly readable.
+     * @description Controls access to lesson data. Lessons are publicly readable.
      * @path /lessons/{lessonId}
-     * @allow (get, list) - Any user, signed in or not, can read lessons.
-     * @deny (create, update, delete) - No user can create, update, or delete lessons through client-side rules.
-     * @principle Public read access with no client-side writes.
+     * @allow (get, list) Any user can read lesson data.
+     * @deny (create, update, delete) No user can create, update, or delete lessons through client-side rules.
+     * @principle Lessons are publicly readable, but only manageable via backend.
      */
     match /lessons/{lessonId} {
       allow get, list: if true;
@@ -52,11 +57,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to quizzes. Quizzes are publicly readable.
+     * @description Controls access to quiz data. Quizzes are publicly readable.
      * @path /quizzes/{quizId}
-     * @allow (get, list) - Any user, signed in or not, can read quizzes.
-     * @deny (create, update, delete) - No user can create, update, or delete quizzes through client-side rules.
-     * @principle Public read access with no client-side writes.
+     * @allow (get, list) Any user can read quiz data.
+     * @deny (create, update, delete) No user can create, update, or delete quizzes through client-side rules.
+     * @principle Quizzes are publicly readable, but only manageable via backend.
      */
     match /quizzes/{quizId} {
       allow get, list: if true;
@@ -66,60 +71,57 @@ service cloud.firestore {
     /**
      * @description Controls access to user progress data.
      * @path /userProgress/{userId}
-     * @allow (create) - User with UID 'user123' can create their own progress document at /userProgress/user123 if request.auth.uid == 'user123'. The 'userId' field inside the document must also match.
-     * @allow (get, update, delete) - User with UID 'user123' can read, update, and delete their own progress document at /userProgress/user123 if request.auth.uid == 'user123'.
-     * @deny (create) - User with UID 'user456' cannot create a progress document for user 'user123' at /userProgress/user123.
-     * @deny (get, update, delete) - User with UID 'user456' cannot read, update, or delete the progress document of user 'user123' at /userProgress/user123.
+     * @allow (create) User with matching ID can create their own progress data.
+     * @allow (get, update, delete) User with matching ID can read, update, and delete their progress data.
+     * @deny (create) User cannot create progress data with an ID that does not match their own.
+     * @deny (get, update, delete) User cannot read, update, or delete another user's progress data.
      * @principle Enforces document ownership for writes.
      */
     match /userProgress/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false; // User listing is not permitted.
-      allow create: if isOwner(userId) && request.resource.data.userId == userId && request.resource.data.language is string;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow list: if false; // Prevent listing all user progress documents.
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId; // Enforce immutability of userId.
       allow delete: if isExistingOwner(userId);
+
+          /**
+           * @description Controls access to user pronunciation scores.
+           * @path /userProgress/{userId}/pronunciationScores/{wordId}
+           * @allow (create, get, update, delete) User with matching ID can create, read, update, and delete their own pronunciation scores.
+           * @deny (create, get, update, delete) User cannot create, read, update, or delete another user's pronunciation scores.
+           */
+          match /pronunciationScores/{wordId} {
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            allow create: if isOwner(userId) && request.resource.data.userId == userId;
+            allow update: if isExistingOwner(userId) && request.resource.data.userId == userId; // Enforce immutability of userId.
+            allow delete: if isExistingOwner(userId);
+          }
     }
 
     /**
-     * @description Controls access to pronunciation scores, nested under user progress.
-     * @path /userProgress/{userId}/pronunciationScores/{wordId}
-     * @allow (create) - User with UID 'user123' can create a pronunciation score at /userProgress/user123/pronunciationScores/word1 if request.auth.uid == 'user123'.
-     * @allow (get, update, delete) - User with UID 'user123' can read, update, and delete their own pronunciation score at /userProgress/user123/pronunciationScores/word1 if request.auth.uid == 'user123'.
-     * @deny (create) - User with UID 'user456' cannot create a pronunciation score for user 'user123' at /userProgress/user123/pronunciationScores/word1.
-     * @deny (get, update, delete) - User with UID 'user456' cannot read, update, or delete the pronunciation score of user 'user123' at /userProgress/user123/pronunciationScores/word1.
-     * @principle Enforces document ownership for writes.
-     */
-    match /userProgress/{userId}/pronunciationScores/{wordId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId && request.resource.data.word is string && request.resource.data.accuracy is number && request.resource.data.timestamp is string;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Controls access to lexicon entries within a course. Lexicon entries are publicly readable.
+     * @description Controls access to lexicon entries. Lexicon entries are publicly readable.
      * @path /courses/{languageId}/lexicon/{entryId}
-     * @allow (get, list) - Any user can read lexicon entries.
-     * @deny (create, update, delete) - No user can create, update, or delete lexicon entries through client-side rules.
-     * @principle Public read access, owner-only writes.
+     * @allow (get, list) Any user can read lexicon entries.
+     * @deny (create, update, delete) No user can create, update, or delete lexicon entries through client-side rules.
+     * @principle Lexicon entries are publicly readable, but only manageable via backend.
      */
     match /courses/{languageId}/lexicon/{entryId} {
       allow get, list: if true;
       allow create, update, delete: if false;
     }
-  }
 
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
+    // --- Helper functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
 
-  function isOwner(userId) {
-    return isSignedIn() && request.auth.uid == userId;
-  }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
 
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
   }
 }

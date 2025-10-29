@@ -1,11 +1,19 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // Allow public read access to lesson assets for authenticated users
+    match /assets/{allPaths=**} {
+      allow read: if request.auth != null;
+    }
+    
+    // Allow authenticated users to read speech examples
     match /speech_examples/yoruba/{allPaths=**} {
       allow read: if request.auth != null;
     }
-    match /assets/icons/{path=**} {
-      allow read: if true;
+
+    // Users can only write to their own folder in 'user_uploads'
+    match /user_uploads/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
