@@ -21,15 +21,16 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore } from '@/firebase';
 import { initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { GoogleIcon } from '@/components/icons/google';
-import { doc, getDoc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import type { User } from 'firebase/auth';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -39,6 +40,49 @@ const formSchema = z.object({
     message: 'Password is required.',
   }),
 });
+
+// Function to set up a new user profile in Firestore
+const setupNewUser = async (firestore: any, user: User) => {
+    if (!user) return;
+
+    const userRef = doc(firestore, 'users', user.uid);
+    const userSnap = await getDoc(userRef);
+
+    // Only create documents if the user is new
+    if (!userSnap.exists()) {
+        const userProgressRef = doc(firestore, 'userProgress', user.uid);
+        const gamificationRef = doc(firestore, 'gamification', user.uid);
+
+        const userData = {
+            name: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL || placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
+            selectedLanguage: null,
+            level: null,
+            preferences: {
+              motivation: [],
+              dailyGoal: ''
+            }
+        };
+        await setDoc(userRef, userData, { merge: true });
+
+        const userProgressData = {
+            userId: user.uid,
+            completedLessons: [],
+            hearts: 5,
+            learningPath: [],
+        };
+        await setDoc(userProgressRef, userProgressData, { merge: true });
+        
+        const gamificationData = {
+            userId: user.uid,
+            points: 0,
+            streaks: 0,
+            badges: [],
+        };
+        await setDoc(gamificationRef, gamificationData, { merge: true });
+    }
+};
 
 export default function LoginPage() {
   const auth = useAuth();
@@ -73,13 +117,15 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({ variant: 'destructive', title: 'Authentication service not ready.' });
         setIsLoading(false);
         return;
     }
     try {
-      await initiateEmailSignIn(auth, values.email, values.password);
+      const userCredential = await initiateEmailSignIn(auth, values.email, values.password);
+      // Ensure user profile exists, especially for first-time email logins that might have failed setup
+      await setupNewUser(firestore, userCredential.user);
       // The useEffect will handle redirection.
     } catch (error: any) {
       setIsLoading(false);
@@ -93,13 +139,15 @@ export default function LoginPage() {
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({ variant: 'destructive', title: 'Authentication service not ready.' });
         setIsLoading(false);
         return;
     }
     try {
-        await initiateGoogleSignIn(auth);
+        const result = await initiateGoogleSignIn(auth);
+        // Set up user profile in Firestore if they are new
+        await setupNewUser(firestore, result.user);
         // The useEffect will handle redirection.
     } catch (error: any) {
         setIsLoading(false);
