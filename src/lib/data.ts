@@ -1088,3 +1088,5 @@ export const badges: Badge[] = [
         icon: getImageUrl('badge-polyglot'),
     }
 ];
+
+    
