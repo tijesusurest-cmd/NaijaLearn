@@ -11,7 +11,6 @@ import {
   initiateGoogleSignIn,
   initiatePasswordReset,
   useAuth,
-  useFirestore,
 } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,8 +44,6 @@ import {
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import type { User } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -58,7 +55,6 @@ const formSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
-  const firestore = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
@@ -72,44 +68,6 @@ export default function LoginPage() {
       password: '',
     },
   });
-  
-  const setupNewUser = async (user: User) => {
-    if (!user || !firestore) return;
-    
-    const userDocRef = doc(firestore, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
-
-    // Only setup if the user document doesn't exist
-    if (!userDoc.exists()) {
-        await setDoc(userDocRef, {
-            uid: user.uid,
-            email: user.email,
-            name: user.displayName,
-            photoURL: user.photoURL,
-            selectedLanguage: 'yoruba', // default language
-        }, { merge: true });
-
-        const userProgressRef = doc(firestore, 'userProgress', user.uid);
-        await setDoc(userProgressRef, {
-            userId: user.uid,
-            completedLessons: [],
-            hearts: 5,
-        }, { merge: true });
-
-        const gamificationRef = doc(firestore, 'gamification', user.uid);
-        await setDoc(gamificationRef, {
-            userId: user.uid,
-            points: 0,
-            streaks: 0,
-            badges: [],
-        }, { merge: true });
-
-        router.push('/onboarding');
-    } else {
-        router.push('/dashboard');
-    }
-  };
-
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -143,14 +101,15 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      const userCredential = await initiateGoogleSignIn(auth);
-      await setupNewUser(userCredential.user);
+      await initiateGoogleSignIn(auth);
+      // After Google sign-in, the onAuthStateChanged listener in FirebaseProvider
+      // will detect the user and the app layout will automatically redirect to the dashboard.
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Google Sign-In Failed',
-        description:
-          'Could not sign in with Google. Please try again.',
+        description: 'Could not sign in with Google. Please try again or sign up if you are a new user.',
       });
     } finally {
       setIsGoogleLoading(false);
@@ -159,29 +118,29 @@ export default function LoginPage() {
 
   const handlePasswordReset = async () => {
     if (!resetEmail) {
-        toast({
-            variant: 'destructive',
-            title: 'Email Required',
-            description: 'Please enter your email address.',
-        });
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Email Required',
+        description: 'Please enter your email address.',
+      });
+      return;
     }
     setIsResetting(true);
     try {
-        await initiatePasswordReset(auth, resetEmail);
-        toast({
-            title: 'Password Reset Email Sent',
-            description: 'Please check your inbox to reset your password.',
-        });
-        setIsResetDialogOpen(false);
+      await initiatePasswordReset(auth, resetEmail);
+      toast({
+        title: 'Password Reset Email Sent',
+        description: 'Please check your inbox to reset your password.',
+      });
+      setIsResetDialogOpen(false);
     } catch (error) {
-        toast({
-            variant: 'destructive',
-            title: 'Reset Failed',
-            description: 'Could not send password reset email. Please check the address and try again.',
-        });
+      toast({
+        variant: 'destructive',
+        title: 'Reset Failed',
+        description: 'Could not send password reset email. Please check the address and try again.',
+      });
     } finally {
-        setIsResetting(false);
+      setIsResetting(false);
     }
   };
 
@@ -220,9 +179,12 @@ export default function LoginPage() {
                 <FormItem>
                   <div className="flex items-center justify-between">
                     <FormLabel>Password</FormLabel>
-                     <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+                    <AlertDialog
+                      open={isResetDialogOpen}
+                      onOpenChange={setIsResetDialogOpen}
+                    >
                       <AlertDialogTrigger asChild>
-                         <Button variant="link" className="p-0 h-auto text-xs">
+                        <Button variant="link" className="p-0 h-auto text-xs">
                           Forgot your password?
                         </Button>
                       </AlertDialogTrigger>
@@ -230,19 +192,27 @@ export default function LoginPage() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Reset Password</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Enter your email address and we'll send you a link to reset your password.
+                            Enter your email address and we'll send you a link
+                            to reset your password.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
-                         <Input 
-                            type="email" 
-                            placeholder="Email" 
-                            value={resetEmail} 
-                            onChange={e => setResetEmail(e.target.value)} 
+                        <Input
+                          type="email"
+                          placeholder="Email"
+                          value={resetEmail}
+                          onChange={(e) => setResetEmail(e.target.value)}
                         />
                         <AlertDialogFooter>
-                          <AlertDialogCancel disabled={isResetting}>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={handlePasswordReset} disabled={isResetting}>
-                            {isResetting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          <AlertDialogCancel disabled={isResetting}>
+                            Cancel
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={handlePasswordReset}
+                            disabled={isResetting}
+                          >
+                            {isResetting && (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            )}
                             Send Reset Link
                           </AlertDialogAction>
                         </AlertDialogFooter>

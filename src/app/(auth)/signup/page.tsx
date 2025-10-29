@@ -35,6 +35,8 @@ import { Loader2 } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
 import type { User } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { getRedirectResult } from 'firebase/auth';
+import { useEffect } from 'react';
 
 const formSchema = z
   .object({
@@ -47,7 +49,7 @@ const formSchema = z
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match",
-    path: ['confirmPassword'], // path of error
+    path: ['confirmPassword'],
   });
 
 export default function SignupPage() {
@@ -69,11 +71,11 @@ export default function SignupPage() {
 
   const setupNewUser = async (user: User) => {
     if (!user || !firestore) return;
-
+    
     const userDocRef = doc(firestore, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
 
-    // Only setup if the user document doesn't exist
+    // Only set up documents if the user is truly new
     if (!userDoc.exists()) {
         await setDoc(userDocRef, {
             uid: user.uid,
@@ -98,8 +100,10 @@ export default function SignupPage() {
             badges: [],
         }, { merge: true });
 
+        // This is a new user, send to onboarding
         router.push('/onboarding');
     } else {
+        // This is an existing user, send to dashboard
         router.push('/dashboard');
     }
   };
@@ -123,6 +127,7 @@ export default function SignupPage() {
         values.password,
         values.name
       );
+      // After creating the user, set up their documents and redirect
       await setupNewUser(userCredential.user);
     } catch (error: any) {
       let message = 'An unexpected error occurred. Please try again.';
@@ -152,6 +157,7 @@ export default function SignupPage() {
     }
     try {
       const userCredential = await initiateGoogleSignIn(auth);
+      // After Google sign-in, set up the user documents and redirect
       await setupNewUser(userCredential.user);
     } catch (error: any) {
       toast({
@@ -159,8 +165,7 @@ export default function SignupPage() {
         title: 'Google Sign-Up Failed',
         description: 'Could not sign up with Google. Please try again.',
       });
-    } finally {
-      setIsGoogleLoading(false);
+       setIsGoogleLoading(false);
     }
   };
 
@@ -226,7 +231,7 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="confirmPassword"
               render={({ field }) => (
