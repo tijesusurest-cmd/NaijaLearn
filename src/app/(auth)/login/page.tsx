@@ -87,11 +87,8 @@ export default function LoginPage() {
         case 'auth/too-many-requests':
           message = 'Too many failed login attempts. Please try again later.';
           break;
-        case 'auth/operation-not-allowed':
-          message = 'Email/Password sign-in is disabled. Please contact support.';
-          break;
         case 'auth/requests-to-this-api-are-blocked':
-          message = 'API access is blocked. Please check your Firebase/Google Cloud settings.';
+          message = 'API access is blocked. Please check your Firebase/Google Cloud settings and enable the Identity Toolkit API.';
           break;
       }
       toast({
@@ -108,8 +105,6 @@ export default function LoginPage() {
     setIsGoogleLoading(true);
     try {
       await initiateGoogleSignIn(auth);
-      // After Google sign-in, the onAuthStateChanged listener in FirebaseProvider
-      // will detect the user and the app layout will automatically redirect to the dashboard.
       router.push('/dashboard');
     } catch (error: any) {
       toast({

@@ -73,14 +73,13 @@ export default function SignupPage() {
     const userDocRef = doc(firestore, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
 
-    // Only set up documents if the user is truly new
     if (!userDoc.exists()) {
         await setDoc(userDocRef, {
             uid: user.uid,
             email: user.email,
             name: user.displayName,
             photoURL: user.photoURL,
-            selectedLanguage: 'yoruba', // default language
+            selectedLanguage: 'yoruba',
         }, { merge: true });
 
         const userProgressRef = doc(firestore, 'userProgress', user.uid);
@@ -98,10 +97,8 @@ export default function SignupPage() {
             badges: [],
         }, { merge: true });
 
-        // This is a new user, send to onboarding
         router.push('/onboarding');
     } else {
-        // This is an existing user (maybe they signed up via Google before), send to dashboard
         router.push('/dashboard');
     }
   };
@@ -125,7 +122,6 @@ export default function SignupPage() {
         values.password,
         values.name
       );
-      // After creating the user, set up their documents and redirect
       await setupNewUser(userCredential.user);
     } catch (error: any) {
       let message = 'An unexpected error occurred. Please try again.';
@@ -155,7 +151,6 @@ export default function SignupPage() {
     }
     try {
       const userCredential = await initiateGoogleSignIn(auth);
-      // After Google sign-in, set up the user documents and redirect
       await setupNewUser(userCredential.user);
     } catch (error: any) {
       toast({
