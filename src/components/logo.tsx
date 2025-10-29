@@ -33,7 +33,7 @@ const Logo = ({ light = false, className, expandOnHover = false }: { light?: boo
             light ? 'text-white' : 'text-foreground',
             expandOnHover && 'md:hidden md:group-hover:block md:w-0 md:group-hover:w-auto'
         )}>
-            NaijaLearn
+            NaijaLang
         </span>
     </Link>
   );

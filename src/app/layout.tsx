@@ -18,7 +18,7 @@ const fontHeading = Poppins({
 
 
 export const metadata: Metadata = {
-  title: 'NaijaLearn',
+  title: 'NaijaLang',
   description: 'AI-powered learning for Nigerian languages',
 };
 

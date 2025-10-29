@@ -37,7 +37,7 @@ export default function Home() {
               Unlock the Richness of Nigerian Languages
             </h1>
             <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
-              NaijaLearn is your AI-powered guide to mastering Yoruba, Igbo, and Hausa. Start your journey today!
+              NaijaLang is your AI-powered guide to mastering Yoruba, Igbo, and Hausa. Start your journey today!
             </p>
             <div className="mt-8 flex justify-center gap-4">
               <Button size="lg" asChild>
@@ -80,7 +80,7 @@ export default function Home() {
         <section className="py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-headline text-3xl font-bold text-center mb-12">
-              Why Choose NaijaLearn?
+              Why Choose NaijaLang?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               <div className="p-4">
@@ -118,7 +118,7 @@ export default function Home() {
       <footer className="bg-foreground text-primary-foreground py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Logo light />
-          <p className="mt-4 text-sm text-muted-foreground">&copy; {new Date().getFullYear()} NaijaLearn. All rights reserved.</p>
+          <p className="mt-4 text-sm text-muted-foreground">&copy; {new Date().getFullYear()} NaijaLang. All rights reserved.</p>
         </div>
       </footer>
     </div>
