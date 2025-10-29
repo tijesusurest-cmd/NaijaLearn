@@ -4,7 +4,7 @@
 import { lessons } from '@/lib/data';
 import { notFound, useRouter, useParams } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -83,6 +83,15 @@ export default function LessonPage() {
     }
   }
 
+  const handlePrevious = () => {
+    if(step > 0) {
+      setStep(step - 1);
+      setShowResult(false);
+    } else {
+      setPhase('learn');
+    }
+  }
+
   const handleContinue = () => {
     advanceStep();
   }
@@ -104,6 +113,10 @@ export default function LessonPage() {
        <div className="flex items-center gap-4 mb-8">
             <Button variant="ghost" size="icon" className="shrink-0" onClick={() => router.back()}>
                 <ArrowLeft className="h-6 w-6" />
+            </Button>
+            <Button variant="outline" size="icon" className="shrink-0" onClick={handlePrevious} disabled={step === 0 && phase === 'learn'}>
+                <ChevronLeft className="h-6 w-6" />
+                <span className="sr-only">Previous Question</span>
             </Button>
             <Progress value={progress} className="h-4 flex-1" />
        </div>
