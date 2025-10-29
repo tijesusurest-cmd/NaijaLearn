@@ -16,10 +16,6 @@ type LessonLearnProps = {
 
 export default function LessonLearn({ lesson, onStart, playAudio, audioState }: LessonLearnProps) {
     const router = useRouter();
-    
-    const handlePlayAudio = async (item: VocabularyItem) => {
-        await playAudio(item.word, lesson.languageId);
-    }
 
   return (
     <motion.div 
@@ -64,7 +60,7 @@ export default function LessonLearn({ lesson, onStart, playAudio, audioState }: 
                     <Button 
                         variant="ghost" 
                         size="icon" 
-                        onClick={() => handlePlayAudio(item)}
+                        onClick={() => playAudio(item.word, lesson.languageId)}
                         disabled={audioState.status === 'loading' && !isCurrent}
                     >
                         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />)}

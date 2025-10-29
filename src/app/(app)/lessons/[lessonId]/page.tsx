@@ -42,32 +42,42 @@ export default function LessonPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    // Create the audio element on the client
+    // This effect ensures the audio element is created on the client side
+    // and sets up the 'onended' event listener.
     audioRef.current = new Audio();
-    audioRef.current.onended = () => setAudioState({ id: audioState.id, status: 'idle' });
+    audioRef.current.onended = () => {
+        // When audio finishes playing, reset the status to 'idle'
+        setAudioState(prevState => ({ ...prevState, status: 'idle' }));
+    };
+
+    // Cleanup function to pause audio if the component unmounts
     return () => {
-        // Cleanup
         audioRef.current?.pause();
         audioRef.current = null;
     }
-  }, [audioState.id]);
+  }, []); // Empty dependency array ensures this runs only once on mount.
+
 
    const playAudio = async (text: string, language: string) => {
         const wordId = text;
         const currentAudio = audioRef.current;
         if (!currentAudio) return;
 
-        if (currentAudio.src && audioState.id === wordId) {
-            if (audioState.status === 'playing') {
-                currentAudio.pause();
-                setAudioState({ id: wordId, status: 'idle' });
-            } else {
-                currentAudio.play();
-                setAudioState({ id: wordId, status: 'playing' });
-            }
+        // If the same word is clicked while playing, pause it.
+        if (currentAudio.src && audioState.id === wordId && audioState.status === 'playing') {
+            currentAudio.pause();
+            setAudioState({ id: wordId, status: 'idle' });
             return;
         }
 
+        // If a paused word is clicked, play it.
+        if (currentAudio.src && audioState.id === wordId && audioState.status === 'idle') {
+            currentAudio.play();
+            setAudioState({ id: wordId, status: 'playing' });
+            return;
+        }
+
+        // If it's a new word, fetch and play.
         setAudioState({ id: wordId, status: 'loading' });
         try {
             const audioDataUri = await getAudioForText(text, language);
