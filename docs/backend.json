@@ -22,140 +22,116 @@
         },
         "selectedLanguage": {
           "type": "string",
-          "description": "The language the user has selected to learn (e.g., Yoruba, Igbo, Hausa)."
-        },
-        "level": {
-          "type": "string",
-          "description": "The user's current learning level."
-        },
-        "preferences": {
-          "type": "object",
-          "description": "User's onboarding preferences.",
-          "properties": {
-            "motivation": {
-              "type": "array",
-              "items": { "type": "string" }
-            },
-            "dailyGoal": { "type": "string" }
-          }
+          "description": "The language the user has selected to learn (e.g., yoruba, igbo, hausa)."
         }
       },
       "required": ["email", "name"]
     },
-    "UserCourse": {
-      "title": "UserCourse",
-      "type": "object",
-      "description": "Stores the user's personalized course path.",
-      "properties": {
-        "language": { "type": "string" },
-        "pathLevel": { "type": "number" },
-        "recommendedSkills": { "type": "array", "items": { "type": "string" } },
-        "startingSkill": { "type": "string" }
-      },
-      "required": ["language"]
-    },
-    "Skill": {
-      "title": "Skill",
-      "type": "object",
-      "description": "Represents a single skill or topic in a language course, like 'Greetings' or 'Family'.",
-      "properties": {
-        "title": { "type": "string", "description": "The title of the skill." },
-        "description": { "type": "string", "description": "A brief description of the skill." },
-        "languageId": { "type": "string", "description": "The ID of the language this skill belongs to." },
-        "order": { "type": "number", "description": "The order in which the skill appears in the course." }
-      },
-      "required": ["title", "languageId", "order"]
-    },
     "Lesson": {
       "title": "Lesson",
       "type": "object",
-      "description": "Represents a single lesson within a skill, containing various exercises.",
+      "description": "Represents one learning topic, containing content and linking to the next lesson.",
       "properties": {
-        "skillId": { "type": "string", "description": "The ID of the skill this lesson belongs to." },
-        "languageId": { "type": "string", "description": "The language of the lesson (e.g., yoruba, igbo)." },
-        "level": { "type": "number", "description": "The level of the lesson within the skill." },
-        "title": {"type": "string"},
-        "description": {"type": "string"},
-        "duration": {"type": "number"},
-        "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
+        "language": { "type": "string", "enum": ["yoruba", "igbo", "hausa"] },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
         "content": {
-          "type": "object",
-          "properties": {
-            "imageUrl": {"type": "string", "format": "uri"},
-            "text": {"type": "string"}
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": { "type": "string" },
+              "meaning": { "type": "string" },
+              "audioUrl": { "type": "string", "format": "uri" },
+              "example": { "type": "string" },
+              "translation": { "type": "string" }
+            },
+            "required": ["word", "meaning"]
           }
         },
-        "exercises": {
-          "type": "object",
-          "properties": {
-            "quizzes": {
-              "type": "array",
-              "items": {
+        "nextLesson": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] }
+      },
+      "required": ["language", "title", "content"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "type": "object",
+      "description": "A quiz linked to a lesson, containing questions to test user retention.",
+      "properties": {
+        "lessonId": { "type": "string" },
+        "language": { "type": "string", "enum": ["yoruba", "igbo", "hausa"] },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["multiple_choice", "speech"] },
+              "question": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "correctAnswer": { "type": "string" },
+              "expectedAnswer": { "type": "string" },
+              "evaluation": {
                 "type": "object",
                 "properties": {
-                  "question": {"type": "string"},
-                  "options": {"type": "array", "items": {"type": "string"}},
-                  "answer": {"type": "string"}
+                  "method": { "type": "string" },
+                  "accuracyThreshold": { "type": "number" }
                 }
               }
             },
-            "speakingPractice": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "phrase": {"type": "string"}
-                }
-              }
-            }
+            "required": ["type", "question"]
           }
-        }
+        },
+        "passingScore": { "type": "number" }
       },
-      "required": ["skillId", "languageId", "level", "title"]
+      "required": ["lessonId", "language", "questions", "passingScore"]
     },
     "UserProgress": {
       "title": "UserProgress",
       "type": "object",
-      "description": "Tracks a user's overall progress, including completed lessons and hearts.",
+      "description": "Tracks a user's performance, quiz scores, unlocked lessons, and achievements.",
       "properties": {
-        "userId": { "type": "string", "description": "The user's unique ID." },
-        "completedLessons": { "type": "array", "items": { "type": "string" }, "description": "List of completed lesson IDs." },
-        "hearts": { "type": "number", "description": "Number of remaining hearts for exercises." },
-        "learningPath": {
-          "type": "array",
-          "description": "Recommended list of Lessons",
-          "items": {
-            "type": "string"
+        "userId": { "type": "string" },
+        "language": { "type": "string", "enum": ["yoruba", "igbo", "hausa"] },
+        "completedLessons": { "type": "array", "items": { "type": "string" } },
+        "quizScores": {
+          "type": "object",
+          "patternProperties": {
+            "^quiz_\\d+$": { "type": "number" }
           }
-        }
+        },
+        "unlockedLessons": { "type": "array", "items": { "type": "string" } },
+        "totalXP": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "streakCount": { "type": "number" },
+        "feedbackHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quizId": { "type": "string" },
+              "feedback": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "lastUpdated": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "completedLessons", "hearts"]
-    },
-    "Gamification": {
-      "title": "Gamification",
-      "type": "object",
-      "description": "Stores all gamification-related data for a user, like XP, streaks, and badges.",
-      "properties": {
-        "userId": { "type": "string", "description": "The user's unique ID." },
-        "points": { "type": "number", "description": "Total experience points (XP)." },
-        "streaks": { "type": "number", "description": "Current learning streak in days." },
-        "badges": { "type": "array", "items": { "type": "string" }, "description": "List of badges earned by the user." }
-      },
-      "required": ["userId", "points", "streaks", "badges"]
+      "required": ["userId", "language"]
     },
     "PronunciationScore": {
-        "title": "PronunciationScore",
-        "type": "object",
-        "description": "Stores the result of a single pronunciation evaluation for a specific word or phrase.",
-        "properties": {
-            "userId": {"type": "string"},
-            "word": {"type": "string"},
-            "accuracy": {"type": "number"},
-            "attempts": {"type": "number"},
-            "feedback": {"type": "string"},
-            "timestamp": {"type": "string", "format": "date-time"}
-        },
-        "required": ["userId", "word", "accuracy", "timestamp"]
+      "title": "PronunciationScore",
+      "type": "object",
+      "description": "Stores the result of a single pronunciation evaluation for a specific word or phrase.",
+      "properties": {
+        "userId": {"type": "string"},
+        "word": {"type": "string"},
+        "accuracy": {"type": "number"},
+        "attempts": {"type": "number"},
+        "feedback": {"type": "string"},
+        "timestamp": {"type": "string", "format": "date-time"}
+      },
+      "required": ["userId", "word", "accuracy", "timestamp"]
     },
     "LexiconEntry": {
         "title": "LexiconEntry",
@@ -182,29 +158,21 @@
       "schema": { "$ref": "#/entities/User" },
       "description": "Stores public user profile information."
     },
-    "/userCourses/{userId}": {
-      "schema": { "$ref": "#/entities/UserCourse" },
-      "description": "Stores the user's personalized course path."
-    },
-    "/skills/{skillId}": {
-      "schema": { "$ref": "#/entities/Skill" },
-      "description": "Stores all available skills/topics for language courses."
-    },
     "/lessons/{lessonId}": {
       "schema": { "$ref": "#/entities/Lesson" },
-      "description": "Stores all available lessons for all skills."
+      "description": "Stores all available lessons for all courses."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Stores quizzes associated with lessons."
     },
     "/userProgress/{userId}": {
       "schema": { "$ref": "#/entities/UserProgress" },
-      "description": "Stores user-specific progress data, like completed lessons and hearts."
+      "description": "Stores user-specific progress data, scores, and unlocked content."
     },
     "/userProgress/{userId}/pronunciationScores/{wordId}": {
       "schema": { "$ref": "#/entities/PronunciationScore" },
       "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
-    },
-    "/gamification/{userId}": {
-      "schema": { "$ref": "#/entities/Gamification" },
-      "description": "Stores user-specific gamification data like XP, streaks, and badges."
     },
     "/courses/{languageId}/lexicon/{entryId}": {
       "schema": { "$ref": "#/entities/LexiconEntry" },
