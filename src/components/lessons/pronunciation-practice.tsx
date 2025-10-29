@@ -32,7 +32,7 @@ type PronunciationPracticeProps = {
   onCheck: (isCorrect: boolean, score: number) => void;
 };
 
-type Status = 'idle' | 'recording' | 'evaluating' | 'complete' | 'error';
+type Status = 'idle' | 'evaluating' | 'complete' | 'error';
 
 export default function PronunciationPractice({
   phrase,
@@ -44,95 +44,12 @@ export default function PronunciationPractice({
   const [feedback, setFeedback] = useState<PronunciationFeedbackOutput | null>(
     null
   );
-  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
-    null
-  );
+  
   const [hasPermission, setHasPermission] = useState(true);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  
 
   const audioChunks = useRef<Blob[]>([]);
   const { toast } = useToast();
-
-  useEffect(() => {
-    // Cleanup audio object URL on unmount
-    return () => {
-      if (mediaRecorder) {
-        mediaRecorder.stream.getTracks().forEach((track) => track.stop());
-      }
-      if (audioUrl) {
-          URL.revokeObjectURL(audioUrl);
-      }
-    };
-  }, [mediaRecorder, audioUrl]);
-
-
-  const startRecording = async () => {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Media Devices API not supported.');
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      setHasPermission(true);
-
-      const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
-      setMediaRecorder(recorder);
-
-      recorder.ondataavailable = (event) => {
-        audioChunks.current.push(event.data);
-      };
-
-      recorder.onstop = async () => {
-        if (!user) {
-          toast({
-            variant: 'destructive',
-            title: 'Authentication Error',
-            description: 'You must be logged in to save your score.',
-          });
-          setStatus('error');
-          return;
-        }
-
-        const audioBlob = new Blob(audioChunks.current, { type: 'audio/webm' });
-        audioChunks.current = [];
-        const reader = new FileReader();
-        reader.readAsDataURL(audioBlob);
-
-        reader.onloadend = async () => {
-          const base64Audio = reader.result as string;
-          setStatus('evaluating');
-          const result = await evaluateAndSaveSpeech(
-            user.uid,
-            base64Audio,
-            phrase,
-            language
-          );
-          setFeedback(result);
-          setStatus('complete');
-          onCheck(result.score >= 85, result.score);
-        };
-        stream.getTracks().forEach((track) => track.stop());
-      };
-
-      recorder.start();
-      setStatus('recording');
-    } catch (err) {
-      console.error('Error starting recording:', err);
-      setHasPermission(false);
-      setStatus('error');
-      toast({
-        variant: 'destructive',
-        title: 'Microphone Access Denied',
-        description:
-          'Please enable microphone permissions in your browser settings.',
-      });
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRecorder && mediaRecorder.state === 'recording') {
-      mediaRecorder.stop();
-    }
-  };
 
   const score = feedback?.score ?? 0;
 
@@ -162,45 +79,6 @@ export default function PronunciationPractice({
         </div>
 
         <AnimatePresence mode="wait">
-          {status === 'idle' && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              key="idle"
-            >
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  size="lg"
-                  className="rounded-full w-24 h-24 shadow-lg bg-gradient-to-br from-primary to-green-400"
-                  onClick={startRecording}
-                >
-                  <Mic className="h-10 w-10" />
-                </Button>
-              </motion.div>
-            </motion.div>
-          )}
-
-          {status === 'recording' && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              key="recording"
-            >
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  size="lg"
-                  onClick={stopRecording}
-                  variant="destructive"
-                  className="rounded-full w-24 h-24 shadow-lg"
-                >
-                  <StopCircle className="h-10 w-10 animate-pulse" />
-                </Button>
-              </motion.div>
-            </motion.div>
-          )}
-
           {status === 'evaluating' && (
             <motion.div
               className="flex flex-col items-center justify-center gap-2 text-muted-foreground h-24"
