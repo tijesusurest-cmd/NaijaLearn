@@ -12,6 +12,7 @@ import ProficiencyLevel from '@/components/onboarding/proficiency-level';
 import GoalSetting from '@/components/onboarding/goal-setting';
 import Welcome from '@/components/onboarding/welcome';
 import { useToast } from '@/hooks/use-toast';
+import Logo from '@/components/logo';
 
 const totalSteps = 5;
 
@@ -113,24 +114,29 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="w-full max-w-lg">
-        {step < totalSteps && (
-           <div className="mb-8">
-              <Progress value={progress} className="h-2" />
-           </div>
-        )}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
-          >
-            {renderStep()}
-          </motion.div>
-        </AnimatePresence>
+    <div className="flex min-h-screen flex-col bg-background p-4">
+      <div className="absolute top-8 left-8">
+        <Logo />
+      </div>
+      <div className="flex flex-1 items-center justify-center">
+        <div className="w-full max-w-lg">
+          {step < totalSteps && (
+            <div className="mb-8">
+                <Progress value={progress} className="h-2" />
+            </div>
+          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+            >
+              {renderStep()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );
