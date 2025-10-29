@@ -87,6 +87,12 @@ export default function LoginPage() {
         case 'auth/too-many-requests':
           message = 'Too many failed login attempts. Please try again later.';
           break;
+        case 'auth/operation-not-allowed':
+          message = 'Email/Password sign-in is disabled. Please contact support.';
+          break;
+        case 'auth/requests-to-this-api-are-blocked':
+          message = 'API access is blocked. Please check your Firebase/Google Cloud settings.';
+          break;
       }
       toast({
         variant: 'destructive',
@@ -109,7 +115,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Google Sign-In Failed',
-        description: 'Could not sign in with Google. Please try again or sign up if you are a new user.',
+        description: 'Could not sign in with Google. Please check your connection or sign up if you are a new user.',
       });
     } finally {
       setIsGoogleLoading(false);

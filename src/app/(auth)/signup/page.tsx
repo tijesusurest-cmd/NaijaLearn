@@ -35,8 +35,6 @@ import { Loader2 } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
 import type { User } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { getRedirectResult } from 'firebase/auth';
-import { useEffect } from 'react';
 
 const formSchema = z
   .object({
@@ -103,7 +101,7 @@ export default function SignupPage() {
         // This is a new user, send to onboarding
         router.push('/onboarding');
     } else {
-        // This is an existing user, send to dashboard
+        // This is an existing user (maybe they signed up via Google before), send to dashboard
         router.push('/dashboard');
     }
   };
