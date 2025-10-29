@@ -1,15 +1,17 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { Loader2, Mic, Pause, RefreshCw, XCircle } from 'lucide-react';
+import { Loader2, Mic, Pause, RefreshCw } from 'lucide-react';
 import { evaluateAndSaveSpeech } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedback';
+import { lessons } from '@/lib/data';
+import type { VocabularyItem } from '@/lib/types';
 
 type RecordingStatus = 'idle' | 'recording' | 'processing' | 'finished';
 
@@ -18,27 +20,39 @@ export default function PronunciationPractice() {
     const firestore = useFirestore();
     const { toast } = useToast();
 
-    const [sentence, setSentence] = useState<{ id: string; text: string } | null>(null);
+    const [practiceItem, setPracticeItem] = useState<VocabularyItem | null>(null);
+    const [language, setLanguage] = useState<string | null>(null);
     const [status, setStatus] = useState<RecordingStatus>('idle');
     const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
     const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
     const [feedback, setFeedback] = useState<PronunciationFeedbackOutput | null>(null);
 
-    const sentenceQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        // For now, we fetch one random sentence. A real implementation might be more sophisticated.
-        return query(collection(firestore, 'language_corpus'), where('language', '==', 'Hausa'), limit(10));
-    }, [firestore]);
+    const userDocRef = useMemoFirebase(
+        () => (user ? doc(firestore, 'users', user.uid) : null),
+        [firestore, user]
+    );
+    const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
-    const { data: sentences, isLoading } = useCollection(sentenceQuery);
+    const practicePhrases = useMemo(() => {
+        if (!userData?.selectedLanguage) return [];
+        
+        const langLessons = lessons.filter(l => l.languageId === userData.selectedLanguage);
+        // Flatten all vocabulary from all lessons for the selected language
+        return langLessons.flatMap(l => l.content.vocabulary);
+
+    }, [userData?.selectedLanguage]);
+
 
     useEffect(() => {
-        // Pick a random sentence from the fetched ones
-        if (sentences && sentences.length > 0) {
-            const randomSentence = sentences[Math.floor(Math.random() * sentences.length)];
-            setSentence({ id: randomSentence.id, text: randomSentence.sentence });
+        if (userData?.selectedLanguage) {
+            setLanguage(userData.selectedLanguage);
         }
-    }, [sentences]);
+        // Pick a random phrase from the list
+        if (practicePhrases.length > 0) {
+            const randomPhrase = practicePhrases[Math.floor(Math.random() * practicePhrases.length)];
+            setPracticeItem(randomPhrase);
+        }
+    }, [practicePhrases, userData?.selectedLanguage]);
 
     const handleStartRecording = async () => {
         if (status === 'recording') {
@@ -62,9 +76,9 @@ export default function PronunciationPractice() {
                 reader.readAsDataURL(audioBlob);
                 reader.onloadend = async () => {
                     const base64Audio = reader.result as string;
-                    if(user && sentence){
+                    if(user && practiceItem && language){
                         try {
-                            const result = await evaluateAndSaveSpeech(user.uid, base64Audio, sentence.text, 'hausa');
+                            const result = await evaluateAndSaveSpeech(user.uid, base64Audio, practiceItem.word, language);
                             setFeedback(result);
                             setStatus('finished');
                         } catch(e) {
@@ -88,9 +102,9 @@ export default function PronunciationPractice() {
     const reset = () => {
         setStatus('idle');
         setFeedback(null);
-        if (sentences && sentences.length > 0) {
-             const randomSentence = sentences[Math.floor(Math.random() * sentences.length)];
-             setSentence({ id: randomSentence.id, text: randomSentence.sentence });
+        if (practicePhrases.length > 0) {
+             const randomPhrase = practicePhrases[Math.floor(Math.random() * practicePhrases.length)];
+             setPracticeItem(randomPhrase);
         }
     }
 
@@ -100,19 +114,20 @@ export default function PronunciationPractice() {
         return 'bg-red-500';
     }
 
-    if (isLoading) {
+    if (isUserLoading) {
         return <div className="flex items-center justify-center h-40"><Loader2 className="h-8 w-8 animate-spin" /></div>;
     }
 
-    if (!sentence) {
-        return <div className="text-center p-8">No practice sentences found for Hausa. Please check back after the corpus has been populated.</div>;
+    if (!practiceItem) {
+        return <div className="text-center p-8">No practice phrases found. Please select a language in your profile and ensure lessons are available.</div>;
     }
 
     return (
         <Card className="w-full max-w-xl mx-auto">
             <CardContent className="p-6 text-center">
-                <p className="text-muted-foreground mb-2">Practice this Hausa phrase:</p>
-                <h2 className="text-2xl md:text-3xl font-semibold">{sentence.text}</h2>
+                <p className="text-muted-foreground mb-2">Practice this {language ? (language.charAt(0).toUpperCase() + language.slice(1)) : ''} phrase:</p>
+                <h2 className="text-2xl md:text-3xl font-semibold">{practiceItem.word}</h2>
+                <p className="text-lg text-muted-foreground">({practiceItem.meaning})</p>
             </CardContent>
             <CardFooter className="flex flex-col items-center justify-center p-6 bg-muted/50">
                 {status === 'idle' && (
