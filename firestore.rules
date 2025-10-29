@@ -1,16 +1,45 @@
+/**
+ * @fileoverview Firestore Security Rules for NaijaLang application.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes user data protection by enforcing strict ownership
+ * for user-specific data and public read access for shared learning resources.
+ * It leverages Firebase Authentication to verify user identity and authorize
+ * data access. Data shape validation is relaxed to facilitate rapid prototyping.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores public user profile information.
+ * - /lessons/{lessonId}: Stores all available lessons for all courses (publicly readable).
+ * - /quizzes/{quizId}: Stores quizzes associated with lessons (publicly readable).
+ * - /userProgress/{userId}: Stores user-specific progress data.
+ * - /userProgress/{userId}/pronunciationScores/{wordId}: Stores pronunciation scores.
+ * - /courses/{languageId}/lexicon/{entryId}: Stores vocabulary entries for a specific language course (publicly readable).
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own profile data under /users/{userId}.
+ * - Users can only read their own progress data under /userProgress/{userId}.
+ * - Lessons, quizzes, and lexicon entries are publicly readable to facilitate learning.
+ * - Users cannot list all users in the /users collection.
+ *
+ * Denormalization for Authorization:
+ *  None
+ *
+ * Structural Segregation:
+ *  Private user data is stored under the /users/{userId} and /userProgress/{userId} paths,
+ *  while public course content is stored in top-level collections like /lessons and /quizzes.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
      * @description Controls access to user profile information.
-     * @path /databases/{database}/documents/users/{userId}
-     * @allow (create) User with UID 'user123' can create their profile.
-     *          Request data must include "id": "user123".
-     * @allow (get, update, delete) User with UID 'user123' can read, update, and delete their own profile.
-     * @deny (create) User with UID 'user123' cannot create a profile with a mismatched ID ("id": "user456").
-     * @deny (get, update, delete) User with UID 'user456' cannot read, update, or delete profile of user 'user123'.
-     * @principle Enforces document ownership; users can only manage their own profiles.
+     * @path /users/{userId}
+     * @allow (create) Signed-in user can create their own profile.
+     * @allow (get, update, delete) Signed-in user can access and modify their own profile.
+     * @deny (create) User cannot create a profile with a different userId.
+     * @deny (get, update, delete) User cannot access or modify another user's profile.
+     * @principle Enforces document ownership and validates relational integrity.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -18,111 +47,97 @@ service cloud.firestore {
       }
 
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return isSignedIn() && request.auth.uid == userId;
       }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource.data != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false; // Disallowing listing all users for privacy.
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isExistingOwner(userId);
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.email is string && request.resource.data.name is string;
+      allow get, update, delete: if isOwner(userId);
+      allow list: if false;
     }
 
     /**
-     * @description Controls access to lessons.  Lessons are publicly readable, but only
-     * administrators can create, update, or delete them (backend only).
-     * @path /databases/{database}/documents/lessons/{lessonId}
-     * @allow (get, list) Any user can read and list lessons.
-     * @deny (create, update, delete) No user can create, update, or delete lessons via client.
-     * @principle Lessons are public read, admin-only write.
+     * @description Controls access to lessons. Lessons are publicly readable.
+     * @path /lessons/{lessonId}
+     * @allow (get, list) Anyone can read lessons.
+     * @deny (create, update, delete) Only admins can manage lessons (TODO: Implement admin role).
+     * @principle Provides open access to learning materials.
      */
     match /lessons/{lessonId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role check
     }
 
     /**
-     * @description Controls access to quizzes. Quizzes are publicly readable, but only
-     * administrators can create, update, or delete them (backend only).
-     * @path /databases/{database}/documents/quizzes/{quizId}
-     * @allow (get, list) Any user can read quizzes.
-     * @deny (create, update, delete) No user can create, update, or delete quizzes via client.
-     * @principle Quizzes are public read, admin-only write.
+     * @description Controls access to quizzes. Quizzes are publicly readable.
+     * @path /quizzes/{quizId}
+     * @allow (get, list) Anyone can read quizzes.
+     * @deny (create, update, delete) Only admins can manage quizzes (TODO: Implement admin role).
+     * @principle Provides open access to quizzes and assessments.
      */
     match /quizzes/{quizId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role check
     }
 
     /**
      * @description Controls access to user progress data.
-     * @path /databases/{database}/documents/userProgress/{userId}
-     * @allow (get, create, update, delete) User with UID 'user123' can read, create, update, and delete their own progress data.
-     * @deny (get, create, update, delete) User with UID 'user456' cannot access progress data of user 'user123'.
-     * @principle Enforces document ownership; users can only manage their own progress data.
+     * @path /userProgress/{userId}
+     * @allow (create, get, update, delete, list) Signed-in user can only access their own progress data.
+     * @deny (create, get, update, delete, list) User cannot access another user's progress data.
+     * @principle Enforces strict user ownership for progress tracking.
      */
     match /userProgress/{userId} {
-        function isSignedIn() {
-          return request.auth != null;
-        }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-        function isOwner(userId) {
-          return request.auth.uid == userId;
-        }
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
 
-        function isExistingOwner(userId) {
-            return isOwner(userId) && resource.data != null;
-        }
-
-        allow get: if isSignedIn() && isOwner(userId);
-        allow list: if false; // Listing all user progress documents is disallowed.
-        allow create: if isSignedIn() && isOwner(userId);
-        allow update: if isSignedIn() && isExistingOwner(userId);
-        allow delete: if isSignedIn() && isExistingOwner(userId);
-
+      allow create, get, update, delete, list: if isOwner(userId);
     }
 
     /**
-     * @description Controls access to individual pronunciation scores.
-     * @path /databases/{database}/documents/userProgress/{userId}/pronunciationScores/{wordId}
-     * @allow (get, create, update, delete) User with UID 'user123' can manage their own pronunciation scores.
-     * @deny (get, create, update, delete) User with UID 'user456' cannot access pronunciation scores of user 'user123'.
-     * @principle Enforces document ownership.
+     * @description Controls access to user-specific pronunciation scores.
+     * @path /userProgress/{userId}/pronunciationScores/{wordId}
+     * @allow (create, get, update, delete, list) Signed-in user can only access their own pronunciation scores.
+     * @deny (create, get, update, delete, list) User cannot access another user's pronunciation scores.
+     * @principle Enforces strict user ownership for personal performance data.
      */
     match /userProgress/{userId}/pronunciationScores/{wordId} {
-        function isSignedIn() {
-          return request.auth != null;
-        }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-        function isOwner(userId) {
-          return request.auth.uid == userId;
-        }
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
 
-        function isExistingOwner(userId) {
-            return isOwner(userId) && resource.data != null;
-        }
-
-        allow get: if isSignedIn() && isOwner(userId);
-        allow list: if false;
-        allow create: if isSignedIn() && isOwner(userId);
-        allow update: if isSignedIn() && isExistingOwner(userId);
-        allow delete: if isSignedIn() && isExistingOwner(userId);
+      allow create, get, update, delete, list: if isOwner(userId);
     }
 
     /**
-     * @description Controls access to lexicon entries for courses.
-     * @path /databases/{database}/documents/courses/{languageId}/lexicon/{entryId}
-     * @allow (get, list) Any user can read lexicon entries.
-     * @deny (create, update, delete) No user can create, update, or delete lexicon entries via client.
-     * @principle Lexicon entries are public read, admin-only write.
+     * @description Controls access to lexicon entries for a language course.
+     * @path /courses/{languageId}/lexicon/{entryId}
+     * @allow (get, list) Anyone can read lexicon entries.
+     * @deny (create, update, delete) Only admins can manage lexicon entries (TODO: Implement admin role).
+     * @principle Provides open access to vocabulary resources.
      */
     match /courses/{languageId}/lexicon/{entryId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role check
+    }
+     /**
+     * @description Controls access to gamification data.
+     * @path /gamification
+     * @allow (get, list) Anyone can read gamification data.
+     * @deny (create, update, delete) Only admins can manage gamification data (TODO: Implement admin role).
+     * @principle Provides open access to gamification resources.
+     */
+    match /gamification {
+      allow get, list: if true;
+      allow create, update, delete: if false; // TODO: Add admin role check
     }
   }
 }
