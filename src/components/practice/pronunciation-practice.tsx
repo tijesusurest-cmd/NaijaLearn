@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedback';
 import { lessons } from '@/lib/data';
 import type { VocabularyItem } from '@/lib/types';
+import Confetti from 'react-confetti';
 
 type RecordingStatus = 'idle' | 'recording' | 'processing' | 'finished';
 
@@ -26,6 +27,7 @@ export default function PronunciationPractice() {
     const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
     const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
     const [feedback, setFeedback] = useState<PronunciationFeedbackOutput | null>(null);
+    const [showConfetti, setShowConfetti] = useState(false);
 
     const userDocRef = useMemoFirebase(
         () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -48,11 +50,11 @@ export default function PronunciationPractice() {
             setLanguage(userData.selectedLanguage);
         }
         // Pick a random phrase from the list
-        if (practicePhrases.length > 0) {
+        if (practicePhrases.length > 0 && !practiceItem) {
             const randomPhrase = practicePhrases[Math.floor(Math.random() * practicePhrases.length)];
             setPracticeItem(randomPhrase);
         }
-    }, [practicePhrases, userData?.selectedLanguage]);
+    }, [practicePhrases, userData?.selectedLanguage, practiceItem]);
 
     const handleStartRecording = async () => {
         if (status === 'recording') {
@@ -81,6 +83,9 @@ export default function PronunciationPractice() {
                             const result = await evaluateAndSaveSpeech(user.uid, base64Audio, practiceItem.word, language);
                             setFeedback(result);
                             setStatus('finished');
+                            if (result.score >= 70) {
+                                setShowConfetti(true);
+                            }
                         } catch(e) {
                             toast({ variant: 'destructive', title: "Evaluation failed", description: "Could not get feedback." });
                             setStatus('idle');
@@ -102,6 +107,7 @@ export default function PronunciationPractice() {
     const reset = () => {
         setStatus('idle');
         setFeedback(null);
+        setShowConfetti(false);
         if (practicePhrases.length > 0) {
              const randomPhrase = practicePhrases[Math.floor(Math.random() * practicePhrases.length)];
              setPracticeItem(randomPhrase);
@@ -123,7 +129,8 @@ export default function PronunciationPractice() {
     }
 
     return (
-        <Card className="w-full max-w-xl mx-auto">
+        <Card className="w-full max-w-xl mx-auto overflow-hidden">
+            {showConfetti && <Confetti recycle={false} onConfettiComplete={() => setShowConfetti(false)} />}
             <CardContent className="p-6 text-center">
                 <p className="text-muted-foreground mb-2">Practice this {language ? (language.charAt(0).toUpperCase() + language.slice(1)) : ''} phrase:</p>
                 <h2 className="text-2xl md:text-3xl font-semibold">{practiceItem.word}</h2>
@@ -156,7 +163,7 @@ export default function PronunciationPractice() {
                                 <p className="text-sm text-muted-foreground">{feedback.suggestion}</p>
                              </div>
                         </div>
-                        <Progress value={feedback.score} indicatorClassName={getScoreColor(feedback.score)} />
+                        <Progress value={feedback.score} className={getScoreColor(feedback.score)} />
                         <Button className="mt-4 w-full" onClick={reset}>
                             <RefreshCw className="mr-2 h-4 w-4" /> Try another one
                         </Button>
