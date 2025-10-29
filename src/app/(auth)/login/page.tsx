@@ -281,9 +281,7 @@ export default function LoginPage() {
                                             )}
                                         />
                                         <DialogFooter>
-                                            <DialogClose asChild>
-                                                <Button type="button" variant="secondary">Cancel</Button>
-                                            </DialogClose>
+                                            <Button type="button" variant="secondary" onClick={() => setResetDialogOpen(false)}>Cancel</Button>
                                             <Button type="submit" disabled={isResetting}>
                                                 {isResetting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                                 Send Reset Link
