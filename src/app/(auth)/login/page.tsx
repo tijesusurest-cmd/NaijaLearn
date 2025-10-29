@@ -11,6 +11,7 @@ import {
   initiateGoogleSignIn,
   initiatePasswordReset,
   useAuth,
+  useFirestore,
 } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -44,6 +45,9 @@ import {
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
+import type { User } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -55,6 +59,7 @@ const formSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
@@ -103,14 +108,52 @@ export default function LoginPage() {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
+    if (!auth || !firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Firebase not available.' });
+      setIsGoogleLoading(false);
+      return;
+    }
     try {
-      await initiateGoogleSignIn(auth);
-      router.push('/dashboard');
+      const userCredential = await initiateGoogleSignIn(auth);
+      const user = userCredential.user;
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (!userDoc.exists()) {
+        // This is a new user, send them to onboarding
+         await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            name: user.displayName,
+            photoURL: user.photoURL,
+            selectedLanguage: 'yoruba', // default
+        }, { merge: true });
+
+        const userProgressRef = doc(firestore, 'userProgress', user.uid);
+        await setDoc(userProgressRef, {
+            userId: user.uid,
+            completedLessons: [],
+            hearts: 5,
+        }, { merge: true });
+
+        const gamificationRef = doc(firestore, 'gamification', user.uid);
+        await setDoc(gamificationRef, {
+            userId: user.uid,
+            points: 0,
+            streaks: 0,
+            badges: [],
+        }, { merge: true });
+        
+        router.push('/onboarding');
+      } else {
+        // Existing user, send to dashboard
+        router.push('/dashboard');
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Google Sign-In Failed',
-        description: 'Could not sign in with Google. Please check your connection or sign up if you are a new user.',
+        description: error.message || 'Could not sign in with Google. Please try again.',
       });
     } finally {
       setIsGoogleLoading(false);

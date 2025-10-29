@@ -151,7 +151,7 @@ export default function SignupPage() {
     }
     try {
       const userCredential = await initiateGoogleSignIn(auth);
-      setupNewUser(userCredential.user);
+      await setupNewUser(userCredential.user);
     } catch (error: any) {
       toast({
         variant: 'destructive',
