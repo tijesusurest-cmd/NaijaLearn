@@ -7,8 +7,10 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   sendPasswordResetEmail,
+  updateProfile,
   // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
+import { placeholderImages } from '@/lib/placeholder-images.json';
 
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
@@ -17,10 +19,17 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
   });
 }
 
-/** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string) {
-  return createUserWithEmailAndPassword(authInstance, email, password);
+/** Initiate email/password sign-up and update profile (non-blocking). */
+export async function initiateEmailSignUp(authInstance: Auth, email: string, password: string, name: string) {
+    const userCredential = await createUserWithEmailAndPassword(authInstance, email, password);
+    const user = userCredential.user;
+    await updateProfile(user, {
+        displayName: name,
+        photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
+    });
+    return userCredential;
 }
+
 
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string) {

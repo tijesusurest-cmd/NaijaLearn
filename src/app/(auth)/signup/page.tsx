@@ -23,13 +23,10 @@ import {
 } from '@/components/ui/form';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { 
-  getAuth,
-  createUserWithEmailAndPassword,
-  updateProfile,
-  signInWithPopup,
-  GoogleAuthProvider,
-  User,
-} from 'firebase/auth';
+  initiateEmailSignUp,
+  initiateGoogleSignIn
+} from '@/firebase/non-blocking-login';
+import { type User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -130,23 +127,17 @@ export default function SignupPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    if (!auth) {
+    if (!auth || !firestore) {
         toast({ variant: 'destructive', title: 'Authentication service not available.'});
         setIsLoading(false);
         return;
     }
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      const newUser = userCredential.user;
-
-      await updateProfile(newUser, { 
-          displayName: values.name,
-          photoURL: placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl
-      });
-
+      const userCredential = await initiateEmailSignUp(auth, values.email, values.password, values.name);
+      
       // Manually call setupNewUser because onAuthStateChanged might not be fast enough
-      await setupNewUser(firestore, newUser);
+      await setupNewUser(firestore, userCredential.user);
 
       // No need to setIsLoading(false) here, the useEffect will handle the redirect.
 
@@ -168,9 +159,8 @@ export default function SignupPage() {
         return;
     }
     setIsLoading(true);
-    const provider = new GoogleAuthProvider();
     try {
-        const result = await signInWithPopup(auth, provider);
+        const result = await initiateGoogleSignIn(auth);
         // This will trigger the onAuthStateChanged in useUser and the useEffect above
         // which will then call setupNewUser if needed and redirect.
         await setupNewUser(firestore, result.user);
