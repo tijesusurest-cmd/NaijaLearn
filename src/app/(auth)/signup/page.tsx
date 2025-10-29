@@ -35,20 +35,26 @@ import { doc, getDoc, setDoc, Firestore } from 'firebase/firestore';
 import { placeholderImages } from '@/lib/placeholder-images.json';
 import { GoogleIcon } from '@/components/icons/google';
 
-const formSchema = z.object({
-  name: z.string().min(2, {
-    message: 'Name must be at least 2 characters.',
-  }),
-  email: z.string().email({
-    message: 'Please enter a valid email address.',
-  }),
-  password: z.string().min(6, {
-    message: 'Password must be at least 6 characters.',
-  }),
-});
+const formSchema = z
+  .object({
+    name: z.string().min(2, {
+      message: 'Name must be at least 2 characters.',
+    }),
+    email: z.string().email({
+      message: 'Please enter a valid email address.',
+    }),
+    password: z.string().min(6, {
+      message: 'Password must be at least 6 characters.',
+    }),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  });
 
 // Function to set up a new user profile in Firestore
-const setupNewUser = async (firestore: Firestore, user: User) => {
+const setupNewUser = async (firestore: Firestore, user: User, name?: string) => {
     if (!user) return;
 
     const userRef = doc(firestore, 'users', user.uid);
@@ -60,7 +66,7 @@ const setupNewUser = async (firestore: Firestore, user: User) => {
         const gamificationRef = doc(firestore, 'gamification', user.uid);
 
         const userData = {
-            name: user.displayName,
+            name: name || user.displayName,
             email: user.email,
             photoURL: user.photoURL || placeholderImages.find(p => p.id === 'user-avatar-1')?.imageUrl,
             selectedLanguage: null,
@@ -104,6 +110,7 @@ export default function SignupPage() {
       name: '',
       email: '',
       password: '',
+      confirmPassword: '',
     },
   });
 
@@ -136,7 +143,7 @@ export default function SignupPage() {
     try {
       const userCredential = await initiateEmailSignUp(auth, values.email, values.password, values.name);
       
-      await setupNewUser(firestore, userCredential.user);
+      await setupNewUser(firestore, userCredential.user, values.name);
       // The useEffect hook will handle redirection on user state change.
 
     } catch (error: any) {
@@ -226,6 +233,19 @@ export default function SignupPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
+                  <FormControl>
+                    <Input type="password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
                     <Input type="password" {...field} />
                   </FormControl>
