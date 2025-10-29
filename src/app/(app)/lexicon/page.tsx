@@ -2,19 +2,34 @@
 
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Book, Volume2, Calendar } from 'lucide-react';
+import { Book, Volume2, Calendar, Loader2, Play, Pause } from 'lucide-react';
 import type { LexiconEntry } from '@/lib/types';
+import { getAudioForText } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+
+type AudioStatus = 'idle' | 'loading' | 'playing';
+type AudioState = {
+    id: string | null;
+    status: AudioStatus;
+};
+
 
 export default function LexiconPage() {
     const firestore = useFirestore();
     const [filter, setFilter] = useState('all');
+    const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
+    
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const { toast } = useToast();
 
     const lexiconQuery = useMemoFirebase(() => {
         if (!firestore) return null;
+        // Hardcoding 'yoruba' for now, but this could be dynamic in the future
         const baseQuery = collection(firestore, 'courses/yoruba/lexicon');
         if (filter === 'all') {
             return baseQuery;
@@ -26,6 +41,7 @@ export default function LexiconPage() {
 
     const categories = useMemo(() => {
         if (!lexiconData) return [];
+        // Use a Set to get unique categories from the data
         const cats = new Set(lexiconData.map(entry => entry.category));
         return ['all', ...Array.from(cats)];
     }, [lexiconData]);
@@ -37,11 +53,44 @@ export default function LexiconPage() {
         return lexiconData[dayOfYear % lexiconData.length];
     }, [lexiconData]);
 
-    // This is a placeholder function for when TTS is implemented
-    const handlePlayAudio = (orthography: string) => {
-        console.log(`Playing audio for: ${orthography}`);
-        // In the future, this will call a server action to get the audio data.
+    const handlePlayAudio = async (entry: LexiconEntry) => {
+        if (audioRef.current && audioState.id === entry.id && audioState.status === 'playing') {
+            audioRef.current.pause();
+            setAudioState({ id: entry.id, status: 'idle' });
+            return;
+        }
+        
+        if (audioRef.current && audioState.id === entry.id) {
+             audioRef.current.play();
+             setAudioState({ id: entry.id, status: 'playing' });
+             return;
+        }
+
+        setAudioState({ id: entry.id, status: 'loading' });
+        try {
+            const audioDataUri = await getAudioForText(entry.orthography, 'yoruba');
+            if(audioRef.current) {
+                audioRef.current.src = audioDataUri;
+                audioRef.current.play();
+                setAudioState({ id: entry.id, status: 'playing' });
+            }
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Audio Failed',
+                description: 'Could not generate audio for this word.',
+            });
+            setAudioState({ id: null, status: 'idle' });
+        }
     };
+    
+    // Effect to handle audio ending
+    if(audioRef.current) {
+        audioRef.current.onended = () => {
+            setAudioState({ id: audioState.id, status: 'idle' });
+        };
+    }
+
 
     if(isLoading) {
         return <LexiconSkeleton />;
@@ -49,6 +98,7 @@ export default function LexiconPage() {
 
     return (
         <div className="space-y-8">
+            <audio ref={audioRef} className="hidden" />
             <div>
                 <h1 className="text-3xl font-bold font-headline tracking-tight flex items-center gap-2">
                     <Book className="h-8 w-8 text-primary"/>
@@ -60,8 +110,19 @@ export default function LexiconPage() {
             {wordOfTheDay && (
                  <Card className="bg-primary/10 border-primary">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 font-headline">
-                           <Calendar className="h-6 w-6"/> Word of the Day
+                        <CardTitle className="flex items-center justify-between font-headline">
+                           <div className="flex items-center gap-2">
+                             <Calendar className="h-6 w-6"/> Word of the Day
+                           </div>
+                           <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={() => handlePlayAudio(wordOfTheDay)}
+                                disabled={audioState.status === 'loading'}
+                                className="text-primary hover:text-primary hover:bg-primary/10"
+                            >
+                               {audioState.id === wordOfTheDay.id && audioState.status === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5" />}
+                            </Button>
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -92,7 +153,12 @@ export default function LexiconPage() {
                  <CardContent>
                     {lexiconData && lexiconData.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                           {lexiconData.map(entry => (
+                           {lexiconData.map(entry => {
+                                const isCurrent = audioState.id === entry.id;
+                                const isLoading = isCurrent && audioState.status === 'loading';
+                                const isPlaying = isCurrent && audioState.status === 'playing';
+
+                                return (
                                 <Card key={entry.id} className="p-4 flex flex-col justify-between">
                                     <div>
                                         <div className="flex justify-between items-start">
@@ -106,13 +172,14 @@ export default function LexiconPage() {
                                         variant="ghost" 
                                         size="icon" 
                                         className="mt-2 self-end"
-                                        onClick={() => handlePlayAudio(entry.orthography)}
-                                        disabled // Remove this once TTS is implemented
+                                        onClick={() => handlePlayAudio(entry)}
+                                        disabled={audioState.status === 'loading' && !isCurrent}
                                      >
-                                        <Volume2 className="h-5 w-5" />
+                                        {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isPlaying ? <Pause className="h-5 w-5"/> : <Volume2 className="h-5 w-5" />)}
                                      </Button>
                                 </Card>
-                            ))}
+                               )
+                            })}
                         </div>
                     ) : (
                          <div className="text-center py-16 px-4 border-2 border-dashed rounded-lg">
@@ -158,3 +225,5 @@ function LexiconSkeleton() {
         </div>
     );
 }
+
+    
