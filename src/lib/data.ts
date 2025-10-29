@@ -10,7 +10,7 @@ export const languages: Language[] = [
     id: 'yoruba',
     name: 'Yoruba',
     flag: '🇳🇬',
-    description: 'A rich language spoken primarily in Southwestern Nigeria.',
+    description: 'A Niger-Congo language with over 50 million speakers in Nigeria, Benin, and Togo. Its origins trace back to the ancient Oyo Empire and it has a rich literary tradition.',
     difficulty: 2,
     imageUrl: getImageUrl('yoruba-flag'),
   },
@@ -18,7 +18,7 @@ export const languages: Language[] = [
     id: 'igbo',
     name: 'Igbo',
     flag: '🇳🇬',
-    description: 'The principal native language of the Igbo people in Southeastern Nigeria.',
+    description: 'Spoken by the Igbo people of Southeastern Nigeria, this language has over 20 dialects. It played a significant role in post-colonial Nigerian literature, with works like "Things Fall Apart".',
     difficulty: 3,
     imageUrl: getImageUrl('igbo-flag'),
   },
@@ -26,7 +26,7 @@ export const languages: Language[] = [
     id: 'hausa',
     name: 'Hausa',
     flag: '🇳🇬',
-    description: 'One of the most spoken languages in Africa, dominant in Northern Nigeria.',
+    description: 'The most widely spoken language in West Africa, with over 80 million speakers. It has a long history as a trade language and was written in Arabic script before the 20th century.',
     difficulty: 2,
     imageUrl: getImageUrl('hausa-flag'),
   },
@@ -1424,8 +1424,8 @@ export const lessons: Lesson[] = [
 export const badges: Badge[] = [
     {
         id: 'badge-first-lesson',
-        name: 'First Lesson',
-        description: 'Completed your first lesson.',
+        name: 'First Step',
+        description: 'Completed your very first lesson. The journey begins!',
         icon: getImageUrl('badge-beginner'),
     },
     {
@@ -1443,3 +1443,4 @@ export const badges: Badge[] = [
 ];
 
     
+

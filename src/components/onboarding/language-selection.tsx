@@ -18,7 +18,7 @@ export default function LanguageSelection({ onNext }: LanguageSelectionProps) {
           <Button
             key={lang.id}
             variant="outline"
-            className="h-auto p-6 flex items-center justify-start gap-4 border-2 rounded-xl text-lg hover:bg-primary/10 hover:border-primary"
+            className="h-auto p-6 flex items-start justify-start gap-4 border-2 rounded-xl text-left hover:bg-primary/10 hover:border-primary"
             onClick={() => onNext({ language: lang.id })}
           >
             <Image
@@ -29,7 +29,10 @@ export default function LanguageSelection({ onNext }: LanguageSelectionProps) {
               className="rounded-md object-cover"
               data-ai-hint={`${lang.name} symbol`}
             />
-            <span className="font-semibold">{lang.name}</span>
+            <div className="flex flex-col">
+                <span className="font-semibold">{lang.name}</span>
+                <p className="text-sm text-muted-foreground text-wrap">{lang.description}</p>
+            </div>
           </Button>
         ))}
       </div>
