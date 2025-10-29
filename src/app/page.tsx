@@ -15,7 +15,7 @@ export default function Home() {
 
   const getStartedLink = user ? '/dashboard' : '/signup';
   const loginLink = user ? '/dashboard' : '/login';
-  const loginText = user ? 'Dashboard' : 'Log In';
+  const loginText = user ? 'Sign In' : 'Log In';
 
   return (
     <div className="flex flex-col min-h-screen">
