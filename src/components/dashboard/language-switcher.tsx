@@ -11,10 +11,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { languages } from '@/lib/data';
 import { ChevronDown } from 'lucide-react';
-import { doc, updateDoc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 type LanguageSwitcherProps = {
   userId: string;
@@ -29,7 +28,7 @@ export default function LanguageSwitcher({
   const { toast } = useToast();
   const [selectedLanguage, setSelectedLanguage] = useState(currentLanguageId);
 
-  const handleLanguageChange = async (newLanguageId: string) => {
+  const handleLanguageChange = (newLanguageId: string) => {
     if (newLanguageId === selectedLanguage) return;
     
     setSelectedLanguage(newLanguageId);

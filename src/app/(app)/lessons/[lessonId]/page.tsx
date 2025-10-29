@@ -11,8 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import MultipleChoiceQuiz from '@/components/lessons/multiple-choice-quiz';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useUser, useFirestore } from '@/firebase';
-import { doc, updateDoc, arrayUnion, increment } from 'firebase/firestore';
+import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { doc, arrayUnion, increment } from 'firebase/firestore';
 import LessonIntro from '@/components/lessons/lesson-intro';
 
 export default function LessonPage() {
@@ -52,7 +52,7 @@ export default function LessonPage() {
           // Optional: Award points
           if (user && firestore) {
               const gamificationRef = doc(firestore, 'gamification', user.uid);
-              updateDoc(gamificationRef, { points: increment(10) });
+              updateDocumentNonBlocking(gamificationRef, { points: increment(10) });
           }
       } else {
           toast({
@@ -63,10 +63,10 @@ export default function LessonPage() {
       }
   };
 
-  const handleLessonComplete = async () => {
+  const handleLessonComplete = () => {
     if (user && firestore) {
       const userProgressRef = doc(firestore, 'userProgress', user.uid);
-      await updateDoc(userProgressRef, {
+      updateDocumentNonBlocking(userProgressRef, {
         completedLessons: arrayUnion(lesson.id)
       });
     }
@@ -114,7 +114,7 @@ export default function LessonPage() {
             <Button variant="ghost" size="icon" className="shrink-0" onClick={() => router.back()}>
                 <ArrowLeft className="h-6 w-6" />
             </Button>
-            <Button variant="outline" size="icon" className="shrink-0" onClick={handlePrevious} disabled={step === 0 && phase === 'learn'}>
+            <Button variant="outline" size="icon" className="shrink-0" onClick={handlePrevious}>
                 <ChevronLeft className="h-6 w-6" />
                 <span className="sr-only">Previous Question</span>
             </Button>
