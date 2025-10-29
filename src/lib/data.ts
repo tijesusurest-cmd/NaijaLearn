@@ -1423,9 +1423,9 @@ export const lessons: Lesson[] = [
 
 export const badges: Badge[] = [
     {
-        id: 'badge-beginner',
-        name: 'Yoruba Beginner',
-        description: 'Completed your first Yoruba lesson.',
+        id: 'badge-first-lesson',
+        name: 'First Lesson',
+        description: 'Completed your first lesson.',
         icon: getImageUrl('badge-beginner'),
     },
     {

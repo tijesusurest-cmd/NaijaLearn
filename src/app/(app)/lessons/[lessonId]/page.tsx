@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { lessons } from '@/lib/data';
@@ -12,7 +13,7 @@ import MultipleChoiceQuiz from '@/components/lessons/multiple-choice-quiz';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
-import { doc, arrayUnion, increment } from 'firebase/firestore';
+import { doc, arrayUnion, increment, getDoc } from 'firebase/firestore';
 import LessonLearn from '@/components/lessons/lesson-learn';
 import { getAudioForText } from '@/lib/actions';
 
@@ -125,23 +126,39 @@ export default function LessonPage() {
       }
   };
 
-  const handleLessonComplete = () => {
+  const handleLessonComplete = async () => {
     if (user && firestore) {
       const userProgressRef = doc(firestore, 'userProgress', user.uid);
+      const gamificationRef = doc(firestore, 'gamification', user.uid);
+      
+      const userProgressSnap = await getDoc(userProgressRef);
+      const isFirstLesson = !userProgressSnap.exists() || (userProgressSnap.data().completedLessons || []).length === 0;
+
+      // Update progress and points
       updateDocumentNonBlocking(userProgressRef, {
         completedLessons: arrayUnion(lesson.id)
       });
-       const gamificationRef = doc(firestore, 'gamification', user.uid);
-       updateDocumentNonBlocking(gamificationRef, { points: increment(50) });
+      updateDocumentNonBlocking(gamificationRef, { points: increment(50) });
+
+      // Award badge for first lesson
+      if (isFirstLesson) {
+        updateDocumentNonBlocking(gamificationRef, {
+            badges: arrayUnion('badge-first-lesson')
+        });
+        toast({
+            title: "Badge Unlocked!",
+            description: "You've earned the 'First Lesson' badge!",
+        });
+      }
     }
   }
 
-  const advanceStep = () => {
+  const advanceStep = async () => {
     setShowResult(false);
     if(step < exercises.length - 1) {
         setStep(step + 1);
     } else {
-        handleLessonComplete();
+        await handleLessonComplete();
         toast({ title: "Lesson Complete!", description: "Great job! You've finished this lesson." });
         router.push('/dashboard');
     }
