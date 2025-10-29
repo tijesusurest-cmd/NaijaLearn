@@ -45,7 +45,7 @@ import {
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
-import { setDoc, doc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 
 const formSchema = z.object({
@@ -72,43 +72,44 @@ export default function LoginPage() {
       password: '',
     },
   });
-
+  
   const setupNewUser = async (user: User) => {
     if (!user || !firestore) return;
+    
+    const userDocRef = doc(firestore, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
 
-    // Create user document
-    const userRef = doc(firestore, 'users', user.uid);
-    await setDoc(
-      userRef,
-      {
-        uid: user.uid,
-        email: user.email,
-        name: user.displayName,
-        photoURL: user.photoURL,
-        selectedLanguage: 'yoruba', // default language
-      },
-      { merge: true }
-    );
+    // Only setup if the user document doesn't exist
+    if (!userDoc.exists()) {
+        await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            name: user.displayName,
+            photoURL: user.photoURL,
+            selectedLanguage: 'yoruba', // default language
+        }, { merge: true });
 
-    // Create initial user progress
-    const userProgressRef = doc(firestore, 'userProgress', user.uid);
-    await setDoc(userProgressRef, {
-      userId: user.uid,
-      completedLessons: [],
-      hearts: 5,
-    }, { merge: true });
+        const userProgressRef = doc(firestore, 'userProgress', user.uid);
+        await setDoc(userProgressRef, {
+            userId: user.uid,
+            completedLessons: [],
+            hearts: 5,
+        }, { merge: true });
 
+        const gamificationRef = doc(firestore, 'gamification', user.uid);
+        await setDoc(gamificationRef, {
+            userId: user.uid,
+            points: 0,
+            streaks: 0,
+            badges: [],
+        }, { merge: true });
 
-    // Create initial gamification doc
-    const gamificationRef = doc(firestore, 'gamification', user.uid);
-    await setDoc(gamificationRef, {
-        userId: user.uid,
-        points: 0,
-        streaks: 0,
-        badges: [],
-    }, { merge: true });
-
+        router.push('/onboarding');
+    } else {
+        router.push('/dashboard');
+    }
   };
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -143,11 +144,7 @@ export default function LoginPage() {
     setIsGoogleLoading(true);
     try {
       const userCredential = await initiateGoogleSignIn(auth);
-      // Check if user is new
-      if (userCredential.user && userCredential.user.metadata.creationTime === userCredential.user.metadata.lastSignInTime) {
-         await setupNewUser(userCredential.user);
-      }
-      router.push('/dashboard');
+      await setupNewUser(userCredential.user);
     } catch (error: any) {
       toast({
         variant: 'destructive',

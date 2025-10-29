@@ -124,7 +124,7 @@ export default function SignupPage() {
         values.name
       );
       await setupNewUser(userCredential.user);
-      router.push('/dashboard');
+      router.push('/onboarding');
     } catch (error: any) {
       let message = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/email-already-in-use') {
@@ -154,7 +154,7 @@ export default function SignupPage() {
     try {
       const userCredential = await initiateGoogleSignIn(auth);
       await setupNewUser(userCredential.user);
-      router.push('/dashboard');
+      router.push('/onboarding');
     } catch (error: any) {
       toast({
         variant: 'destructive',
