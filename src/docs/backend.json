@@ -139,12 +139,26 @@
         "type": "object",
         "description": "A single vocabulary entry in a language's lexicon, including pronunciation and meaning.",
         "properties": {
+            "id": { "type": "string" },
             "orthography": { "type": "string", "description": "The written form of the word." },
             "ipa": { "type": "string", "description": "The International Phonetic Alphabet (IPA) representation." },
             "english": { "type": "string", "description": "The English translation of the word." },
             "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] }
         },
-        "required": ["orthography", "ipa", "english", "category"]
+        "required": ["id", "orthography", "ipa", "english", "category"]
+    },
+    "SpeechExample": {
+        "title": "SpeechExample",
+        "type": "object",
+        "description": "A native speech audio sample with its corresponding transcript.",
+        "properties": {
+            "sampleId": { "type": "string" },
+            "text": { "type": "string" },
+            "speaker": { "type": "string" },
+            "language": { "type": "string" },
+            "audioUrl": { "type": "string", "format": "uri" }
+        },
+        "required": ["sampleId", "text", "language", "audioUrl"]
     }
   },
   "auth": {
@@ -173,6 +187,14 @@
     "/userProgress/{userId}/pronunciationScores/{wordId}": {
       "schema": { "$ref": "#/entities/PronunciationScore" },
       "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
+    },
+    "/courses/{languageId}/lexicon/{entryId}": {
+      "schema": { "$ref": "#/entities/LexiconEntry" },
+      "description": "Stores vocabulary entries for a specific language course."
+    },
+    "/speechExamples/{language}/samples/{sampleId}": {
+      "schema": { "$ref": "#/entities/SpeechExample" },
+      "description": "Stores native speech audio samples with their transcripts."
     }
   }
 }
