@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
@@ -35,7 +36,6 @@ export default function LexiconPage() {
         audioRef.current = new Audio();
         audioRef.current.onended = () => {
             // When audio finishes playing, reset the status to 'idle'
-            // but keep the 'id' to avoid re-fetching if played again.
             setAudioState(prevState => ({ ...prevState, status: 'idle' }));
         };
 
@@ -85,19 +85,21 @@ export default function LexiconPage() {
         const currentAudio = audioRef.current;
         if (!currentAudio) return;
 
-        // If the clicked word is the one currently loaded
-        if (currentAudio.src && audioState.id === wordId) {
-            if (audioState.status === 'playing') {
-                currentAudio.pause();
-                setAudioState({ id: wordId, status: 'idle' });
-            } else {
-                currentAudio.play();
-                setAudioState({ id: wordId, status: 'playing' });
-            }
+        // If the same word is clicked while playing, pause it.
+        if (currentAudio.src && audioState.id === wordId && audioState.status === 'playing') {
+            currentAudio.pause();
+            setAudioState({ id: wordId, status: 'idle' });
             return;
         }
 
-        // If it's a new word, fetch and play
+        // If a paused word is clicked, play it.
+        if (currentAudio.src && audioState.id === wordId && audioState.status === 'idle') {
+            currentAudio.play();
+            setAudioState({ id: wordId, status: 'playing' });
+            return;
+        }
+
+        // If it's a new word, fetch and play.
         setAudioState({ id: wordId, status: 'loading' });
         try {
             if(!selectedLanguageId) throw new Error("No language selected");
@@ -144,7 +146,7 @@ export default function LexiconPage() {
                                 disabled={audioState.status === 'loading'}
                                 className="text-primary hover:text-primary hover:bg-primary/10"
                             >
-                               {audioState.id === wordOfTheDay.id && audioState.status === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5" />}
+                               {audioState.id === wordOfTheDay.id && audioState.status === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : (audioState.id === wordOfTheDay.id && audioState.status === 'playing' ? <Pause className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />) }
                             </Button>
                         </CardTitle>
                     </CardHeader>

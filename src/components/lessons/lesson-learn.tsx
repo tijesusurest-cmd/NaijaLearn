@@ -1,3 +1,4 @@
+
 'use client';
 import type { Lesson, VocabularyItem } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';

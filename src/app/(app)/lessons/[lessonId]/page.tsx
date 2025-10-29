@@ -133,6 +133,8 @@ export default function LessonPage() {
       updateDocumentNonBlocking(userProgressRef, {
         completedLessons: arrayUnion(lesson.id)
       });
+       const gamificationRef = doc(firestore, 'gamification', user.uid);
+       updateDocumentNonBlocking(gamificationRef, { points: increment(50) });
     }
   }
 
@@ -227,7 +229,7 @@ export default function LessonPage() {
                             {isCorrect ? 'Excellent!' : 'Good try!'}
                         </h2>
                         <p className={cn("text-sm", isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
-                            {isCorrect ? `The correct answer was "${currentExercise.answer}".` : `The correct answer is "${currentExercise.answer}".`}
+                            {isCorrect ? `You got it right!` : `The correct answer is "${currentExercise.answer}".`}
                         </p>
                     </div>
                     <Button onClick={handleContinue} className={cn(isCorrect ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700')}>
