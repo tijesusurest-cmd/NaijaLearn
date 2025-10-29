@@ -594,6 +594,101 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+    {
+    id: 'igb-farewell',
+    languageId: 'igbo',
+    title: 'Farewell Expressions',
+    description: 'Learn how to say goodbye in various situations.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'End conversations politely with these Igbo farewells.',
+      imageUrl: getImageUrl('lesson-greetings'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ka omesia', options: ['Goodbye', 'See you later', 'Until tomorrow', 'Take care'], answer: 'Goodbye' },
+        { question: 'Ka anyị hụ ọzọ', options: ['See you again', 'See you later', 'Goodbye', 'Until we meet'], answer: 'See you again' },
+        { question: 'Jee nke ọma', options: ['Go well', 'Safe journey', 'Take care', 'Goodbye'], answer: 'Go well' },
+      ]
+    },
+  },
+  {
+    id: 'igb-holidays',
+    languageId: 'igbo',
+    title: 'Holidays and Wishes',
+    description: 'Share good wishes during holidays and special occasions in Igbo.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Celebrate with friends and family using these festive Igbo phrases.',
+      imageUrl: getImageUrl('lesson-family'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ezi ekeresimesi', options: ['Merry Christmas', 'Happy New Year', 'Happy Birthday', 'Congratulations'], answer: 'Merry Christmas' },
+        { question: 'Afọ ọhụrụ ọma', options: ['Happy New Year', 'Merry Christmas', 'Happy Holidays', 'Happy Easter'], answer: 'Happy New Year' },
+        { question: 'Ezi ncheta ọmụmụ', options: ['Happy Birthday', 'Happy Anniversary', 'Congratulations', 'Good luck'], answer: 'Happy Birthday' },
+        { question: 'Kelechi gọzie gị', options: ['May God bless you', 'Congratulations', 'Good luck', 'Thank you'], answer: 'May God bless you' },
+      ]
+    },
+  },
+    {
+    id: 'igb-misunderstanding',
+    languageId: 'igbo',
+    title: 'Solving a Misunderstanding',
+    description: 'Phrases to help you when you don’t understand in Igbo.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Clear up confusion with these helpful Igbo phrases.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Biko, kwuo ya ọzọ', options: ['Please, say it again', 'I don\'t understand', 'Speak slowly', 'What do you mean?'], answer: 'Please, say it again' },
+        { question: 'Aghọtaghị m', options: ["I don't understand", "I don't know", "I'm not sure", "I can't hear"], answer: "I don't understand" },
+        { question: 'Amaghị m', options: ["I don't know", "I don't understand", "I forgot", "I am not sure"], answer: "I don't know" },
+        { question: 'Biko, jiri nwayọọ kwuo okwu', options: ['Please, speak slowly', 'Please, speak up', 'Please, repeat', 'Please, explain'], answer: 'Please, speak slowly' },
+      ]
+    },
+  },
+  {
+    id: 'igb-names',
+    languageId: 'igbo',
+    title: 'Igbo Names',
+    description: 'Learn common Igbo names and their beautiful meanings.',
+    duration: 20,
+    difficulty: 'medium',
+    content: {
+      text: 'Igbo names often have deep meanings. Here are some common ones.',
+      imageUrl: getImageUrl('lesson-names'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Adanna', options: ['Her father\'s daughter', 'God\'s gift', 'Beauty', 'Mother\'s joy'], answer: 'Her father\'s daughter' },
+        { question: 'Adaeze', options: ['Daughter of a king', 'Princess', 'First daughter', 'Queen'], answer: 'Daughter of a king' },
+        { question: 'Akachi', options: ['The hand of God', 'God\'s wealth', 'Child of God', 'God\'s power'], answer: 'The hand of God' },
+        { question: 'Amara', options: ['Grace', 'Love', 'Joy', 'Peace'], answer: 'Grace' },
+        { question: 'Chiamaka', options: ['God is beautiful', 'God is great', 'God is good', 'God is love'], answer: 'God is beautiful' },
+        { question: 'Chibueze', options: ['God is the king', 'God is my strength', 'God is with us', 'God is everything'], answer: 'God is the king' },
+        { question: 'Chidinma', options: ['God is good', 'God is beautiful', 'God is merciful', 'God is faithful'], answer: 'God is good' },
+        { question: 'Chinedu', options: ['God leads', 'God guides', 'God protects', 'God provides'], answer: 'God leads' },
+        { question: 'Chinonso', options: ['God is near', 'God is with me', 'God is my helper', 'God is my rock'], answer: 'God is near' },
+        { question: 'Chukwuemeka', options: ['God has done great things', 'God is wonderful', 'Thank you God', 'God is powerful'], answer: 'God has done great things' },
+        { question: 'Emeka', options: ['Great deeds', 'The one who has done well', 'Successful one', 'Winner'], answer: 'Great deeds' },
+        { question: 'Ifeanyi', options: ['Nothing is impossible for God', 'God\'s power', 'God\'s will', 'Everything is in God\'s hands'], answer: 'Nothing is impossible for God' },
+        { question: 'Ngozi', options: ['Blessing', 'Gift', 'Favor', 'Grace'], answer: 'Blessing' },
+        { question: 'Obinna', options: ['Father\'s heart', 'The heart of the father', 'Father\'s favorite', 'Like the father'], answer: 'Father\'s heart' },
+        { question: 'Uchechukwu', options: ['God\'s will', 'God\'s plan', 'God\'s thought', 'God\'s purpose'], answer: 'God\'s will' },
+      ]
+    },
+  },
+
 
   // HAUSA LESSONS
   {
@@ -716,8 +811,8 @@ export const lessons: Lesson[] = [
         { question: 'Mummuna', options: ['Bad / Ugly', 'Good / Fine', 'Hot', 'Cold'], answer: 'Bad / Ugly' },
         { question: 'Yau', options: ['Today', 'Tomorrow', 'Yesterday', 'Now'], answer: 'Today' },
         { question: 'Gobe', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Tomorrow' },
-        { question: 'Jiya', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Jiya' },
-        { question: 'Yanzu', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Yanzu' },
+        { question: 'Jiya', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Yesterday' },
+        { question: 'Yanzu', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Now' },
         { question: 'Me?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
         { question: 'Wa?', options: ['Who?', 'What?', 'How?', 'Why?'], answer: 'Who?' },
         { question: 'Ina?', options: ['Where?', 'When?', 'What?', 'Who?'], answer: 'Where?' },
@@ -792,6 +887,97 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+  {
+    id: 'hau-farewell',
+    languageId: 'hausa',
+    title: 'Farewell Expressions',
+    description: 'Learn how to say goodbye in various situations.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'End conversations politely with these Hausa farewells.',
+      imageUrl: getImageUrl('lesson-greetings'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Sai anjima', options: ['See you later', 'Goodbye', 'Until tomorrow', 'Take care'], answer: 'See you later' },
+        { question: 'Sai gobe', options: ['See you tomorrow', 'See you soon', 'Goodbye', 'Good night'], answer: 'See you tomorrow' },
+        { question: 'Allah ya kiyaye hanya', options: ['May God protect the way (safe journey)', 'Go well', 'Goodbye', 'Travel safely'], answer: 'May God protect the way (safe journey)' },
+      ]
+    },
+  },
+  {
+    id: 'hau-holidays',
+    languageId: 'hausa',
+    title: 'Holidays and Wishes',
+    description: 'Share good wishes during holidays and special occasions in Hausa.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Celebrate with friends and family using these festive Hausa phrases.',
+      imageUrl: getImageUrl('lesson-family'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Barka da Kirsimeti', options: ['Merry Christmas', 'Happy New Year', 'Happy Birthday', 'Happy Eid'], answer: 'Merry Christmas' },
+        { question: 'Barka da sabuwar shekara', options: ['Happy New Year', 'Merry Christmas', 'Happy Holidays', 'Happy Birthday'], answer: 'Happy New Year' },
+        { question: 'Barka da ranar haihuwa', options: ['Happy Birthday', 'Happy Anniversary', 'Congratulations', 'Good luck'], answer: 'Happy Birthday' },
+        { question: 'Barka da Sallah', options: ['Happy Eid festival', 'Happy new month', 'Happy celebration', 'Congratulations'], answer: 'Happy Eid festival' },
+      ]
+    },
+  },
+  {
+    id: 'hau-misunderstanding',
+    languageId: 'hausa',
+    title: 'Solving a Misunderstanding',
+    description: 'Phrases to help you when you don’t understand in Hausa.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Clear up confusion with these helpful Hausa phrases.',
+      imageUrl: getImageUrl('lesson-phrases'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ban gane ba', options: ["I don't understand", "I don't know", "I can't hear you", "I don't agree"], answer: "I don't understand" },
+        { question: 'Ban sani ba', options: ["I don't know", "I don't understand", "I forgot", "I am not sure"], answer: "I don't know" },
+        { question: 'Don Allah, a maimaita', options: ['Please, repeat', 'Please, speak slowly', 'Please, explain', 'Please, speak up'], answer: 'Please, repeat' },
+        { question: 'A hankali don Allah', options: ['Slowly, please', 'Faster, please', 'Louder, please', 'Quietly, please'], answer: 'Slowly, please' },
+      ]
+    },
+  },
+  {
+    id: 'hau-names',
+    languageId: 'hausa',
+    title: 'Hausa Names',
+    description: 'Learn common Hausa names and their beautiful meanings.',
+    duration: 20,
+    difficulty: 'medium',
+    content: {
+      text: 'Hausa names are often related to Islamic tradition and day of birth. Here are some common ones.',
+      imageUrl: getImageUrl('lesson-names'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Abubakar', options: ['Companion of the Prophet', 'The truthful one', 'The chosen one', 'The noble one'], answer: 'Companion of the Prophet' },
+        { question: 'Aisha', options: ['Living, prosperous', 'The mother of believers', 'Pious one', 'Light'], answer: 'Living, prosperous' },
+        { question: 'Aliyu', options: ['Exalted, noble', 'The fourth caliph', 'Lion of God', 'The victorious'], answer: 'Exalted, noble' },
+        { question: 'Amina', options: ['Trustworthy, faithful', 'Mother of the Prophet', 'Pious', 'Respected'], answer: 'Trustworthy, faithful' },
+        { question: 'Fatima', options: ['Captivating, a woman who abstains', 'Daughter of the Prophet', 'The shining one', 'Pure'], answer: 'Captivating, a woman who abstains' },
+        { question: 'Ibrahim', options: ['Father of many nations', 'Prophet of God', 'The friend of God', 'The obedient one'], answer: 'Father of many nations' },
+        { question: 'Hadiza', options: ['First wife of the Prophet (Khadijah)', 'The great one', 'Respected lady', 'The wise one'], answer: 'First wife of the Prophet (Khadijah)' },
+        { question: 'Hassan', options: ['Handsome, beautiful', 'Grandson of the Prophet', 'The good one', 'The charitable one'], answer: 'Handsome, beautiful' },
+        { question: 'Musa', options: ['A prophet\'s name (Moses)', 'The one who draws out', 'Saved from water', 'The chosen one'], answer: 'A prophet\'s name (Moses)' },
+        { question: 'Umar', options: ['Life, long-lived', 'The second caliph', 'The one who distinguishes between right and wrong', 'The strong one'], answer: 'Life, long-lived' },
+        { question: 'Usman', options: ['The chosen one', 'A companion of the Prophet', 'The third caliph', 'The wise one'], answer: 'The chosen one' },
+        { question: 'Zainab', options: ['A fragrant flower', 'Daughter of the Prophet', 'The beautiful one', 'Generous'], answer: 'A fragrant flower' },
+      ]
+    },
+  },
 ];
 
 
@@ -815,3 +1001,4 @@ export const badges: Badge[] = [
         icon: getImageUrl('badge-polyglot'),
     }
 ];
+
