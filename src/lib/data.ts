@@ -1,5 +1,6 @@
 
 
+
 import type { Language, Lesson, Badge } from './types';
 import { placeholderImages } from './placeholder-images.json';
 
@@ -34,6 +35,41 @@ export const languages: Language[] = [
 
 export const lessons: Lesson[] = [
   // YORUBA LESSONS
+  {
+    id: 'yor-intro',
+    languageId: 'yoruba',
+    title: 'Introducing Yourself',
+    description: 'Learn how to introduce yourself and share basic information.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Introduce yourself and get to know others.',
+      imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Kini oruko e?', meaning: "What's your name?" },
+        { word: 'Oruko mi ni...', meaning: 'My name is...' },
+        { word: 'Inumidun lati ri e', meaning: 'Nice to meet you!' },
+        { word: 'Ilu wo loti wa?', meaning: 'Where are you from?' },
+        { word: 'Mowa lati ilu...', meaning: "I'm from..." },
+        { word: 'S’ole so ede yoruba?', meaning: 'Do you speak Yoruba?' },
+        { word: 'Moferan yoruba', meaning: 'I like Yoruba' },
+        { word: 'Mongbiyanju lati ko ede yoruba', meaning: 'I’m trying to learn Yoruba' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Kini oruko e?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
+        { question: 'Oruko mi ni...', options: ['My name is...', 'Your name is...', 'His name is...', 'Her name is...'], answer: 'My name is...' },
+        { question: 'Inumidun lati ri e', options: ['Nice to meet you!', 'See you later!', 'Good morning!', 'Thank you!'], answer: 'Nice to meet you!' },
+        { question: 'Ilu wo loti wa?', options: ['Where are you from?', 'What do you do?', 'Where do you live?', "What's your name?"], answer: 'Where are you from?' },
+        { question: 'Mowa lati ilu...', options: ["I'm from...", 'I live in...', 'I am going to...', 'I like...'], answer: "I'm from..." },
+        { question: 'S’ole so ede yoruba?', options: ['Do you speak Yoruba?', 'Do you understand Yoruba?', 'Do you like Yoruba?', 'Are you Yoruba?'], answer: 'Do you speak Yoruba?' },
+        { question: 'Moferan yoruba', options: ['I like Yoruba', 'I speak Yoruba', 'I am Yoruba', 'I learn Yoruba'], answer: 'I like Yoruba' },
+        { question: 'Mongbiyanju lati ko ede yoruba', options: ['I’m trying to learn Yoruba', 'I can speak Yoruba well', 'Yoruba is easy', 'Yoruba is my language'], answer: 'I’m trying to learn Yoruba' },
+      ]
+    },
+  },
   {
     id: 'yor-greetings',
     languageId: 'yoruba',
@@ -141,6 +177,99 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: 'yor-farewell',
+    languageId: 'yoruba',
+    title: 'Farewell Expressions',
+    description: 'Learn how to say goodbye in various situations.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'End conversations politely with these farewells.',
+      imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Od’igba', meaning: 'Have a nice day!' },
+        { word: 'Od’aro', meaning: 'Good night!' },
+        { word: 'Mari e ni’gba mi', meaning: 'See you later!' },
+        { word: 'Mari e laipe', meaning: 'See you soon!' },
+        { word: 'Od’abo', meaning: 'Good bye!' },
+        { word: 'Irin ajo ada o', meaning: 'Have a good trip!' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Od’igba', options: ['Have a nice day!', 'Good night!', 'See you later!', 'Good bye!'], answer: 'Have a nice day!' },
+        { question: 'Od’aro', options: ['Good night!', 'Good morning!', 'Good evening!', 'Sweet dreams!'], answer: 'Good night!' },
+        { question: 'Mari e ni’gba mi', options: ['See you later!', 'See you soon!', 'See you tomorrow!', 'Until we meet again!'], answer: 'See you later!' },
+        { question: 'Mari e laipe', options: ['See you soon!', 'See you later!', 'In a while!', 'Take care!'], answer: 'See you soon!' },
+        { question: 'Od’abo', options: ['Good bye!', 'Hello!', 'Welcome!', 'Thank you!'], answer: 'Good bye!' },
+        { question: 'Irin ajo ada o', options: ['Have a good trip!', 'Safe journey!', 'Come back soon!', 'Drive safely!'], answer: 'Have a good trip!' },
+      ]
+    },
+  },
+  {
+    id: 'yor-holidays',
+    languageId: 'yoruba',
+    title: 'Holidays and Wishes',
+    description: 'Share good wishes during holidays and special occasions.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Celebrate with friends and family using these festive phrases.',
+      imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Pade orire', meaning: 'Good luck!' },
+        { word: 'Eku ojo ibi', meaning: 'Happy birthday!' },
+        { word: 'Eku odun tuntun', meaning: 'Happy new year!' },
+        { word: 'Eku odun keresimesi', meaning: 'Merry Christmas!' },
+        { word: 'Eku ori ire', meaning: 'Congratulations!' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Pade orire', options: ['Good luck!', 'Happy birthday!', 'Congratulations!', 'Cheers!'], answer: 'Good luck!' },
+        { question: 'Eku ojo ibi', options: ['Happy birthday!', 'Happy new year!', 'Merry Christmas!', 'Happy anniversary!'], answer: 'Happy birthday!' },
+        { question: 'Eku odun tuntun', options: ['Happy new year!', 'Happy holidays!', 'Season\'s greetings!', 'Happy celebration!'], answer: 'Happy new year!' },
+        { question: 'Eku odun keresimesi', options: ['Merry Christmas!', 'Happy Easter!', 'Happy holidays!', 'Joyful celebration!'], answer: 'Merry Christmas!' },
+        { question: 'Eku ori ire', options: ['Congratulations!', 'Well done!', 'Bravo!', 'Good job!'], answer: 'Congratulations!' },
+        { question: 'Igba dun', options: ['Enjoy!', 'Cheers!', 'Welcome!', 'Celebrate!'], answer: 'Enjoy!' },
+        { question: 'Eku araya', options: ['Cheers!', 'To your health!', 'Let\'s party!', 'Have fun!'], answer: 'Cheers!' },
+      ]
+    },
+  },
+  {
+    id: 'yor-misunderstanding',
+    languageId: 'yoruba',
+    title: 'Solving a Misunderstanding',
+    description: 'Phrases to help you when you don’t understand.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Clear up confusion with these helpful phrases.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Ema binu', meaning: 'Sorry!' },
+        { word: 'Kosi’yonu', meaning: 'No problem!' },
+        { word: 'Se ole tunso jo?', meaning: 'Can you repeat please?' },
+        { word: 'Ko ye mi!', meaning: "I don't understand!" },
+        { word: 'Mi o mo!', meaning: "I don't know!" },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ema binu', options: ['Sorry!', 'Excuse me!', 'Pardon me!', 'My apologies!'], answer: 'Sorry!' },
+        { question: 'Kosi’yonu', options: ['No problem!', 'It\'s okay!', 'Don\'t worry!', 'Never mind!'], answer: 'No problem!' },
+        { question: 'Se ole tunso jo?', options: ['Can you repeat please?', 'Can you speak slowly?', 'Can you say that again?', 'What did you say?'], answer: 'Can you repeat please?' },
+        { question: 'Ko ye mi!', options: ["I don't understand!", "I don't know!", "I don't get it!", "It's not clear!"], answer: "I don't understand!" },
+        { question: 'Mi o mo!', options: ["I don't know!", "I'm not sure!", "I have no idea!", "I can't say!"], answer: "I don't know!" },
+        { 'question': 'Mase iyonu!', 'options': ["Don't worry!", "No problem!", "It's fine!", "Take it easy!"], 'answer': "Don't worry!" },
+        { 'question': 'Ede yoruba re da', 'options': ["Your Yoruba is good", "You speak well", "That's great Yoruba", "Impressive Yoruba"], 'answer': "Your Yoruba is good" }
+      ]
+    },
+  },
+  {
     id: 'yor-daily-expressions',
     languageId: 'yoruba',
     title: 'Daily Expressions',
@@ -185,41 +314,6 @@ export const lessons: Lesson[] = [
           { question: 'N’irole', options: ['In the evening', 'In the morning', 'At night', 'At noon'], answer: 'In the evening' },
           { question: 'L’ale', options: ['At night', 'In the morning', 'In the evening', 'In the afternoon'], answer: 'At night' },
           { question: 'Se kia!', options: ['Hurry up!', 'Slow down!', 'Wait!', 'Stop!'], answer: 'Hurry up!' },
-      ]
-    },
-  },
-  {
-    id: 'yor-intro',
-    languageId: 'yoruba',
-    title: 'Introducing Yourself',
-    description: 'Learn how to introduce yourself and share basic information.',
-    duration: 10,
-    difficulty: 'easy',
-    content: {
-      text: 'Introduce yourself and get to know others.',
-      imageUrl: getImageUrl('lesson-greetings'),
-      vocabulary: [
-        { word: 'Kini oruko e?', meaning: "What's your name?" },
-        { word: 'Oruko mi ni...', meaning: 'My name is...' },
-        { word: 'Inumidun lati ri e', meaning: 'Nice to meet you!' },
-        { word: 'Ilu wo loti wa?', meaning: 'Where are you from?' },
-        { word: 'Mowa lati ilu...', meaning: "I'm from..." },
-        { word: 'S’ole so ede yoruba?', meaning: 'Do you speak Yoruba?' },
-        { word: 'Moferan yoruba', meaning: 'I like Yoruba' },
-        { word: 'Mongbiyanju lati ko ede yoruba', meaning: 'I’m trying to learn Yoruba' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Kini oruko e?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
-        { question: 'Oruko mi ni...', options: ['My name is...', 'Your name is...', 'His name is...', 'Her name is...'], answer: 'My name is...' },
-        { question: 'Inumidun lati ri e', options: ['Nice to meet you!', 'See you later!', 'Good morning!', 'Thank you!'], answer: 'Nice to meet you!' },
-        { question: 'Ilu wo loti wa?', options: ['Where are you from?', 'What do you do?', 'Where do you live?', "What's your name?"], answer: 'Where are you from?' },
-        { question: 'Mowa lati ilu...', options: ["I'm from...", 'I live in...', 'I am going to...', 'I like...'], answer: "I'm from..." },
-        { question: 'S’ole so ede yoruba?', options: ['Do you speak Yoruba?', 'Do you understand Yoruba?', 'Do you like Yoruba?', 'Are you Yoruba?'], answer: 'Do you speak Yoruba?' },
-        { question: 'Moferan yoruba', options: ['I like Yoruba', 'I speak Yoruba', 'I am Yoruba', 'I learn Yoruba'], answer: 'I like Yoruba' },
-        { question: 'Mongbiyanju lati ko ede yoruba', options: ['I’m trying to learn Yoruba', 'I can speak Yoruba well', 'Yoruba is easy', 'Yoruba is my language'], answer: 'I’m trying to learn Yoruba' },
       ]
     },
   },
@@ -297,145 +391,6 @@ export const lessons: Lesson[] = [
         { question: 'Mo fe sanwo', options: ['I want to pay', 'I want to buy', 'I want a discount', 'I want to see'], answer: 'I want to pay' },
         { question: 'Gba owo re', options: ['Take your money', 'Here is the money', 'Keep the change', 'I need more money'], answer: 'Take your money' },
       ],
-    },
-  },
-  {
-    id: 'yor-farewell',
-    languageId: 'yoruba',
-    title: 'Farewell Expressions',
-    description: 'Learn how to say goodbye in various situations.',
-    duration: 8,
-    difficulty: 'easy',
-    content: {
-      text: 'End conversations politely with these farewells.',
-      imageUrl: getImageUrl('lesson-greetings'),
-      vocabulary: [
-        { word: 'Od’igba', meaning: 'Have a nice day!' },
-        { word: 'Od’aro', meaning: 'Good night!' },
-        { word: 'Mari e ni’gba mi', meaning: 'See you later!' },
-        { word: 'Mari e laipe', meaning: 'See you soon!' },
-        { word: 'Od’abo', meaning: 'Good bye!' },
-        { word: 'Irin ajo ada o', meaning: 'Have a good trip!' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Od’igba', options: ['Have a nice day!', 'Good night!', 'See you later!', 'Good bye!'], answer: 'Have a nice day!' },
-        { question: 'Od’aro', options: ['Good night!', 'Good morning!', 'Good evening!', 'Sweet dreams!'], answer: 'Good night!' },
-        { question: 'Mari e ni’gba mi', options: ['See you later!', 'See you soon!', 'See you tomorrow!', 'Until we meet again!'], answer: 'See you later!' },
-        { question: 'Mari e laipe', options: ['See you soon!', 'See you later!', 'In a while!', 'Take care!'], answer: 'See you soon!' },
-        { question: 'Od’abo', options: ['Good bye!', 'Hello!', 'Welcome!', 'Thank you!'], answer: 'Good bye!' },
-        { question: 'Irin ajo ada o', options: ['Have a good trip!', 'Safe journey!', 'Come back soon!', 'Drive safely!'], answer: 'Have a good trip!' },
-      ]
-    },
-  },
-  {
-    id: 'yor-holidays',
-    languageId: 'yoruba',
-    title: 'Holidays and Wishes',
-    description: 'Share good wishes during holidays and special occasions.',
-    duration: 8,
-    difficulty: 'easy',
-    content: {
-      text: 'Celebrate with friends and family using these festive phrases.',
-      imageUrl: getImageUrl('lesson-family'),
-      vocabulary: [
-        { word: 'Pade orire', meaning: 'Good luck!' },
-        { word: 'Eku ojo ibi', meaning: 'Happy birthday!' },
-        { word: 'Eku odun tuntun', meaning: 'Happy new year!' },
-        { word: 'Eku odun keresimesi', meaning: 'Merry Christmas!' },
-        { word: 'Eku ori ire', meaning: 'Congratulations!' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Pade orire', options: ['Good luck!', 'Happy birthday!', 'Congratulations!', 'Cheers!'], answer: 'Good luck!' },
-        { question: 'Eku ojo ibi', options: ['Happy birthday!', 'Happy new year!', 'Merry Christmas!', 'Happy anniversary!'], answer: 'Happy birthday!' },
-        { question: 'Eku odun tuntun', options: ['Happy new year!', 'Happy holidays!', 'Season\'s greetings!', 'Happy celebration!'], answer: 'Happy new year!' },
-        { question: 'Eku odun keresimesi', options: ['Merry Christmas!', 'Happy Easter!', 'Happy holidays!', 'Joyful celebration!'], answer: 'Merry Christmas!' },
-        { question: 'Eku ori ire', options: ['Congratulations!', 'Well done!', 'Bravo!', 'Good job!'], answer: 'Congratulations!' },
-        { question: 'Igba dun', options: ['Enjoy!', 'Cheers!', 'Welcome!', 'Celebrate!'], answer: 'Enjoy!' },
-        { question: 'Eku araya', options: ['Cheers!', 'To your health!', 'Let\'s party!', 'Have fun!'], answer: 'Cheers!' },
-      ]
-    },
-  },
-  {
-    id: 'yor-emergency',
-    languageId: 'yoruba',
-    title: 'Emergency Survival Phrases',
-    description: 'Crucial phrases for emergency situations.',
-    duration: 18,
-    difficulty: 'hard',
-    content: {
-      text: 'Stay safe with these important survival phrases.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'Egbawa o!', meaning: 'Help!' },
-        { word: 'Ina!', meaning: 'Fire!' },
-        { word: 'Ole!', meaning: 'Thief!' },
-        { word: 'Epe olopa!', meaning: 'Call the police!' },
-        { word: 'Epe dokita!', meaning: 'Call a doctor!' },
-        { word: 'Moferi dokita', meaning: 'I need a doctor' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Egbawa o!', options: ['Help!', 'Stop!', 'Fire!', 'Run!'], answer: 'Help!' },
-        { question: 'Oto!', options: ['Stop!', 'Go!', 'Wait!', 'Look!'], answer: 'Stop!' },
-        { question: 'Ina!', options: ['Fire!', 'Water!', 'Danger!', 'Thief!'], answer: 'Fire!' },
-        { question: 'Ole!', options: ['Thief!', 'Police!', 'Help!', 'Stop!'], answer: 'Thief!' },
-        { question: 'Sare!', options: ['Run!', 'Walk!', 'Jump!', 'Hide!'], answer: 'Run!' },
-        { question: 'Egbara di', options: ['Watch out!', 'Be careful!', 'Look!', 'Listen!'], answer: 'Watch out!' },
-        { question: 'Epe olopa!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call the ambulance!'], answer: 'Call the police!' },
-        { question: 'Epe dokita!', options: ['Call a doctor!', 'Call the police!', 'Call a nurse!', 'Call my family!'], answer: 'Call a doctor!' },
-        { question: 'Epe oko tongbeyan lo si ile iwosan', options: ['Call the ambulance!', 'Call a taxi!', 'Call a fire truck!', 'Call a car!'], answer: 'Call the ambulance!' },
-        { question: 'S’owa daada!', options: ['Are you okay?', 'Are you hurt?', 'Are you sick?', 'Are you lost?'], answer: 'Are you okay?' },
-        { question: 'Ara mi oya', options: ['I feel sick', 'I am fine', 'I am tired', 'I am happy'], answer: 'I feel sick' },
-        { question: 'Moferi dokita', options: ['I need a doctor', 'I need help', 'I need water', 'I need to rest'], answer: 'I need a doctor' },
-        { question: 'Ijamba', options: ['Accident', 'Problem', 'Emergency', 'Danger'], answer: 'Accident' },
-        { question: 'Majele ounje', options: ['Food poisoning', 'Stomach ache', 'Headache', 'Fever'], answer: 'Food poisoning' },
-        { question: 'Ibo ni ile oloogun oyinbo to sunmon ju?', options: ['Where is the closest pharmacy?', 'Where is the hospital?', 'Where is the doctor?', 'Where can I buy medicine?'], answer: 'Where is the closest pharmacy?' },
-        { question: 'Eeyan nsese nibi?', options: ['It hurts here', 'I feel pain here', 'This place is sore', 'Touch here'], answer: 'It hurts here' },
-        { question: 'Ogba kiakia!', options: ["It's urgent!", "It's important!", "It's an emergency!", "It's serious!"], answer: "It's urgent!" },
-        { question: 'Fara bale!', options: ['Calm down!', 'Be quiet!', 'Listen!', 'Relax!'], answer: 'Calm down!' },
-        { question: 'Ara re aya!', options: ['You will be okay!', 'You will be fine!', 'Don\'t worry!', 'It will pass!'], answer: 'You will be okay!' },
-        { question: 'Se ole ranmi lowo?', options: ['Can you help me?', 'Can I help you?', 'Do you need help?', 'Can someone help?'], answer: 'Can you help me?' },
-        { question: 'Se mole ran e lowo?', options: ['Can I help you?', 'Can you help me?', 'May I assist you?', 'What can I do for you?'], answer: 'Can I help you?' },
-      ]
-    },
-  },
-  {
-    id: 'yor-misunderstanding',
-    languageId: 'yoruba',
-    title: 'Solving a Misunderstanding',
-    description: 'Phrases to help you when you don’t understand.',
-    duration: 8,
-    difficulty: 'easy',
-    content: {
-      text: 'Clear up confusion with these helpful phrases.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'Ema binu', meaning: 'Sorry!' },
-        { word: 'Kosi’yonu', meaning: 'No problem!' },
-        { word: 'Se ole tunso jo?', meaning: 'Can you repeat please?' },
-        { word: 'Ko ye mi!', meaning: "I don't understand!" },
-        { word: 'Mi o mo!', meaning: "I don't know!" },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Ema binu', options: ['Sorry!', 'Excuse me!', 'Pardon me!', 'My apologies!'], answer: 'Sorry!' },
-        { question: 'Kosi’yonu', options: ['No problem!', 'It\'s okay!', 'Don\'t worry!', 'Never mind!'], answer: 'No problem!' },
-        { question: 'Se ole tunso jo?', options: ['Can you repeat please?', 'Can you speak slowly?', 'Can you say that again?', 'What did you say?'], answer: 'Can you repeat please?' },
-        { question: 'Ko ye mi!', options: ["I don't understand!", "I don't know!", "I don't get it!", "It's not clear!"], answer: "I don't understand!" },
-        { question: 'Mi o mo!', options: ["I don't know!", "I'm not sure!", "I have no idea!", "I can't say!"], answer: "I don't know!" },
-        { 'question': 'Mase iyonu!', 'options': ["Don't worry!", "No problem!", "It's fine!", "Take it easy!"], 'answer': "Don't worry!" },
-        { 'question': 'Ede yoruba re da', 'options': ["Your Yoruba is good", "You speak well", "That's great Yoruba", "Impressive Yoruba"], 'answer': "Your Yoruba is good" }
-      ]
     },
   },
   {
@@ -535,8 +490,83 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+  {
+    id: 'yor-emergency',
+    languageId: 'yoruba',
+    title: 'Emergency Survival Phrases',
+    description: 'Crucial phrases for emergency situations.',
+    duration: 18,
+    difficulty: 'hard',
+    content: {
+      text: 'Stay safe with these important survival phrases.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Egbawa o!', meaning: 'Help!' },
+        { word: 'Ina!', meaning: 'Fire!' },
+        { word: 'Ole!', meaning: 'Thief!' },
+        { word: 'Epe olopa!', meaning: 'Call the police!' },
+        { word: 'Epe dokita!', meaning: 'Call a doctor!' },
+        { word: 'Moferi dokita', meaning: 'I need a doctor' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Egbawa o!', options: ['Help!', 'Stop!', 'Fire!', 'Run!'], answer: 'Help!' },
+        { question: 'Oto!', options: ['Stop!', 'Go!', 'Wait!', 'Look!'], answer: 'Stop!' },
+        { question: 'Ina!', options: ['Fire!', 'Water!', 'Danger!', 'Thief!'], answer: 'Fire!' },
+        { question: 'Ole!', options: ['Thief!', 'Police!', 'Help!', 'Stop!'], answer: 'Thief!' },
+        { question: 'Sare!', options: ['Run!', 'Walk!', 'Jump!', 'Hide!'], answer: 'Run!' },
+        { question: 'Egbara di', options: ['Watch out!', 'Be careful!', 'Look!', 'Listen!'], answer: 'Watch out!' },
+        { question: 'Epe olopa!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call the ambulance!'], answer: 'Call the police!' },
+        { question: 'Epe dokita!', options: ['Call a doctor!', 'Call the police!', 'Call a nurse!', 'Call my family!'], answer: 'Call a doctor!' },
+        { question: 'Epe oko tongbeyan lo si ile iwosan', options: ['Call the ambulance!', 'Call a taxi!', 'Call a fire truck!', 'Call a car!'], answer: 'Call the ambulance!' },
+        { question: 'S’owa daada!', options: ['Are you okay?', 'Are you hurt?', 'Are you sick?', 'Are you lost?'], answer: 'Are you okay?' },
+        { question: 'Ara mi oya', options: ['I feel sick', 'I am fine', 'I am tired', 'I am happy'], answer: 'I feel sick' },
+        { question: 'Moferi dokita', options: ['I need a doctor', 'I need help', 'I need water', 'I need to rest'], answer: 'I need a doctor' },
+        { question: 'Ijamba', options: ['Accident', 'Problem', 'Emergency', 'Danger'], answer: 'Accident' },
+        { question: 'Majele ounje', options: ['Food poisoning', 'Stomach ache', 'Headache', 'Fever'], answer: 'Food poisoning' },
+        { question: 'Ibo ni ile oloogun oyinbo to sunmon ju?', options: ['Where is the closest pharmacy?', 'Where is the hospital?', 'Where is the doctor?', 'Where can I buy medicine?'], answer: 'Where is the closest pharmacy?' },
+        { question: 'Eeyan nsese nibi?', options: ['It hurts here', 'I feel pain here', 'This place is sore', 'Touch here'], answer: 'It hurts here' },
+        { question: 'Ogba kiakia!', options: ["It's urgent!", "It's important!", "It's an emergency!", "It's serious!"], answer: "It's urgent!" },
+        { question: 'Fara bale!', options: ['Calm down!', 'Be quiet!', 'Listen!', 'Relax!'], answer: 'Calm down!' },
+        { question: 'Ara re aya!', options: ['You will be okay!', 'You will be fine!', 'Don\'t worry!', 'It will pass!'], answer: 'You will be okay!' },
+        { question: 'Se ole ranmi lowo?', options: ['Can you help me?', 'Can I help you?', 'Do you need help?', 'Can someone help?'], answer: 'Can you help me?' },
+        { question: 'Se mole ran e lowo?', options: ['Can I help you?', 'Can you help me?', 'May I assist you?', 'What can I do for you?'], answer: 'Can I help you?' },
+      ]
+    },
+  },
 
   // IGBO LESSONS
+  {
+    id: 'igb-intro',
+    languageId: 'igbo',
+    title: 'Introducing Yourself',
+    description: 'Learn how to introduce yourself and share basic information in Igbo.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Introduce yourself and get to know others in Igbo.',
+      imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Gini bụ aha gị?', meaning: "What's your name?" },
+        { word: 'Aha m bụ...', meaning: 'My name is...' },
+        { word: 'E si ebee?', meaning: 'Where are you from?' },
+        { word: 'A si m na...', meaning: "I'm from..." },
+        { word: 'Ọ na-atọ m ụtọ izute gị', meaning: 'Nice to meet you!' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Gini bụ aha gị?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
+        { question: 'Aha m bụ...', options: ['My name is...', 'Your name is...', 'I am from...', 'I am...'], answer: 'My name is...' },
+        { question: 'E si ebee?', options: ['Where are you from?', "What's your name?", 'Where do you live?', 'What do you do?'], answer: 'Where are you from?' },
+        { question: 'A si m na...', options: ["I'm from...", 'I live in...', 'My home is...', 'I come from...'], answer: "I'm from..." },
+        { question: 'Ọ na-atọ m ụtọ izute gị', options: ['Nice to meet you!', 'It is a pleasure', 'Good to see you', 'Welcome!'], answer: 'Nice to meet you!' },
+      ]
+    },
+  },
   {
     id: 'igb-greetings',
     languageId: 'igbo',
@@ -606,6 +636,125 @@ export const lessons: Lesson[] = [
         { question: 'Nwunye', options: ['Wife', 'Husband', 'Fiancee', 'Partner'], answer: 'Wife' },
         { question: 'Nna nna', options: ['Grandfather', 'Father', 'Great-grandfather', 'Uncle'], answer: 'Grandfather' },
         { question: 'Nne nne', options: ['Grandmother', 'Mother', 'Great-grandmother', 'Aunt'], answer: 'Grandmother' },
+      ]
+    },
+  },
+  {
+    id: 'igb-short-expressions',
+    languageId: 'igbo',
+    title: 'Short Expressions & Words',
+    description: 'Essential words and short phrases for everyday use.',
+    duration: 15,
+    difficulty: 'easy',
+    content: {
+      text: 'Quickly learn useful single words and short expressions in Igbo.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Ee', meaning: 'Yes' },
+        { word: 'Mba', meaning: 'No' },
+        { word: 'Ọma', meaning: 'Good' },
+        { word: 'Ọjọọ', meaning: 'Bad' },
+        { word: 'Taa', meaning: 'Today' },
+        { word: 'Echi', meaning: 'Tomorrow' },
+        { word: 'Ụnyahụ', meaning: 'Yesterday' },
+        { word: 'Gịnị?', meaning: 'What?' },
+        { word: 'Onye?', meaning: 'Who?' },
+        { word: 'Ebee?', meaning: 'Where?' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ee', options: ['Yes', 'No', 'Good', 'Bad'], answer: 'Yes' },
+        { question: 'Mba', options: ['No', 'Yes', 'Please', 'Thank you'], answer: 'No' },
+        { question: 'Ọma', options: ['Good', 'Bad', 'Big', 'Small'], answer: 'Good' },
+        { question: 'Ọjọọ', options: ['Bad', 'Good', 'Hot', 'Cold'], answer: 'Bad' },
+        { question: 'Taa', options: ['Today', 'Tomorrow', 'Yesterday', 'Now'], answer: 'Today' },
+        { question: 'Echi', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Tomorrow' },
+        { question: 'Ụnyahụ', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Yesterday' },
+        { question: 'Ugbu a', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Now' },
+        { question: 'Gịnị?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
+        { question: 'Onye?', options: ['Who?', 'What?', 'How?', 'Why?'], answer: 'Who?' },
+        { question: 'Ebee?', options: ['Where?', 'When?', 'What?', 'Who?'], answer: 'Where?' },
+      ]
+    },
+  },
+  {
+    id: 'igb-farewell',
+    languageId: 'igbo',
+    title: 'Farewell Expressions',
+    description: 'Learn how to say goodbye in various situations.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'End conversations politely with these Igbo farewells.',
+      imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Ka omesia', meaning: 'Goodbye' },
+        { word: 'Ka anyị hụ ọzọ', meaning: 'See you again' },
+        { word: 'Jee nke ọma', meaning: 'Go well' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ka omesia', options: ['Goodbye', 'See you later', 'Until tomorrow', 'Take care'], answer: 'Goodbye' },
+        { question: 'Ka anyị hụ ọzọ', options: ['See you again', 'See you later', 'Goodbye', 'Until we meet'], answer: 'See you again' },
+        { question: 'Jee nke ọma', options: ['Go well', 'Safe journey', 'Take care', 'Goodbye'], answer: 'Go well' },
+      ]
+    },
+  },
+  {
+    id: 'igb-holidays',
+    languageId: 'igbo',
+    title: 'Holidays and Wishes',
+    description: 'Share good wishes during holidays and special occasions in Igbo.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Celebrate with friends and family using these festive Igbo phrases.',
+      imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Ezi ekeresimesi', meaning: 'Merry Christmas' },
+        { word: 'Afọ ọhụrụ ọma', meaning: 'Happy New Year' },
+        { word: 'Ezi ncheta ọmụmụ', meaning: 'Happy Birthday' },
+        { word: 'Kelechi gọzie gị', meaning: 'May God bless you' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ezi ekeresimesi', options: ['Merry Christmas', 'Happy New Year', 'Happy Birthday', 'Congratulations'], answer: 'Merry Christmas' },
+        { question: 'Afọ ọhụrụ ọma', options: ['Happy New Year', 'Merry Christmas', 'Happy Holidays', 'Happy Easter'], answer: 'Happy New Year' },
+        { question: 'Ezi ncheta ọmụmụ', options: ['Happy Birthday', 'Happy Anniversary', 'Congratulations', 'Good luck'], answer: 'Happy Birthday' },
+        { question: 'Kelechi gọzie gị', options: ['May God bless you', 'Congratulations', 'Good luck', 'Thank you'], answer: 'May God bless you' },
+      ]
+    },
+  },
+  {
+    id: 'igb-misunderstanding',
+    languageId: 'igbo',
+    title: 'Solving a Misunderstanding',
+    description: 'Phrases to help you when you don’t understand in Igbo.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+      text: 'Clear up confusion with these helpful Igbo phrases.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Biko, kwuo ya ọzọ', meaning: 'Please, say it again' },
+        { word: 'Aghọtaghị m', meaning: "I don't understand" },
+        { word: 'Amaghị m', meaning: "I don't know" },
+        { word: 'Biko, jiri nwayọọ kwuo okwu', meaning: 'Please, speak slowly' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Biko, kwuo ya ọzọ', options: ['Please, say it again', 'I don\'t understand', 'Speak slowly', 'What do you mean?'], answer: 'Please, say it again' },
+        { question: 'Aghọtaghị m', options: ["I don't understand", "I don't know", "I'm not sure", "I can't hear"], answer: "I don't understand" },
+        { question: 'Amaghị m', options: ["I don't know", "I don't understand", "I forgot", "I am not sure"], answer: "I don't know" },
+        { question: 'Biko, jiri nwayọọ kwuo okwu', options: ['Please, speak slowly', 'Please, speak up', 'Please, repeat', 'Please, explain'], answer: 'Please, speak slowly' },
       ]
     },
   },
@@ -720,46 +869,6 @@ export const lessons: Lesson[] = [
     },
   },
   {
-    id: 'igb-short-expressions',
-    languageId: 'igbo',
-    title: 'Short Expressions & Words',
-    description: 'Essential words and short phrases for everyday use.',
-    duration: 15,
-    difficulty: 'easy',
-    content: {
-      text: 'Quickly learn useful single words and short expressions in Igbo.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'Ee', meaning: 'Yes' },
-        { word: 'Mba', meaning: 'No' },
-        { word: 'Ọma', meaning: 'Good' },
-        { word: 'Ọjọọ', meaning: 'Bad' },
-        { word: 'Taa', meaning: 'Today' },
-        { word: 'Echi', meaning: 'Tomorrow' },
-        { word: 'Ụnyahụ', meaning: 'Yesterday' },
-        { word: 'Gịnị?', meaning: 'What?' },
-        { word: 'Onye?', meaning: 'Who?' },
-        { word: 'Ebee?', meaning: 'Where?' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Ee', options: ['Yes', 'No', 'Good', 'Bad'], answer: 'Yes' },
-        { question: 'Mba', options: ['No', 'Yes', 'Please', 'Thank you'], answer: 'No' },
-        { question: 'Ọma', options: ['Good', 'Bad', 'Big', 'Small'], answer: 'Good' },
-        { question: 'Ọjọọ', options: ['Bad', 'Good', 'Hot', 'Cold'], answer: 'Bad' },
-        { question: 'Taa', options: ['Today', 'Tomorrow', 'Yesterday', 'Now'], answer: 'Today' },
-        { question: 'Echi', options: ['Tomorrow', 'Today', 'Yesterday', 'Later'], answer: 'Tomorrow' },
-        { question: 'Ụnyahụ', options: ['Yesterday', 'Today', 'Tomorrow', 'Now'], answer: 'Yesterday' },
-        { question: 'Ugbu a', options: ['Now', 'Later', 'Today', 'Then'], answer: 'Now' },
-        { question: 'Gịnị?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
-        { question: 'Onye?', options: ['Who?', 'What?', 'How?', 'Why?'], answer: 'Who?' },
-        { question: 'Ebee?', options: ['Where?', 'When?', 'What?', 'Who?'], answer: 'Where?' },
-      ]
-    },
-  },
-  {
     id: 'igb-daily-expressions',
     languageId: 'igbo',
     title: 'Daily Expressions',
@@ -785,146 +894,6 @@ export const lessons: Lesson[] = [
         { question: 'Oge agaala', options: ["It's late", "It's early", "What time is it?", "It's time"], answer: "It's late" },
         { question: 'E jisikwala ike', options: ['Well done', 'Thank you', 'Keep trying', 'Good job'], answer: 'Well done' },
         { question: 'Aghọtaghị m', options: ["I don't understand", "I don't know", "I can't hear you", "I don't agree"], answer: "I don't understand" },
-      ]
-    },
-  },
-  {
-    id: 'igb-intro',
-    languageId: 'igbo',
-    title: 'Introducing Yourself',
-    description: 'Learn how to introduce yourself and share basic information in Igbo.',
-    duration: 10,
-    difficulty: 'easy',
-    content: {
-      text: 'Introduce yourself and get to know others in Igbo.',
-      imageUrl: getImageUrl('lesson-greetings'),
-      vocabulary: [
-        { word: 'Gini bụ aha gị?', meaning: "What's your name?" },
-        { word: 'Aha m bụ...', meaning: 'My name is...' },
-        { word: 'E si ebee?', meaning: 'Where are you from?' },
-        { word: 'A si m na...', meaning: "I'm from..." },
-        { word: 'Ọ na-atọ m ụtọ izute gị', meaning: 'Nice to meet you!' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Gini bụ aha gị?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
-        { question: 'Aha m bụ...', options: ['My name is...', 'Your name is...', 'I am from...', 'I am...'], answer: 'My name is...' },
-        { question: 'E si ebee?', options: ['Where are you from?', "What's your name?", 'Where do you live?', 'What do you do?'], answer: 'Where are you from?' },
-        { question: 'A si m na...', options: ["I'm from...", 'I live in...', 'My home is...', 'I come from...'], answer: "I'm from..." },
-        { question: 'Ọ na-atọ m ụtọ izute gị', options: ['Nice to meet you!', 'It is a pleasure', 'Good to see you', 'Welcome!'], answer: 'Nice to meet you!' },
-      ]
-    },
-  },
-  {
-    id: 'igb-emergency',
-    languageId: 'igbo',
-    title: 'Emergency Phrases',
-    description: 'Crucial Igbo phrases for emergency situations.',
-    duration: 18,
-    difficulty: 'hard',
-    content: {
-      text: 'Stay safe with these important survival phrases in Igbo.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'Nyere m aka!', meaning: 'Help!' },
-        { word: 'Kwụsị!', meaning: 'Stop!' },
-        { word: 'Ọkụ!', meaning: 'Fire!' },
-        { word: 'Onye ohi!', meaning: 'Thief!' },
-        { word: 'Kpọọ ndị uwe ojii!', meaning: 'Call the police!' },
-        { word: 'Achọrọ m dọkịta', meaning: 'I need a doctor' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Nyere m aka!', options: ['Help!', 'Stop!', 'Fire!', 'Thief!'], answer: 'Help!' },
-        { question: 'Kwụsị!', options: ['Stop!', 'Go!', 'Run!', 'Wait!'], answer: 'Stop!' },
-        { question: 'Ọkụ!', options: ['Fire!', 'Water!', 'Danger!', 'Police!'], answer: 'Fire!' },
-        { question: 'Onye ohi!', options: ['Thief!', 'Help!', 'Police!', 'Stop!'], answer: 'Thief!' },
-        { question: 'Kpọọ ndị uwe ojii!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call an ambulance!'], answer: 'Call the police!' },
-        { question: 'Ahụ adịghị m', options: ["I feel sick", "I am hurt", "I am tired", "I am lost"], answer: "I feel sick" },
-        { question: 'Achọrọ m dọkịta', options: ['I need a doctor', 'I need help', 'I need medicine', 'I need to go to the hospital'], answer: 'I need a doctor' },
-      ]
-    },
-  },
-    {
-    id: 'igb-farewell',
-    languageId: 'igbo',
-    title: 'Farewell Expressions',
-    description: 'Learn how to say goodbye in various situations.',
-    duration: 8,
-    difficulty: 'easy',
-    content: {
-      text: 'End conversations politely with these Igbo farewells.',
-      imageUrl: getImageUrl('lesson-greetings'),
-      vocabulary: [
-        { word: 'Ka omesia', meaning: 'Goodbye' },
-        { word: 'Ka anyị hụ ọzọ', meaning: 'See you again' },
-        { word: 'Jee nke ọma', meaning: 'Go well' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Ka omesia', options: ['Goodbye', 'See you later', 'Until tomorrow', 'Take care'], answer: 'Goodbye' },
-        { question: 'Ka anyị hụ ọzọ', options: ['See you again', 'See you later', 'Goodbye', 'Until we meet'], answer: 'See you again' },
-        { question: 'Jee nke ọma', options: ['Go well', 'Safe journey', 'Take care', 'Goodbye'], answer: 'Go well' },
-      ]
-    },
-  },
-  {
-    id: 'igb-holidays',
-    languageId: 'igbo',
-    title: 'Holidays and Wishes',
-    description: 'Share good wishes during holidays and special occasions in Igbo.',
-    duration: 8,
-    difficulty: 'easy',
-    content: {
-      text: 'Celebrate with friends and family using these festive Igbo phrases.',
-      imageUrl: getImageUrl('lesson-family'),
-      vocabulary: [
-        { word: 'Ezi ekeresimesi', meaning: 'Merry Christmas' },
-        { word: 'Afọ ọhụrụ ọma', meaning: 'Happy New Year' },
-        { word: 'Ezi ncheta ọmụmụ', meaning: 'Happy Birthday' },
-        { word: 'Kelechi gọzie gị', meaning: 'May God bless you' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Ezi ekeresimesi', options: ['Merry Christmas', 'Happy New Year', 'Happy Birthday', 'Congratulations'], answer: 'Merry Christmas' },
-        { question: 'Afọ ọhụrụ ọma', options: ['Happy New Year', 'Merry Christmas', 'Happy Holidays', 'Happy Easter'], answer: 'Happy New Year' },
-        { question: 'Ezi ncheta ọmụmụ', options: ['Happy Birthday', 'Happy Anniversary', 'Congratulations', 'Good luck'], answer: 'Happy Birthday' },
-        { question: 'Kelechi gọzie gị', options: ['May God bless you', 'Congratulations', 'Good luck', 'Thank you'], answer: 'May God bless you' },
-      ]
-    },
-  },
-    {
-    id: 'igb-misunderstanding',
-    languageId: 'igbo',
-    title: 'Solving a Misunderstanding',
-    description: 'Phrases to help you when you don’t understand in Igbo.',
-    duration: 8,
-    difficulty: 'easy',
-    content: {
-      text: 'Clear up confusion with these helpful Igbo phrases.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'Biko, kwuo ya ọzọ', meaning: 'Please, say it again' },
-        { word: 'Aghọtaghị m', meaning: "I don't understand" },
-        { word: 'Amaghị m', meaning: "I don't know" },
-        { word: 'Biko, jiri nwayọọ kwuo okwu', meaning: 'Please, speak slowly' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Biko, kwuo ya ọzọ', options: ['Please, say it again', 'I don\'t understand', 'Speak slowly', 'What do you mean?'], answer: 'Please, say it again' },
-        { question: 'Aghọtaghị m', options: ["I don't understand", "I don't know", "I'm not sure", "I can't hear"], answer: "I don't understand" },
-        { question: 'Amaghị m', options: ["I don't know", "I don't understand", "I forgot", "I am not sure"], answer: "I don't know" },
-        { question: 'Biko, jiri nwayọọ kwuo okwu', options: ['Please, speak slowly', 'Please, speak up', 'Please, repeat', 'Please, explain'], answer: 'Please, speak slowly' },
       ]
     },
   },
@@ -983,9 +952,70 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+  {
+    id: 'igb-emergency',
+    languageId: 'igbo',
+    title: 'Emergency Phrases',
+    description: 'Crucial Igbo phrases for emergency situations.',
+    duration: 18,
+    difficulty: 'hard',
+    content: {
+      text: 'Stay safe with these important survival phrases in Igbo.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Nyere m aka!', meaning: 'Help!' },
+        { word: 'Kwụsị!', meaning: 'Stop!' },
+        { word: 'Ọkụ!', meaning: 'Fire!' },
+        { word: 'Onye ohi!', meaning: 'Thief!' },
+        { word: 'Kpọọ ndị uwe ojii!', meaning: 'Call the police!' },
+        { word: 'Achọrọ m dọkịta', meaning: 'I need a doctor' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Nyere m aka!', options: ['Help!', 'Stop!', 'Fire!', 'Thief!'], answer: 'Help!' },
+        { question: 'Kwụsị!', options: ['Stop!', 'Go!', 'Run!', 'Wait!'], answer: 'Stop!' },
+        { question: 'Ọkụ!', options: ['Fire!', 'Water!', 'Danger!', 'Police!'], answer: 'Fire!' },
+        { question: 'Onye ohi!', options: ['Thief!', 'Help!', 'Police!', 'Stop!'], answer: 'Thief!' },
+        { question: 'Kpọọ ndị uwe ojii!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call an ambulance!'], answer: 'Call the police!' },
+        { question: 'Ahụ adịghị m', options: ["I feel sick", "I am hurt", "I am tired", "I am lost"], answer: "I feel sick" },
+        { question: 'Achọrọ m dọkịta', options: ['I need a doctor', 'I need help', 'I need medicine', 'I need to go to the hospital'], answer: 'I need a doctor' },
+      ]
+    },
+  },
 
 
   // HAUSA LESSONS
+  {
+    id: 'hau-intro',
+    languageId: 'hausa',
+    title: 'Introducing Yourself',
+    description: 'Learn how to introduce yourself and share basic information in Hausa.',
+    duration: 10,
+    difficulty: 'easy',
+    content: {
+      text: 'Introduce yourself and get to know others in Hausa.',
+      imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Mene ne sunanka?', meaning: "What's your name?" },
+        { word: 'Sunana...', meaning: 'My name is...' },
+        { word: 'Daga ina kake?', meaning: 'Where are you from?' },
+        { word: 'Ni daga...', meaning: "I'm from..." },
+        { word: 'Na ji daɗin haɗuwa da kai', meaning: 'Nice to meet you!' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Mene ne sunanka?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
+        { question: 'Sunana...', options: ['My name is...', 'Your name is...', 'I am from...', 'I am...'], answer: 'My name is...' },
+        { question: 'Daga ina kake?', options: ['Where are you from?', "What's your name?", 'Where do you live?', 'What do you do?'], answer: 'Where are you from?' },
+        { question: 'Ni daga...', options: ["I'm from...", 'I live in...', 'My home is...', 'I come from...'], answer: "I'm from..." },
+        { question: 'Na ji daɗin haɗuwa da kai', options: ['Nice to meet you!', 'It is a pleasure', 'Good to see you', 'Welcome!'], answer: 'Nice to meet you!' },
+      ]
+    },
+  },
   {
     id: 'hau-greetings',
     languageId: 'hausa',
@@ -1055,112 +1085,6 @@ export const lessons: Lesson[] = [
     },
   },
   {
-    id: 'hau-numbers',
-    languageId: 'hausa',
-    title: 'Counting in Hausa',
-    description: 'Learn to count from one to one hundred in Hausa.',
-    duration: 18,
-    difficulty: 'medium',
-    content: {
-        text: 'Learn numbers to get you started with counting up to 100.',
-        imageUrl: getImageUrl('lesson-counting'),
-        vocabulary: [
-          { word: 'Ɗaya', meaning: 'One' },
-          { word: 'Biyu', meaning: 'Two' },
-          { word: 'Goma', meaning: 'Ten' },
-          { word: 'Ashirin', meaning: 'Twenty' },
-          { word: 'Ɗari', meaning: 'One hundred' },
-        ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Ɗaya', options: ['One', 'Two', 'Three', 'Four'], answer: 'One' },
-        { question: 'Biyu', options: ['Two', 'One', 'Five', 'Six'], answer: 'Two' },
-        { question: 'Uku', options: ['Three', 'Four', 'Two', 'Seven'], answer: 'Three' },
-        { question: 'Huɗu', options: ['Four', 'Five', 'One', 'Eight'], answer: 'Four' },
-        { question: 'Biyar', options: ['Five', 'Six', 'Three', 'Nine'], answer: 'Five' },
-        { question: 'Shida', options: ['Six', 'Seven', 'Four', 'Ten'], answer: 'Six' },
-        { question: 'Bakwai', options: ['Seven', 'Eight', 'Five', 'One'], answer: 'Seven' },
-        { question: 'Takwas', options: ['Eight', 'Nine', 'Six', 'Two'], answer: 'Eight' },
-        { question: 'Tara', options: ['Nine', 'Ten', 'Seven', 'Three'], answer: 'Nine' },
-        { question: 'Goma', options: ['Ten', 'One', 'Eight', 'Four'], answer: 'Ten' },
-        { question: 'Goma sha ɗaya', options: ['Eleven', 'Twelve', 'Thirteen', 'Fourteen'], answer: 'Eleven' },
-        { question: 'Ashirin', options: ['Twenty', 'Thirty', 'Forty', 'Fifty'], answer: 'Twenty' },
-        { question: 'Ashirin da biyar', options: ['Twenty-five', 'Thirty-five', 'Fifteen', 'Five'], answer: 'Twenty-five' },
-        { question: 'Talatin', options: ['Thirty', 'Twenty', 'Sixty', 'Seventy'], answer: 'Thirty' },
-        { question: 'Arba\'in', options: ['Forty', 'Fifty', 'Eighty', 'Ninety'], answer: 'Forty' },
-        { question: 'Hamsin', options: ['Fifty', 'Sixty', 'Forty', 'One hundred'], answer: 'Fifty' },
-        { question: 'Sittin', options: ['Sixty', 'Seventy', 'Fifty', 'Eighty'], answer: 'Sixty' },
-        { question: 'Saba\'in', options: ['Seventy', 'Eighty', 'Sixty', 'Ninety'], answer: 'Seventy' },
-        { question: 'Tamanin', options: ['Eighty', 'Ninety', 'Seventy', 'One hundred'], answer: 'Eighty' },
-        { question: 'Tasa\'in', options: ['Ninety', 'One hundred', 'Eighty', 'Seventy'], answer: 'Ninety' },
-        { question: 'Ɗari', options: ['One hundred', 'One thousand', 'Ninety', 'Fifty'], answer: 'One hundred' },
-      ]
-    },
-  },
-  {
-    id: 'hau-market',
-    languageId: 'hausa',
-    title: 'At the Market',
-    description: 'Learn phrases for buying and selling at a Hausa market.',
-    duration: 15,
-    difficulty: 'medium',
-    content: {
-      text: 'Navigate a bustling market with these essential Hausa phrases.',
-      imageUrl: getImageUrl('lesson-market'),
-      vocabulary: [
-        { word: 'Nawa ne?', meaning: 'How much is it?' },
-        { word: 'Don Allah, a rage min', meaning: 'Please, reduce the price' },
-        { word: 'Ina so in saya...', meaning: 'I want to buy...' },
-        { word: 'Wannan yana da kyau', meaning: 'This one is good' },
-        { word: 'Akwai wani?', meaning: 'Do you have another one?' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Nawa ne?', options: ['How much is it?', 'What is the price?', 'Is it expensive?', 'Can I buy it?'], answer: 'How much is it?' },
-        { question: 'Don Allah, a rage min', options: ['Please, reduce the price', 'Please, give me a discount', 'It is too expensive', 'I don\'t have enough money'], answer: 'Please, reduce the price' },
-        { question: 'Ina so in saya...', options: ['I want to buy...', 'I am looking for...', 'Do you have...?', 'Where can I find...?'], answer: 'I want to buy...' },
-        { question: 'Wannan yana da kyau', options: ['This one is good', 'I like this one', 'This is nice', 'This is what I want'], answer: 'This one is good' },
-        { question: 'Akwai wani?', options: ['Do you have another one?', 'Is there another type?', 'Can I see another one?', 'Show me a different one'], answer: 'Do you have another one?' },
-      ]
-    },
-  },
-    {
-    id: 'hau-money',
-    languageId: 'hausa',
-    title: 'Counting Money',
-    description: 'Learn words and phrases related to money and currency.',
-    duration: 15,
-    difficulty: 'medium',
-    content: {
-      text: 'Learn how to talk about money and prices in Hausa.',
-      imageUrl: getImageUrl('lesson-money'),
-      vocabulary: [
-        { word: 'Nawa ne kuɗin?', meaning: 'How much is the money (price)?' },
-        { word: 'Kuɗi', meaning: 'Money' },
-        { word: 'Yana da tsada', meaning: 'It is expensive' },
-        { word: 'Ba shi da tsada', meaning: 'It is not expensive / cheap' },
-        { word: 'Kana da canji?', meaning: 'Do you have change?' },
-        { word: 'Naira', meaning: 'Naira (Nigerian Currency)' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Nawa ne kuɗin?', options: ['How much is the money (price)?', 'Do you have money?', 'Is the money enough?', 'Where is the money?'], answer: 'How much is the money (price)?' },
-        { question: 'Kuɗi', options: ['Money', 'Price', 'Wealth', 'Change'], answer: 'Money' },
-        { question: 'Yana da tsada', options: ['It is expensive', 'It is cheap', 'It is a lot', 'It is small'], answer: 'It is expensive' },
-        { question: 'Ba shi da tsada', options: ['It is not expensive / cheap', 'It is expensive', 'It is free', 'I will not pay'], answer: 'It is not expensive / cheap' },
-        { question: 'Kana da canji?', options: ['Do you have change?', 'Can I get change?', 'Is this my change?', 'Where is the change?'], answer: 'Do you have change?' },
-        { question: 'Naira', options: ['Naira (Nigerian Currency)', 'Money', 'Cash', 'Coin'], answer: 'Naira (Nigerian Currency)' },
-        { question: 'Ina so in biya', options: ['I want to pay', 'I want to leave', 'I want to buy', 'I want a receipt'], answer: 'I want to pay' },
-      ],
-    },
-  },
-  {
     id: 'hau-short-expressions',
     languageId: 'hausa',
     title: 'Short Expressions & Words',
@@ -1195,96 +1119,6 @@ export const lessons: Lesson[] = [
         { question: 'Me?', options: ['What?', 'Who?', 'Where?', 'When?'], answer: 'What?' },
         { question: 'Wa?', options: ['Who?', 'What?', 'How?', 'Why?'], answer: 'Who?' },
         { question: 'Ina?', options: ['Where?', 'When?', 'What?', 'Who?'], answer: 'Where?' },
-      ]
-    },
-  },
-  {
-    id: 'hau-daily-expressions',
-    languageId: 'hausa',
-    title: 'Daily Expressions',
-    description: 'Phrases you will use in your daily life in Hausa.',
-    duration: 12,
-    difficulty: 'medium',
-    content: {
-      text: 'Common Hausa expressions for day-to-day situations.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'Yunwa nake ji', meaning: "I'm hungry" },
-        { word: 'Kishi nake ji', meaning: "I'm thirsty" },
-        { word: 'Ban gane ba', meaning: "I don't understand" },
-        { word: 'Angama', meaning: 'It is finished' },
-        { word: 'Madalla', meaning: 'Excellent / Well done' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Yunwa nake ji', options: ["I'm hungry", "I'm thirsty", "I'm tired", "I'm happy"], answer: "I'm hungry" },
-        { question: 'Kishi nake ji', options: ["I'm thirsty", "I'm hungry", "I'm full", "I'm sleepy"], answer: "I'm thirsty" },
-        { question: 'Ban gane ba', options: ["I don't understand", "I don't know", "I can't hear you", "I don't agree"], answer: "I don't understand" },
-        { question: 'Angama', options: ['It is finished', 'It has started', 'It is good', 'It is bad'], answer: 'It is finished' },
-        { question: 'Madalla', options: ['Excellent / Well done', 'Thank you', 'Good job', 'That is right'], answer: 'Excellent / Well done' },
-      ]
-    },
-  },
-  {
-    id: 'hau-intro',
-    languageId: 'hausa',
-    title: 'Introducing Yourself',
-    description: 'Learn how to introduce yourself and share basic information in Hausa.',
-    duration: 10,
-    difficulty: 'easy',
-    content: {
-      text: 'Introduce yourself and get to know others in Hausa.',
-      imageUrl: getImageUrl('lesson-greetings'),
-      vocabulary: [
-        { word: 'Mene ne sunanka?', meaning: "What's your name?" },
-        { word: 'Sunana...', meaning: 'My name is...' },
-        { word: 'Daga ina kake?', meaning: 'Where are you from?' },
-        { word: 'Ni daga...', meaning: "I'm from..." },
-        { word: 'Na ji daɗin haɗuwa da kai', meaning: 'Nice to meet you!' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'Mene ne sunanka?', options: ["What's your name?", 'How are you?', 'Where are you from?', 'How old are you?'], answer: "What's your name?" },
-        { question: 'Sunana...', options: ['My name is...', 'Your name is...', 'I am from...', 'I am...'], answer: 'My name is...' },
-        { question: 'Daga ina kake?', options: ['Where are you from?', "What's your name?", 'Where do you live?', 'What do you do?'], answer: 'Where are you from?' },
-        { question: 'Ni daga...', options: ["I'm from...", 'I live in...', 'My home is...', 'I come from...'], answer: "I'm from..." },
-        { question: 'Na ji daɗin haɗuwa da kai', options: ['Nice to meet you!', 'It is a pleasure', 'Good to see you', 'Welcome!'], answer: 'Nice to meet you!' },
-      ]
-    },
-  },
-  {
-    id: 'hau-emergency',
-    languageId: 'hausa',
-    title: 'Emergency Phrases',
-    description: 'Crucial Hausa phrases for emergency situations.',
-    duration: 18,
-    difficulty: 'hard',
-    content: {
-      text: 'Stay safe with these important survival phrases in Hausa.',
-      imageUrl: getImageUrl('lesson-phrases'),
-      vocabulary: [
-        { word: 'A taimaka!', meaning: 'Help!' },
-        { word: 'Tsaya!', meaning: 'Stop!' },
-        { word: 'Wuta!', meaning: 'Fire!' },
-        { word: 'An yi sata!', meaning: 'There is a thief!' },
-        { word: 'Kira yan sanda!', meaning: 'Call the police!' },
-        { word: 'Ina neman likita', meaning: 'I need a doctor' },
-      ]
-    },
-    exercises: {
-      speakingPractice: [],
-      quizzes: [
-        { question: 'A taimaka!', options: ['Help!', 'Stop!', 'Fire!', 'Thief!'], answer: 'Help!' },
-        { question: 'Tsaya!', options: ['Stop!', 'Go!', 'Run!', 'Wait!'], answer: 'Stop!' },
-        { question: 'Wuta!', options: ['Fire!', 'Water!', 'Danger!', 'Police!'], answer: 'Fire!' },
-        { question: 'An yi sata!', options: ['There is a thief!', 'Help!', 'Police!', 'Stop!'], answer: 'There is a thief!' },
-        { question: 'Kira yan sanda!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call an ambulance!'], answer: 'Call the police!' },
-        { question: 'Bana jin dadi', options: ["I feel sick", "I am hurt", "I am tired", "I am lost"], answer: "I feel sick" },
-        { question: 'Ina neman likita', options: ['I need a doctor', 'I need help', 'I need medicine', 'I need to go to the hospital'], answer: 'I need a doctor' },
       ]
     },
   },
@@ -1368,6 +1202,141 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: 'hau-market',
+    languageId: 'hausa',
+    title: 'At the Market',
+    description: 'Learn phrases for buying and selling at a Hausa market.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Navigate a bustling market with these essential Hausa phrases.',
+      imageUrl: getImageUrl('lesson-market'),
+      vocabulary: [
+        { word: 'Nawa ne?', meaning: 'How much is it?' },
+        { word: 'Don Allah, a rage min', meaning: 'Please, reduce the price' },
+        { word: 'Ina so in saya...', meaning: 'I want to buy...' },
+        { word: 'Wannan yana da kyau', meaning: 'This one is good' },
+        { word: 'Akwai wani?', meaning: 'Do you have another one?' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Nawa ne?', options: ['How much is it?', 'What is the price?', 'Is it expensive?', 'Can I buy it?'], answer: 'How much is it?' },
+        { question: 'Don Allah, a rage min', options: ['Please, reduce the price', 'Please, give me a discount', 'It is too expensive', 'I don\'t have enough money'], answer: 'Please, reduce the price' },
+        { question: 'Ina so in saya...', options: ['I want to buy...', 'I am looking for...', 'Do you have...?', 'Where can I find...?'], answer: 'I want to buy...' },
+        { question: 'Wannan yana da kyau', options: ['This one is good', 'I like this one', 'This is nice', 'This is what I want'], answer: 'This one is good' },
+        { question: 'Akwai wani?', options: ['Do you have another one?', 'Is there another type?', 'Can I see another one?', 'Show me a different one'], answer: 'Do you have another one?' },
+      ]
+    },
+  },
+  {
+    id: 'hau-money',
+    languageId: 'hausa',
+    title: 'Counting Money',
+    description: 'Learn words and phrases related to money and currency.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Learn how to talk about money and prices in Hausa.',
+      imageUrl: getImageUrl('lesson-money'),
+      vocabulary: [
+        { word: 'Nawa ne kuɗin?', meaning: 'How much is the money (price)?' },
+        { word: 'Kuɗi', meaning: 'Money' },
+        { word: 'Yana da tsada', meaning: 'It is expensive' },
+        { word: 'Ba shi da tsada', meaning: 'It is not expensive / cheap' },
+        { word: 'Kana da canji?', meaning: 'Do you have change?' },
+        { word: 'Naira', meaning: 'Naira (Nigerian Currency)' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Nawa ne kuɗin?', options: ['How much is the money (price)?', 'Do you have money?', 'Is the money enough?', 'Where is the money?'], answer: 'How much is the money (price)?' },
+        { question: 'Kuɗi', options: ['Money', 'Price', 'Wealth', 'Change'], answer: 'Money' },
+        { question: 'Yana da tsada', options: ['It is expensive', 'It is cheap', 'It is a lot', 'It is small'], answer: 'It is expensive' },
+        { question: 'Ba shi da tsada', options: ['It is not expensive / cheap', 'It is expensive', 'It is free', 'I will not pay'], answer: 'It is not expensive / cheap' },
+        { question: 'Kana da canji?', options: ['Do you have change?', 'Can I get change?', 'Is this my change?', 'Where is the change?'], answer: 'Do you have change?' },
+        { question: 'Naira', options: ['Naira (Nigerian Currency)', 'Money', 'Cash', 'Coin'], answer: 'Naira (Nigerian Currency)' },
+        { question: 'Ina so in biya', options: ['I want to pay', 'I want to leave', 'I want to buy', 'I want a receipt'], answer: 'I want to pay' },
+      ],
+    },
+  },
+  {
+    id: 'hau-numbers',
+    languageId: 'hausa',
+    title: 'Counting in Hausa',
+    description: 'Learn to count from one to one hundred in Hausa.',
+    duration: 18,
+    difficulty: 'medium',
+    content: {
+        text: 'Learn numbers to get you started with counting up to 100.',
+        imageUrl: getImageUrl('lesson-counting'),
+        vocabulary: [
+          { word: 'Ɗaya', meaning: 'One' },
+          { word: 'Biyu', meaning: 'Two' },
+          { word: 'Goma', meaning: 'Ten' },
+          { word: 'Ashirin', meaning: 'Twenty' },
+          { word: 'Ɗari', meaning: 'One hundred' },
+        ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ɗaya', options: ['One', 'Two', 'Three', 'Four'], answer: 'One' },
+        { question: 'Biyu', options: ['Two', 'One', 'Five', 'Six'], answer: 'Two' },
+        { question: 'Uku', options: ['Three', 'Four', 'Two', 'Seven'], answer: 'Three' },
+        { question: 'Huɗu', options: ['Four', 'Five', 'One', 'Eight'], answer: 'Four' },
+        { question: 'Biyar', options: ['Five', 'Six', 'Three', 'Nine'], answer: 'Five' },
+        { question: 'Shida', options: ['Six', 'Seven', 'Four', 'Ten'], answer: 'Six' },
+        { question: 'Bakwai', options: ['Seven', 'Eight', 'Five', 'One'], answer: 'Seven' },
+        { question: 'Takwas', options: ['Eight', 'Nine', 'Six', 'Two'], answer: 'Eight' },
+        { question: 'Tara', options: ['Nine', 'Ten', 'Seven', 'Three'], answer: 'Nine' },
+        { question: 'Goma', options: ['Ten', 'One', 'Eight', 'Four'], answer: 'Ten' },
+        { question: 'Goma sha ɗaya', options: ['Eleven', 'Twelve', 'Thirteen', 'Fourteen'], answer: 'Eleven' },
+        { question: 'Ashirin', options: ['Twenty', 'Thirty', 'Forty', 'Fifty'], answer: 'Twenty' },
+        { question: 'Ashirin da biyar', options: ['Twenty-five', 'Thirty-five', 'Fifteen', 'Five'], answer: 'Twenty-five' },
+        { question: 'Talatin', options: ['Thirty', 'Twenty', 'Sixty', 'Seventy'], answer: 'Thirty' },
+        { question: 'Arba\'in', options: ['Forty', 'Fifty', 'Eighty', 'Ninety'], answer: 'Forty' },
+        { question: 'Hamsin', options: ['Fifty', 'Sixty', 'Forty', 'One hundred'], answer: 'Fifty' },
+        { question: 'Sittin', options: ['Sixty', 'Seventy', 'Fifty', 'Eighty'], answer: 'Sixty' },
+        { question: 'Saba\'in', options: ['Seventy', 'Eighty', 'Sixty', 'Ninety'], answer: 'Seventy' },
+        { question: 'Tamanin', options: ['Eighty', 'Ninety', 'Seventy', 'One hundred'], answer: 'Eighty' },
+        { question: 'Tasa\'in', options: ['Ninety', 'One hundred', 'Eighty', 'Seventy'], answer: 'Ninety' },
+        { question: 'Ɗari', options: ['One hundred', 'One thousand', 'Ninety', 'Fifty'], answer: 'One hundred' },
+      ]
+    },
+  },
+  {
+    id: 'hau-daily-expressions',
+    languageId: 'hausa',
+    title: 'Daily Expressions',
+    description: 'Phrases you will use in your daily life in Hausa.',
+    duration: 12,
+    difficulty: 'medium',
+    content: {
+      text: 'Common Hausa expressions for day-to-day situations.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Yunwa nake ji', meaning: "I'm hungry" },
+        { word: 'Kishi nake ji', meaning: "I'm thirsty" },
+        { word: 'Ban gane ba', meaning: "I don't understand" },
+        { word: 'Angama', meaning: 'It is finished' },
+        { word: 'Madalla', meaning: 'Excellent / Well done' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Yunwa nake ji', options: ["I'm hungry", "I'm thirsty", "I'm tired", "I'm happy"], answer: "I'm hungry" },
+        { question: 'Kishi nake ji', options: ["I'm thirsty", "I'm hungry", "I'm full", "I'm sleepy"], answer: "I'm thirsty" },
+        { question: 'Ban gane ba', options: ["I don't understand", "I don't know", "I can't hear you", "I don't agree"], answer: "I don't understand" },
+        { question: 'Angama', options: ['It is finished', 'It has started', 'It is good', 'It is bad'], answer: 'It is finished' },
+        { question: 'Madalla', options: ['Excellent / Well done', 'Thank you', 'Good job', 'That is right'], answer: 'Excellent / Well done' },
+      ]
+    },
+  },
+  {
     id: 'hau-names',
     languageId: 'hausa',
     title: 'Hausa Names',
@@ -1418,6 +1387,38 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+  {
+    id: 'hau-emergency',
+    languageId: 'hausa',
+    title: 'Emergency Phrases',
+    description: 'Crucial Hausa phrases for emergency situations.',
+    duration: 18,
+    difficulty: 'hard',
+    content: {
+      text: 'Stay safe with these important survival phrases in Hausa.',
+      imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'A taimaka!', meaning: 'Help!' },
+        { word: 'Tsaya!', meaning: 'Stop!' },
+        { word: 'Wuta!', meaning: 'Fire!' },
+        { word: 'An yi sata!', meaning: 'There is a thief!' },
+        { word: 'Kira yan sanda!', meaning: 'Call the police!' },
+        { word: 'Ina neman likita', meaning: 'I need a doctor' },
+      ]
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'A taimaka!', options: ['Help!', 'Stop!', 'Fire!', 'Thief!'], answer: 'Help!' },
+        { question: 'Tsaya!', options: ['Stop!', 'Go!', 'Run!', 'Wait!'], answer: 'Stop!' },
+        { question: 'Wuta!', options: ['Fire!', 'Water!', 'Danger!', 'Police!'], answer: 'Fire!' },
+        { question: 'An yi sata!', options: ['There is a thief!', 'Help!', 'Police!', 'Stop!'], answer: 'There is a thief!' },
+        { question: 'Kira yan sanda!', options: ['Call the police!', 'Call a doctor!', 'Call for help!', 'Call an ambulance!'], answer: 'Call the police!' },
+        { question: 'Bana jin dadi', options: ["I feel sick", "I am hurt", "I am tired", "I am lost"], answer: "I feel sick" },
+        { question: 'Ina neman likita', options: ['I need a doctor', 'I need help', 'I need medicine', 'I need to go to the hospital'], answer: 'I need a doctor' },
+      ]
+    },
+  },
 ];
 
 
@@ -1443,4 +1444,5 @@ export const badges: Badge[] = [
 ];
 
     
+
 
