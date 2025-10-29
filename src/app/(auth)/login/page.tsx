@@ -149,7 +149,6 @@ export default function LoginPage() {
     }
     try {
       const userCredential = await initiateEmailSignIn(auth, values.email, values.password);
-      // Ensure user profile exists, especially for first-time email logins that might have failed setup
       await setupNewUser(firestore, userCredential.user);
       // The useEffect will handle redirection.
     } catch (error: any) {
@@ -171,7 +170,6 @@ export default function LoginPage() {
     }
     try {
         const result = await initiateGoogleSignIn(auth);
-        // Set up user profile in Firestore if they are new
         await setupNewUser(firestore, result.user);
         // The useEffect will handle redirection.
     } catch (error: any) {
@@ -198,6 +196,7 @@ export default function LoginPage() {
             description: `If an account exists for ${values.resetEmail}, you will receive a password reset link.`,
         });
         setResetDialogOpen(false);
+        resetForm.reset();
     } catch (error: any) {
         toast({
             variant: 'destructive',
