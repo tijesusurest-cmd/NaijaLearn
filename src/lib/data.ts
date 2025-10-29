@@ -1,10 +1,15 @@
 
 
 
+
 import type { Language, Lesson, Badge } from './types';
 import { placeholderImages } from './placeholder-images.json';
 
-const getImageUrl = (id: string) => placeholderImages.find(p => p.id === id)?.imageUrl || '';
+const getImageUrl = (id: string): string => {
+    const defaultImage = placeholderImages.find(p => p.id === 'lesson-default');
+    const imageUrl = placeholderImages.find(p => p.id === id)?.imageUrl;
+    return imageUrl || defaultImage?.imageUrl || '';
+};
 
 export const languages: Language[] = [
   {
@@ -940,7 +945,7 @@ export const lessons: Lesson[] = [
         { question: 'Ogechi', options: ['God\'s time', 'Time', 'Destiny', 'The right time'], answer: 'God\'s time' },
         { question: 'Somtochukwu', options: ['Praise God with me', 'Join me to praise God', 'God is worthy of praise', 'Thank God'], answer: 'Praise God with me' },
         { question: 'Tobechukwu', options: ['Praise God', 'Worship God', 'Exalt God', 'Glorify God'], answer: 'Praise God' },
-        { question: 'Ugochukwu', options: ['God\'s eagle', 'God\'s glory', 'Pride of God', 'God\'s honor'], answer: 'God\'s glory' },
+        { question: 'Ugochukwu', options: ['God\'s glory', 'Pride of God', 'God\'s honor', 'God\'s eagle'], answer: 'God\'s glory' },
         { question: 'Azubike', options: ['The back is strength', 'Support is strength', 'The past is strength', 'Unity is strength'], answer: 'The back is strength' },
         { question: 'Chioma', options: ['Good God', 'Good luck', 'Good destiny', 'Good spirit'], answer: 'Good God' },
         { question: 'Ezinne', options: ['Good mother', 'True mother', 'Precious mother', 'Great mother'], answer: 'Good mother' },
@@ -948,7 +953,7 @@ export const lessons: Lesson[] = [
         { question: 'Lotanna', options: ['Remember the father', 'Father\'s memory', 'Think of the father', 'The father remembers'], answer: 'Remember the father' },
         { question: 'Munachimso', options: ['I am with God', 'God is with me', 'My God is near', 'I walk with God'], answer: 'I am with God' },
         { question: 'Ndidi', options: ['Patience', 'Endurance', 'Perseverance', 'Hope'], answer: 'Patience' },
-        { question: 'Odera', options: ['Once it is written', 'Destiny', 'What is written is written', 'As God has written'], answer: 'As God has written' },
+        { question: 'Odera', options: ['As God has written', 'Destiny', 'What is written is written', 'Once it is written'], answer: 'As God has written' },
       ]
     },
   },
@@ -1446,3 +1451,6 @@ export const badges: Badge[] = [
     
 
 
+
+
+    
