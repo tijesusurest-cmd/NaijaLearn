@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, UserCircle, Award, Trophy, Home } from "lucide-react";
+import { LogOut, UserCircle, Award, Trophy, Home, Book } from "lucide-react";
 import Link from 'next/link';
 import { useUser } from "@/firebase";
 import { getAuth, signOut } from "firebase/auth";
@@ -37,6 +37,7 @@ export default function Header() {
 
   const menuItems = [
     { href: "/dashboard", label: "Learn", icon: Home },
+    { href: "/lexicon", label: "Lexicon", icon: Book },
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
     { href: "/achievements", label: "Badges", icon: Award },
   ];

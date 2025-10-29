@@ -178,63 +178,37 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "schema": { "$ref": "#/backend/entities/User" },
-          "description": "Stores public user profile information."
-        }
-      },
-       {
-        "path": "/userCourses/{userId}",
-        "definition": {
-          "schema": { "$ref": "#/backend/entities/UserCourse" },
-          "description": "Stores the user's personalized course path."
-        }
-      },
-      {
-        "path": "/skills/{skillId}",
-        "definition": {
-            "schema": { "$ref": "#/backend/entities/Skill" },
-            "description": "Stores all available skills/topics for language courses."
-        }
-      },
-      {
-        "path": "/lessons/{lessonId}",
-        "definition": {
-          "schema": { "$ref": "#/backend/entities/Lesson" },
-          "description": "Stores all available lessons for all skills."
-        }
-      },
-      {
-        "path": "/userProgress/{userId}",
-        "definition": {
-          "schema": { "$ref": "#/backend/entities/UserProgress" },
-          "description": "Stores user-specific progress data, like completed lessons and hearts."
-        }
-      },
-      {
-        "path": "/userProgress/{userId}/pronunciationScores/{wordId}",
-        "definition": {
-            "schema": { "$ref": "#/backend/entities/PronunciationScore" },
-            "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
-        }
-      },
-      {
-        "path": "/gamification/{userId}",
-        "definition": {
-          "schema": { "$ref": "#/backend/entities/Gamification" },
-          "description": "Stores user-specific gamification data like XP, streaks, and badges."
-        }
-      },
-      {
-        "path": "/courses/{languageId}/lexicon/{entryId}",
-        "definition": {
-          "schema": { "$ref": "#/backend/entities/LexiconEntry" },
-          "description": "Stores vocabulary entries for a specific language course."
-        }
-      }
-    ]
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores public user profile information."
+    },
+    "/userCourses/{userId}": {
+      "schema": { "$ref": "#/entities/UserCourse" },
+      "description": "Stores the user's personalized course path."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Stores all available skills/topics for language courses."
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Stores all available lessons for all skills."
+    },
+    "/userProgress/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Stores user-specific progress data, like completed lessons and hearts."
+    },
+    "/userProgress/{userId}/pronunciationScores/{wordId}": {
+      "schema": { "$ref": "#/entities/PronunciationScore" },
+      "description": "Stores individual pronunciation scores for a user for a specific word or phrase."
+    },
+    "/gamification/{userId}": {
+      "schema": { "$ref": "#/entities/Gamification" },
+      "description": "Stores user-specific gamification data like XP, streaks, and badges."
+    },
+    "/courses/{languageId}/lexicon/{entryId}": {
+      "schema": { "$ref": "#/entities/LexiconEntry" },
+      "description": "Stores vocabulary entries for a specific language course."
+    }
   }
 }
