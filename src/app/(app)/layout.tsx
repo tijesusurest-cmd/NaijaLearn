@@ -45,7 +45,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
   };
   
-  if (isUserLoading || !user) {
+  // if (isUserLoading || !user) {
     // Temporarily allow access even if user is not loaded, for development purposes.
     // In a real scenario, you'd want a more robust loading state.
     // return (
@@ -66,7 +66,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     //     </div>
     //   </div>
     // );
-  }
+  // }
 
   const menuItems = [
     { href: "/dashboard", label: "Learn", icon: Home },
