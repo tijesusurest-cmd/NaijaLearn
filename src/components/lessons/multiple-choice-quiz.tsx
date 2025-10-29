@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { QuizExercise } from '@/lib/types';
@@ -22,6 +22,12 @@ export default function MultipleChoiceQuiz({
 }: MultipleChoiceQuizProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectionStatus, setSelectionStatus] = useState<SelectionStatus>('unselected');
+
+  const shuffledOptions = useMemo(() => {
+    // Shuffle the options array when the exercise changes
+    return [...exercise.options].sort(() => Math.random() - 0.5);
+  }, [exercise]);
+
 
   const handleOptionSelect = (option: string) => {
     if (selectedOption) return; // Prevent changing answer
@@ -45,7 +51,7 @@ export default function MultipleChoiceQuiz({
       </CardHeader>
       <CardContent className="space-y-4 p-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {exercise.options.map((option, index) => {
+            {shuffledOptions.map((option, index) => {
                  const isSelected = selectedOption === option;
                  const isCorrectAnswer = exercise.answer === option;
 
