@@ -93,5 +93,4 @@ export type LexiconEntry = {
     ipa: string;
     english: string;
     category: 'noun' | 'verb' | 'adjective' | 'adverb' | 'expression' | 'proper noun';
-    audioUrl: string;
 };

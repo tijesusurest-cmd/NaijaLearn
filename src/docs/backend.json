@@ -141,10 +141,9 @@
             "orthography": { "type": "string", "description": "The written form of the word in Yoruba." },
             "ipa": { "type": "string", "description": "The International Phonetic Alphabet (IPA) representation." },
             "english": { "type": "string", "description": "The English translation of the word." },
-            "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] },
-            "audioUrl": { "type": "string", "format": "uri", "description": "A URL pointing to the audio pronunciation file in Firebase Storage." }
+            "category": { "type": "string", "enum": ["noun", "verb", "adjective", "adverb", "expression", "proper noun"] }
         },
-        "required": ["orthography", "ipa", "english", "category", "audioUrl"]
+        "required": ["orthography", "ipa", "english", "category"]
     }
   },
   "auth": {
