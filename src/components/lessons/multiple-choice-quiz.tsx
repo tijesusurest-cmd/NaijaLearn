@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { QuizExercise } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 type MultipleChoiceQuizProps = {
   exercise: QuizExercise;
-  language: string;
   onCheck: (isCorrect: boolean) => void;
   onSkip: () => void;
 };
@@ -17,7 +17,6 @@ type SelectionStatus = 'unselected' | 'correct' | 'incorrect';
 
 export default function MultipleChoiceQuiz({
   exercise,
-  language,
   onCheck,
   onSkip,
 }: MultipleChoiceQuizProps) {
@@ -31,40 +30,46 @@ export default function MultipleChoiceQuiz({
     setSelectedOption(option);
     setSelectionStatus(isCorrect ? 'correct' : 'incorrect');
 
-    // Delay before calling onCheck to allow user to see the result
+    // Delay before calling onCheck to allow user to see the result animation
     setTimeout(() => {
         onCheck(isCorrect);
     }, 1000);
   }
 
   return (
-    <Card className="shadow-lg w-full">
+    <Card className="shadow-lg w-full border-none bg-transparent">
       <CardHeader>
-        <CardTitle className="text-2xl md:text-3xl font-bold text-center text-primary">
+        <CardTitle className="text-2xl md:text-3xl font-bold text-center">
             {exercise.question}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4 text-center p-6">
+      <CardContent className="space-y-4 p-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {exercise.options.map(option => {
+            {exercise.options.map((option, index) => {
                  const isSelected = selectedOption === option;
                  const isCorrectAnswer = exercise.answer === option;
 
                  return (
-                    <Button 
+                    <motion.div
                         key={option}
-                        variant="outline"
-                        className={cn(
-                            "h-auto p-4 text-base justify-center",
-                            selectedOption && isCorrectAnswer && 'bg-green-200 border-green-500 text-green-800 dark:bg-green-800 dark:border-green-600 dark:text-white',
-                            isSelected && selectionStatus === 'incorrect' && 'bg-red-200 border-red-500 text-red-800 dark:bg-red-800 dark:border-red-600 dark:text-white',
-                            selectedOption && !isSelected && !isCorrectAnswer && 'opacity-50'
-                        )}
-                        onClick={() => handleOptionSelect(option)}
-                        disabled={!!selectedOption}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.1 }}
                     >
-                        {option}
-                    </Button>
+                        <Button 
+                            variant="outline"
+                            className={cn(
+                                "h-auto w-full p-4 text-base justify-center border-2 text-foreground hover:bg-muted/80",
+                                selectedOption && isCorrectAnswer && 'bg-green-100 border-green-500 text-green-800 dark:bg-green-800/30 dark:border-green-600 dark:text-white',
+                                isSelected && selectionStatus === 'incorrect' && 'bg-red-100 border-red-500 text-red-800 dark:bg-red-800/30 dark:border-red-600 dark:text-white',
+                                selectedOption && !isSelected && !isCorrectAnswer && 'opacity-50 pointer-events-none'
+                            )}
+                            onClick={() => handleOptionSelect(option)}
+                            disabled={!!selectedOption}
+                        >
+                            {option}
+                        </Button>
+                    </motion.div>
                  )
             })}
         </div>

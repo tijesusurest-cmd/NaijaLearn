@@ -3,8 +3,8 @@
 
 import { lessons } from '@/lib/data';
 import { notFound, useRouter, useParams } from 'next/navigation';
-import { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ChevronLeft } from 'lucide-react';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -37,69 +37,67 @@ export default function LessonPage() {
   
   const lessonId = params.lessonId as string;
   const lesson = lessons.find((l) => l.id === lessonId);
-
+  
   const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    // This effect ensures the audio element is created on the client side
-    // and sets up the 'onended' event listener.
-    audioRef.current = new Audio();
-    audioRef.current.onended = () => {
-        // When audio finishes playing, reset the status to 'idle'
-        setAudioState(prevState => ({ ...prevState, status: 'idle' }));
-    };
-
-    // Cleanup function to pause audio if the component unmounts
+    if (typeof window !== 'undefined') {
+        audioRef.current = new Audio();
+        audioRef.current.onended = () => {
+            setAudioState(prevState => ({ ...prevState, status: 'idle' }));
+        };
+    }
     return () => {
         audioRef.current?.pause();
         audioRef.current = null;
     }
-  }, []); // Empty dependency array ensures this runs only once on mount.
+  }, []);
 
+  const playAudio = async (text: string, language: string) => {
+    const wordId = text;
+    const currentAudio = audioRef.current;
+    if (!currentAudio) return;
 
-   const playAudio = async (text: string, language: string) => {
-        const wordId = text;
-        const currentAudio = audioRef.current;
-        if (!currentAudio) return;
+    if (currentAudio.src && audioState.id === wordId && audioState.status === 'playing') {
+        currentAudio.pause();
+        setAudioState({ id: wordId, status: 'idle' });
+        return;
+    }
 
-        // If the same word is clicked while playing, pause it.
-        if (currentAudio.src && audioState.id === wordId && audioState.status === 'playing') {
-            currentAudio.pause();
-            setAudioState({ id: wordId, status: 'idle' });
-            return;
-        }
+    if (currentAudio.src && audioState.id === wordId && audioState.status === 'idle') {
+        currentAudio.play();
+        setAudioState({ id: wordId, status: 'playing' });
+        return;
+    }
 
-        // If a paused word is clicked, play it.
-        if (currentAudio.src && audioState.id === wordId && audioState.status === 'idle') {
-            currentAudio.play();
-            setAudioState({ id: wordId, status: 'playing' });
-            return;
-        }
+    setAudioState({ id: wordId, status: 'loading' });
+    try {
+        const audioDataUri = await getAudioForText(text, language);
+        currentAudio.src = audioDataUri;
+        currentAudio.play();
+        setAudioState({ id: wordId, status: 'playing' });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Audio Failed',
+            description: 'Could not generate audio for this word.',
+        });
+        setAudioState({ id: null, status: 'idle' });
+    }
+  };
 
-        // If it's a new word, fetch and play.
-        setAudioState({ id: wordId, status: 'loading' });
-        try {
-            const audioDataUri = await getAudioForText(text, language);
-            currentAudio.src = audioDataUri;
-            currentAudio.play();
-            setAudioState({ id: wordId, status: 'playing' });
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Audio Failed',
-                description: 'Could not generate audio for this word.',
-            });
-            setAudioState({ id: null, status: 'idle' });
-        }
-    };
+  const exercises = useMemo(() => {
+    if (!lesson) return [];
+    // Shuffle the quiz questions once when the component mounts or lesson changes
+    return [...lesson.exercises.quizzes].sort(() => Math.random() - 0.5);
+  }, [lesson]);
 
 
   if (!lesson) {
     notFound();
   }
 
-  const exercises = lesson.exercises.quizzes;
   const currentExercise = exercises[step];
   
   const progress = Math.round(((step) / exercises.length) * 100);
@@ -149,15 +147,6 @@ export default function LessonPage() {
     }
   }
 
-  const handlePrevious = () => {
-    if(step > 0) {
-      setStep(step - 1);
-      setShowResult(false);
-    } else {
-      setPhase('learn');
-    }
-  }
-
   const handleContinue = () => {
     advanceStep();
   }
@@ -180,10 +169,6 @@ export default function LessonPage() {
             <Button variant="ghost" size="icon" className="shrink-0" onClick={() => router.back()}>
                 <ArrowLeft className="h-6 w-6" />
             </Button>
-            <Button variant="outline" size="icon" className="shrink-0" onClick={handlePrevious}>
-                <ChevronLeft className="h-6 w-6" />
-                <span className="sr-only">Previous Question</span>
-            </Button>
             <Progress value={progress} className="h-4 flex-1" />
        </div>
        
@@ -202,7 +187,6 @@ export default function LessonPage() {
               {currentExercise && (
                   <MultipleChoiceQuiz
                       exercise={currentExercise}
-                      language={lesson.languageId}
                       onCheck={handleCheck}
                       onSkip={handleSkip}
                   />
