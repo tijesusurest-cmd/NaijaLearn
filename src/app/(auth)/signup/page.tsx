@@ -34,7 +34,7 @@ import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { GoogleIcon } from '@/components/icons/google';
 import type { User } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 
 const formSchema = z
   .object({
@@ -70,38 +70,38 @@ export default function SignupPage() {
   const setupNewUser = async (user: User) => {
     if (!user || !firestore) return;
 
-    // Create user document
-    const userRef = doc(firestore, 'users', user.uid);
-    await setDoc(
-      userRef,
-      {
-        uid: user.uid,
-        email: user.email,
-        name: user.displayName,
-        photoURL: user.photoURL,
-        selectedLanguage: 'yoruba', // default language
-      },
-      { merge: true }
-    );
+    const userDocRef = doc(firestore, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
 
-    // Create initial user progress
-    const userProgressRef = doc(firestore, 'userProgress', user.uid);
-     await setDoc(userProgressRef, {
-        userId: user.uid,
-        completedLessons: [],
-        hearts: 5,
-     }, { merge: true });
+    // Only setup if the user document doesn't exist
+    if (!userDoc.exists()) {
+        await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email,
+            name: user.displayName,
+            photoURL: user.photoURL,
+            selectedLanguage: 'yoruba', // default language
+        }, { merge: true });
 
+        const userProgressRef = doc(firestore, 'userProgress', user.uid);
+        await setDoc(userProgressRef, {
+            userId: user.uid,
+            completedLessons: [],
+            hearts: 5,
+        }, { merge: true });
 
-    // Create initial gamification doc
-    const gamificationRef = doc(firestore, 'gamification', user.uid);
-     await setDoc(gamificationRef, {
-        userId: user.uid,
-        points: 0,
-        streaks: 0,
-        badges: [],
-     }, { merge: true });
+        const gamificationRef = doc(firestore, 'gamification', user.uid);
+        await setDoc(gamificationRef, {
+            userId: user.uid,
+            points: 0,
+            streaks: 0,
+            badges: [],
+        }, { merge: true });
 
+        router.push('/onboarding');
+    } else {
+        router.push('/dashboard');
+    }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -124,7 +124,6 @@ export default function SignupPage() {
         values.name
       );
       await setupNewUser(userCredential.user);
-      router.push('/onboarding');
     } catch (error: any) {
       let message = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/email-already-in-use') {
@@ -154,7 +153,6 @@ export default function SignupPage() {
     try {
       const userCredential = await initiateGoogleSignIn(auth);
       await setupNewUser(userCredential.user);
-      router.push('/onboarding');
     } catch (error: any) {
       toast({
         variant: 'destructive',
