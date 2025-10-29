@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 const Logo = ({ light = false, className }: { light?: boolean, className?: string }) => {
   return (
-    <Link href="/" className={cn("flex items-center gap-2 text-xl font-bold", className)}>
+    <Link href="/" className={cn("flex items-center gap-2 text-xl font-bold group", className)}>
        <svg
         width="28"
         height="28"
@@ -27,7 +27,7 @@ const Logo = ({ light = false, className }: { light?: boolean, className?: strin
           strokeLinejoin="round"
         ></path>
       </svg>
-      <span className={cn('font-headline', light ? 'text-white' : 'text-foreground')}>NaijaLearn</span>
+      <span className={cn('font-headline transition-all duration-300 md:hidden md:group-hover:block md:w-0 md:group-hover:w-auto', light ? 'text-white' : 'text-foreground')}>NaijaLearn</span>
     </Link>
   );
 };
