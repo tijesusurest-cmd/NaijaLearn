@@ -72,35 +72,54 @@ export default function SignupPage() {
     
     const userDocRef = doc(firestore, 'users', user.uid);
     
-    await setDoc(userDocRef, {
-        uid: user.uid,
-        email: user.email,
-        name: user.displayName,
-        photoURL: user.photoURL,
-        selectedLanguage: 'yoruba', // default
-    }, { merge: true });
+    // Check if document already exists, just in case.
+    const docSnap = await getDoc(userDocRef);
+    if (docSnap.exists()) {
+      // This user already exists, perhaps from a previous failed attempt.
+      // Just route them to the dashboard.
+      router.push('/dashboard');
+      return;
+    }
 
-    const userProgressRef = doc(firestore, 'userProgress', user.uid);
-    await setDoc(userProgressRef, {
-        userId: user.uid,
-        completedLessons: [],
-        hearts: 5,
-    }, { merge: true });
-
-    const gamificationRef = doc(firestore, 'gamification', user.uid);
-    await setDoc(gamificationRef, {
-        userId: user.uid,
-        points: 0,
-        streaks: 0,
-        badges: [],
-    }, { merge: true });
-
-    router.push('/onboarding');
+    try {
+      await setDoc(userDocRef, {
+          uid: user.uid,
+          email: user.email,
+          name: user.displayName,
+          photoURL: user.photoURL,
+          selectedLanguage: 'yoruba', // default
+      }, { merge: true });
+  
+      const userProgressRef = doc(firestore, 'userProgress', user.uid);
+      await setDoc(userProgressRef, {
+          userId: user.uid,
+          completedLessons: [],
+          hearts: 5,
+      }, { merge: true });
+  
+      const gamificationRef = doc(firestore, 'gamification', user.uid);
+      await setDoc(gamificationRef, {
+          userId: user.uid,
+          points: 0,
+          streaks: 0,
+          badges: [],
+      }, { merge: true });
+  
+      router.push('/onboarding');
+    } catch(error) {
+       console.error("Error setting up new user:", error);
+       toast({
+         variant: "destructive",
+         title: "Setup Failed",
+         description: "Could not create your user profile. Please try again.",
+       });
+       // Optionally, sign the user out here if the setup fails critically
+    }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    if (!auth || !firestore) {
+    if (!auth) {
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
@@ -151,8 +170,10 @@ export default function SignupPage() {
       const docSnap = await getDoc(userDocRef);
 
       if (docSnap.exists()) {
+        // If the user document exists, they are a returning user.
         router.push('/dashboard');
       } else {
+        // If it's a new user, set up their documents and go to onboarding.
         await setupNewUser(user);
       }
     } catch (error: any) {

@@ -59,7 +59,6 @@ const formSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
-  const firestore = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
@@ -84,10 +83,8 @@ export default function LoginPage() {
       switch (error.code) {
         case 'auth/user-not-found':
         case 'auth/invalid-credential':
-          message = 'Incorrect email or password. Please try again.';
-          break;
         case 'auth/wrong-password':
-          message = 'Incorrect password. Please try again.';
+          message = 'Incorrect email or password. Please try again.';
           break;
         case 'auth/too-many-requests':
           message = 'Too many failed login attempts. Please try again later.';
@@ -108,11 +105,6 @@ export default function LoginPage() {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
-    if (!auth || !firestore) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Firebase not available.' });
-      setIsGoogleLoading(false);
-      return;
-    }
     try {
         await initiateGoogleSignIn(auth);
         router.push('/dashboard');
