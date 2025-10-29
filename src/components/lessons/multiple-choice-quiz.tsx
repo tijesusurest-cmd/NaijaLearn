@@ -10,6 +10,7 @@ type MultipleChoiceQuizProps = {
   exercise: QuizExercise;
   language: string;
   onCheck: (isCorrect: boolean) => void;
+  onSkip: () => void;
 };
 
 type SelectionStatus = 'unselected' | 'correct' | 'incorrect';
@@ -18,6 +19,7 @@ export default function MultipleChoiceQuiz({
   exercise,
   language,
   onCheck,
+  onSkip,
 }: MultipleChoiceQuizProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectionStatus, setSelectionStatus] = useState<SelectionStatus>('unselected');
@@ -65,6 +67,16 @@ export default function MultipleChoiceQuiz({
                     </Button>
                  )
             })}
+        </div>
+         <div className="mt-6 flex justify-end">
+            <Button 
+                variant="ghost" 
+                onClick={onSkip}
+                disabled={!!selectedOption}
+                className="text-muted-foreground hover:text-primary"
+            >
+                Skip
+            </Button>
         </div>
       </CardContent>
     </Card>

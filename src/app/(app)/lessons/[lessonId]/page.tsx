@@ -86,6 +86,14 @@ export default function LessonPage() {
   const handleContinue = () => {
     advanceStep();
   }
+
+  const handleSkip = () => {
+    toast({
+        title: "Skipped!",
+        description: `The correct answer was "${currentExercise.answer}".`,
+    });
+    advanceStep();
+  };
   
   if (phase === 'learn') {
     return <LessonIntro lesson={lesson} onStart={() => setPhase('quiz')} />
@@ -117,6 +125,7 @@ export default function LessonPage() {
                       exercise={currentExercise}
                       language={lesson.languageId}
                       onCheck={handleCheck}
+                      onSkip={handleSkip}
                   />
               )}
             </motion.div>
