@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -6,22 +8,25 @@ import { ArrowRight } from 'lucide-react';
 import Logo from '@/components/logo';
 import { languages } from '@/lib/data';
 import { placeholderImages } from '@/lib/placeholder-images.json';
-
-const yorubaImage = placeholderImages.find(p => p.id === 'yoruba-flag');
-const igboImage = placeholderImages.find(p => p.id === 'igbo-flag');
-const hausaImage = placeholderImages.find(p => p.id === 'hausa-flag');
+import { useUser } from '@/firebase';
 
 export default function Home() {
+  const { user, isUserLoading } = useUser();
+
+  const getStartedLink = user ? '/dashboard' : '/signup';
+  const loginLink = user ? '/dashboard' : '/login';
+  const loginText = user ? 'Dashboard' : 'Log In';
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
         <Logo />
         <nav className="flex items-center gap-4">
           <Button variant="ghost" asChild>
-            <Link href="/login">Log In</Link>
+            <Link href={loginLink}>{loginText}</Link>
           </Button>
           <Button asChild>
-            <Link href="/signup">Get Started</Link>
+            <Link href={getStartedLink}>Get Started</Link>
           </Button>
         </nav>
       </header>
@@ -37,7 +42,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex justify-center gap-4">
               <Button size="lg" asChild>
-                <Link href="/signup">
+                <Link href={getStartedLink}>
                   Start Learning for Free <ArrowRight className="ml-2" />
                 </Link>
               </Button>
