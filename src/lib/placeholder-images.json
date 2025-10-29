@@ -85,6 +85,12 @@
       "imageHint": "Yoruba art"
     },
     {
+      "id": "lesson-money",
+      "description": "A placeholder image for a lesson about money.",
+      "imageUrl": "https://images.unsplash.com/photo-1550565118-3a14184de09a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuaWdlcmlhbiUyMG5haXJhJTIwbm90ZXN8ZW58MHx8fHwxNzYzMDMyNTAwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nigerian naira"
+    },
+    {
       "id": "badge-beginner",
       "description": "Placeholder for beginner badge",
       "imageUrl": "https://images.unsplash.com/photo-1613825787346-ef9c6189774b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YnJvbnplJTIwbWVkYWx8ZW58MHx8fHwxNzYxNTQxNTAzfDA&ixlib=rb-4.1.0&q=80&w=1080",

@@ -203,6 +203,31 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: 'yor-money',
+    languageId: 'yoruba',
+    title: 'Counting Money',
+    description: 'Learn words and phrases related to money and currency.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Learn how to talk about money and prices in Yoruba.',
+      imageUrl: getImageUrl('lesson-money'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Eelo ni?', options: ['How much is it?', 'How many are there?', 'Is it expensive?', 'Do you have change?'], answer: 'How much is it?' },
+        { question: 'Owo', options: ['Money', 'Coin', 'Bill', 'Price'], answer: 'Money' },
+        { question: 'O gbowolori', options: ['It is expensive', 'It is cheap', 'It is free', 'I have no money'], answer: 'It is expensive' },
+        { question: 'Ko gbowolori', options: ['It is cheap', 'It is expensive', 'It costs a lot', 'I will buy it'], answer: 'It is cheap' },
+        { question: 'Se e ni sanji?', options: ['Do you have change?', 'Can I pay with card?', 'Is this the final price?', 'Can you reduce the price?'], answer: 'Do you have change?' },
+        { question: 'Naira', options: ['Naira (Nigerian Currency)', 'Dollars', 'Pounds', 'Euros'], answer: 'Naira (Nigerian Currency)' },
+        { question: 'Mo fe sanwo', options: ['I want to pay', 'I want to buy', 'I want a discount', 'I want to see'], answer: 'I want to pay' },
+        { question: 'Gba owo re', options: ['Take your money', 'Here is the money', 'Keep the change', 'I need more money'], answer: 'Take your money' },
+      ],
+    },
+  },
+  {
     id: 'yor-farewell',
     languageId: 'yoruba',
     title: 'Farewell Expressions',
@@ -472,14 +497,38 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: 'igb-money',
+    languageId: 'igbo',
+    title: 'Counting Money',
+    description: 'Learn words and phrases related to money and currency.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Learn how to talk about money and prices in Igbo.',
+      imageUrl: getImageUrl('lesson-money'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Ego ole?', options: ['How much money?', 'What is the price?', 'Do you have money?', 'Is it free?'], answer: 'How much money?' },
+        { question: 'Ego', options: ['Money', 'Coin', 'Price', 'Wealth'], answer: 'Money' },
+        { question: 'Ọ dị ọnụ', options: ['It is expensive', 'It is cheap', 'It is affordable', 'It is new'], answer: 'It is expensive' },
+        { question: 'Ọ dị ọnụ ala', options: ['It is cheap', 'It is expensive', 'It is small', 'It is big'], answer: 'It is cheap' },
+        { question: 'I nwere chere?', options: ['Do you have change?', 'Can I have change?', 'Where is the change?', 'This is not my change'], answer: 'Do you have change?' },
+        { question: 'Naira', options: ['Naira (Nigerian Currency)', 'Money', 'Cash', 'Dollars'], answer: 'Naira (Nigerian Currency)' },
+        { question: 'Achọrọ m ịkwụ ụgwọ', options: ['I want to pay', 'I want to buy', 'I want to see', 'I want to leave'], answer: 'I want to pay' },
+      ]
+    },
+  },
+  {
     id: 'igb-numbers',
     languageId: 'igbo',
     title: 'Counting in Igbo',
-    description: 'Learn to count from one to ten in Igbo.',
-    duration: 8,
-    difficulty: 'easy',
+    description: 'Learn to count from one to one hundred in Igbo.',
+    duration: 18,
+    difficulty: 'medium',
     content: {
-        text: 'Learn the basic numbers to get you started with counting.',
+        text: 'Learn numbers to get you started with counting up to 100.',
         imageUrl: getImageUrl('lesson-counting')
     },
     exercises: {
@@ -495,6 +544,11 @@ export const lessons: Lesson[] = [
         { question: 'Asatọ', options: ['Eight', 'Nine', 'Six', 'Two'], answer: 'Eight' },
         { question: 'Itoolu', options: ['Nine', 'Ten', 'Seven', 'Three'], answer: 'Nine' },
         { question: 'Iri', options: ['Ten', 'One', 'Eight', 'Four'], answer: 'Ten' },
+        { question: 'Iri abụọ', options: ['Twenty', 'Thirty', 'Forty', 'Fifty'], answer: 'Twenty' },
+        { question: 'Iri atọ', options: ['Thirty', 'Twenty', 'Sixty', 'Seventy'], answer: 'Thirty' },
+        { question: 'Iri anọ', options: ['Forty', 'Fifty', 'Eighty', 'Ninety'], answer: 'Forty' },
+        { question: 'Iri ise', options: ['Fifty', 'Sixty', 'Forty', 'One hundred'], answer: 'Fifty' },
+        { question: 'Nari', options: ['One hundred', 'One thousand', 'Fifty', 'Ninety'], answer: 'One hundred' },
       ]
     },
   },
@@ -746,12 +800,12 @@ export const lessons: Lesson[] = [
     id: 'hau-numbers',
     languageId: 'hausa',
     title: 'Counting in Hausa',
-    description: 'Learn to count from one to ten in Hausa.',
-    duration: 8,
-    difficulty: 'easy',
+    description: 'Learn to count from one to one hundred in Hausa.',
+    duration: 18,
+    difficulty: 'medium',
     content: {
-        text: 'Learn the basic numbers to get you started with counting.',
-        imageUrl: getImageUrl('lesson-numbers')
+        text: 'Learn numbers to get you started with counting up to 100.',
+        imageUrl: getImageUrl('lesson-counting')
     },
     exercises: {
       speakingPractice: [],
@@ -766,6 +820,15 @@ export const lessons: Lesson[] = [
         { question: 'Takwas', options: ['Eight', 'Nine', 'Six', 'Two'], answer: 'Eight' },
         { question: 'Tara', options: ['Nine', 'Ten', 'Seven', 'Three'], answer: 'Nine' },
         { question: 'Goma', options: ['Ten', 'One', 'Eight', 'Four'], answer: 'Ten' },
+        { question: 'Ashirin', options: ['Twenty', 'Thirty', 'Forty', 'Fifty'], answer: 'Twenty' },
+        { question: 'Talatin', options: ['Thirty', 'Twenty', 'Sixty', 'Seventy'], answer: 'Thirty' },
+        { question: 'Arba\'in', options: ['Forty', 'Fifty', 'Eighty', 'Ninety'], answer: 'Forty' },
+        { question: 'Hamsin', options: ['Fifty', 'Sixty', 'Forty', 'One hundred'], answer: 'Fifty' },
+        { question: 'Sittin', options: ['Sixty', 'Seventy', 'Fifty', 'Eighty'], answer: 'Sixty' },
+        { question: 'Saba\'in', options: ['Seventy', 'Eighty', 'Sixty', 'Ninety'], answer: 'Seventy' },
+        { question: 'Tamanin', options: ['Eighty', 'Ninety', 'Seventy', 'One hundred'], answer: 'Eighty' },
+        { question: 'Tasa\'in', options: ['Ninety', 'One hundred', 'Eighty', 'Seventy'], answer: 'Ninety' },
+        { question: 'Ɗari', options: ['One hundred', 'One thousand', 'Ninety', 'Fifty'], answer: 'One hundred' },
       ]
     },
   },
@@ -789,6 +852,30 @@ export const lessons: Lesson[] = [
         { question: 'Wannan yana da kyau', options: ['This one is good', 'I like this one', 'This is nice', 'This is what I want'], answer: 'This one is good' },
         { question: 'Akwai wani?', options: ['Do you have another one?', 'Is there another type?', 'Can I see another one?', 'Show me a different one'], answer: 'Do you have another one?' },
       ]
+    },
+  },
+    {
+    id: 'hau-money',
+    languageId: 'hausa',
+    title: 'Counting Money',
+    description: 'Learn words and phrases related to money and currency.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Learn how to talk about money and prices in Hausa.',
+      imageUrl: getImageUrl('lesson-money'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Nawa ne kuɗin?', options: ['How much is the money (price)?', 'Do you have money?', 'Is the money enough?', 'Where is the money?'], answer: 'How much is the money (price)?' },
+        { question: 'Kuɗi', options: ['Money', 'Price', 'Wealth', 'Change'], answer: 'Money' },
+        { question: 'Yana da tsada', options: ['It is expensive', 'It is cheap', 'It is a lot', 'It is small'], answer: 'It is expensive' },
+        { question: 'Ba shi da tsada', options: ['It is not expensive / cheap', 'It is expensive', 'It is free', 'I will not pay'], answer: 'It is not expensive / cheap' },
+        { question: 'Kana da canji?', options: ['Do you have change?', 'Can I get change?', 'Is this my change?', 'Where is the change?'], answer: 'Do you have change?' },
+        { question: 'Naira', options: ['Naira (Nigerian Currency)', 'Money', 'Cash', 'Coin'], answer: 'Naira (Nigerian Currency)' },
+        { question: 'Ina so in biya', options: ['I want to pay', 'I want to leave', 'I want to buy', 'I want a receipt'], answer: 'I want to pay' },
+      ],
     },
   },
   {
@@ -1001,4 +1088,3 @@ export const badges: Badge[] = [
         icon: getImageUrl('badge-polyglot'),
     }
 ];
-
