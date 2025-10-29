@@ -1,154 +1,185 @@
 /**
- * @fileOverview Firestore Security Rules for NaijaLang application.
- *
- * Core Philosophy:
- * This ruleset prioritizes user data protection by enforcing strict ownership on user-related data
- * while allowing public read access to shared learning resources. Data schema validation is relaxed to allow for rapid prototyping.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a user-ownership model for user data and allows public read access to lessons and quizzes.
  *
  * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the owning user.
- * - /lessons/{lessonId}: Publicly accessible lessons for all languages.
- * - /quizzes/{quizId}: Publicly accessible quizzes.
- * - /userProgress/{userId}: User-specific progress data, accessible only by the owning user.
- * - /userProgress/{userId}/pronunciationScores/{wordId}: Pronunciation scores, accessible only by the owning user.
- * - /courses/{languageId}/lexicon/{entryId}: Public lexicon entries for each language.
- * - /gamification/{userId}: This collection stores gamification stats by user.
+ * - /users/{userId}: Stores public user profile information. Access is restricted to the owner.
+ * - /lessons/{lessonId}: Stores lesson content. Publicly readable.
+ * - /quizzes/{quizId}: Stores quiz data. Publicly readable.
+ * - /userProgress/{userId}: Stores user progress. Access is restricted to the owner.
+ * - /userProgress/{userId}/pronunciationScores/{wordId}: Stores pronunciation scores. Access is restricted to the owner.
+ * - /courses/{languageId}/lexicon/{entryId}: Stores vocabulary entries for a language course. Publicly readable.
+ * - /gamification/{userId}: Stores gamification user data. Access is restricted to the owner.
  *
  * Key Security Decisions:
- * - User data (profiles, progress) is strictly controlled by the owning user.
- * - Lessons, quizzes, and lexicon are publicly readable but not writable by clients.
- * - No user listing is allowed.
- * - The default security posture for ambiguous relationships is to deny access.
+ * - Users can only read and write their own data under /users/{userId} and /userProgress/{userId}.
+ * - Listing of users is not allowed.
+ * - Lessons, quizzes and Lexicon are publicly readable, but only admins (not yet implemented) could modify them.
+ * - No schema validation is performed in this prototype to allow for rapid iteration.
  *
  * Denormalization for Authorization:
- *  N/A (No denormalization is needed in this ruleset)
- *
- * Structural Segregation:
- *  Uses separate collections for public (lessons, quizzes, lexicon) and private (user profiles, progress) data.
+ * - The `userId` is used in the path for both `/users` and `/userProgress` collections, enforcing ownership.
+ *   This avoids the need to store the `userId` inside the document and simplifies rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description: Secure function that checks if the user is signed in.
-     * @returns {boolean} True if the user is signed in, false otherwise.
+     * @description Checks if the request is made by a signed-in user.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description: Secure function to check if the authenticated user is the owner of the resource.
-     * @param {string} userId - The user ID to compare against the authenticated user's ID.
-     * @returns {boolean} True if the user is the owner, false otherwise.
+     * @description Checks if the authenticated user ID matches the provided user ID.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description: Secure function to check if the authenticated user is the owner of an existing resource.
-     * @param {string} userId - The user ID to compare against the authenticated user's ID.
-     * @returns {boolean} True if the user is the owner and the resource exists, false otherwise.
+     * @description Checks if the authenticated user is the existing owner of the document.
      */
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+        return isSignedIn() && isOwner(userId) && resource.data != null;
     }
 
     /**
-     * @description: Defines the rules for /users/{userId} documents.
-     * @path: /databases/{database}/documents/users/{userId}
-     * @allow: User (create) - A user can create their own profile if the userId matches their auth.uid.
-     * @allow: User (get, update, delete) - A user can only read, update, and delete their own profile.
-     * @deny: User (create) - A user cannot create a profile with a userId that doesn't match their auth.uid.
-     * @principle: Enforces document ownership for user profiles, restricting access to the owning user.
+     * @description Enforces that a new document has the correct owner ID.
+     */
+    function isCreatingWithOwnerId(userId) {
+        return request.resource.data.userId == userId;
+    }
+
+    /**
+     * @description Enforces that once a document is created, the owner ID cannot be changed.
+     */
+    function isOwnerIdImmutable(userId) {
+        return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description Defines rules for documents in the /users/{userId} collection.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' can create their own profile: auth.uid == 'user123'
+     * @deny (create) User with ID 'user456' cannot create a profile for 'user123': auth.uid != 'user123'
+     * @allow (get) User with ID 'user123' can read their profile: auth.uid == 'user123'
+     * @deny (get) User with ID 'user456' cannot read the profile of 'user123': auth.uid != 'user123'
+     * @principle Enforces document ownership for reads and writes.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.email is string && request.resource.data.name is string;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description: Defines the rules for /lessons/{lessonId} documents.
-     * @path: /databases/{database}/documents/lessons/{lessonId}
-     * @allow: Anyone can read lessons.
-     * @deny: No one can create, update or delete lessons through client side code.
-     * @principle: Allows public read access to lesson content while restricting write access.
+     * @description Defines rules for documents in the /lessons/{lessonId} collection.
+     * @path /lessons/{lessonId}
+     * @allow (get) Any user can read a lesson.
+     * @allow (list) Any user can list lessons.
+     * @deny (create) No user can create a lesson.
+     * @deny (update) No user can update a lesson.
+     * @deny (delete) No user can delete a lesson.
+     * @principle Allows public read access to lesson content.
      */
     match /lessons/{lessonId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description: Defines the rules for /quizzes/{quizId} documents.
-     * @path: /databases/{database}/documents/quizzes/{quizId}
-     * @allow: Anyone can read quizzes.
-     * @deny: No one can create, update or delete quizzes through client side code.
-     * @principle: Allows public read access to quizzes while restricting write access.
+     * @description Defines rules for documents in the /quizzes/{quizId} collection.
+     * @path /quizzes/{quizId}
+     * @allow (get) Any user can read a quiz.
+     * @allow (list) Any user can list quizzes.
+     * @deny (create) No user can create a quiz.
+     * @deny (update) No user can update a quiz.
+     * @deny (delete) No user can delete a quiz.
+     * @principle Allows public read access to quiz data.
      */
     match /quizzes/{quizId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description: Defines the rules for /userProgress/{userId} documents.
-     * @path: /databases/{database}/documents/userProgress/{userId}
-     * @allow: User (get, create, update, delete) - A user can only read, create, update, and delete their own progress data.
-     * @deny: User (get, create, update, delete) - A user cannot access or modify another user's progress data.
-     * @principle: Enforces document ownership for user progress, restricting access to the owning user.
+     * @description Defines rules for documents in the /userProgress/{userId} collection.
+     * @path /userProgress/{userId}
+     * @allow (create) User with ID 'user123' can create their progress data: auth.uid == 'user123'
+     * @deny (create) User with ID 'user456' cannot create progress data for 'user123': auth.uid != 'user123'
+     * @allow (get) User with ID 'user123' can read their progress data: auth.uid == 'user123'
+     * @deny (get) User with ID 'user456' cannot read the progress data of 'user123': auth.uid != 'user123'
+     * @principle Enforces document ownership for reads and writes.
      */
     match /userProgress/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.language is string;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description: Defines the rules for /userProgress/{userId}/pronunciationScores/{wordId} documents.
-     * @path: /databases/{database}/documents/userProgress/{userId}/pronunciationScores/{wordId}
-     * @allow: User (get, create, update, delete) - A user can only read, create, update, and delete their own pronunciation scores.
-     * @deny: User (get, create, update, delete) - A user cannot access or modify another user's pronunciation scores.
-     * @principle: Enforces document ownership for pronunciation scores, restricting access to the owning user.
+     * @description Defines rules for documents in the /userProgress/{userId}/pronunciationScores/{wordId} subcollection.
+     * @path /userProgress/{userId}/pronunciationScores/{wordId}
+     * @allow (create) User with ID 'user123' can create a pronunciation score: auth.uid == 'user123'
+     * @deny (create) User with ID 'user456' cannot create a pronunciation score for 'user123': auth.uid != 'user123'
+     * @allow (get) User with ID 'user123' can read their pronunciation score: auth.uid == 'user123'
+     * @deny (get) User with ID 'user456' cannot read the pronunciation score of 'user123': auth.uid != 'user123'
+     *  @principle Restricts access to pronunciation scores to the owning user.
      */
     match /userProgress/{userId}/pronunciationScores/{wordId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.word is string && request.resource.data.accuracy is number && request.resource.data.timestamp is string;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description: Defines the rules for /courses/{languageId}/lexicon/{entryId} documents.
-     * @path: /databases/{database}/documents/courses/{languageId}/lexicon/{entryId}
-     * @allow: Anyone can read lexicon entries.
-     * @deny: No one can create, update, or delete lexicon entries through client-side code.
-     * @principle: Allows public read access to the lexicon while restricting write access.
+     * @description Defines rules for documents in the /courses/{languageId}/lexicon/{entryId} collection.
+     * @path /courses/{languageId}/lexicon/{entryId}
+     * @allow (get) Any user can read a lexicon entry.
+     * @allow (list) Any user can list lexicon entries.
+     * @deny (create) No user can create a lexicon entry.
+     * @deny (update) No user can update a lexicon entry.
+     * @deny (delete) No user can delete a lexicon entry.
+     * @principle Allows public read access to lexicon data.
      */
     match /courses/{languageId}/lexicon/{entryId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
-    
+
     /**
-     * @description: Defines the rules for /gamification/{userId} documents.
-     * @path: /databases/{database}/documents/gamification/{userId}
-     * @allow: User (get) - A user can only read their own gamification data.
-     * @deny: User (create, update, delete) - A user cannot create, update, or delete the document.
-     * @principle: Enforces document ownership for gamification data, restricting read access to the owning user and preventing client-side writes.
+     * @description Defines rules for documents in the /gamification/{userId} collection.
+     * @path /gamification/{userId}
+     * @allow (create) User with ID 'user123' can create their gamification data: auth.uid == 'user123'
+     * @deny (create) User with ID 'user456' cannot create gamification data for 'user123': auth.uid != 'user123'
+     * @allow (get) User with ID 'user123' can read their gamification data: auth.uid == 'user123'
+     * @deny (get) User with ID 'user456' cannot read the gamification data of 'user123': auth.uid != 'user123'
+     * @principle Enforces document ownership for reads and writes.
      */
     match /gamification/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create, update, delete: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
   }
 }
