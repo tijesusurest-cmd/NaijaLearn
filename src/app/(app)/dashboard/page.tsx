@@ -66,30 +66,32 @@ export default function DashboardPage() {
         )}
       </div>
 
-
-      <UserStats
-        points={gamificationData?.points || 0}
-        streak={gamificationData?.streaks || 0}
-      />
-      
-      <Card>
-        <CardHeader>
-            <CardTitle className="font-headline">Your Progress for {activeLanguage?.name}</CardTitle>
-        </CardHeader>
-        <CardContent>
-             <div className="flex justify-between items-center mb-2">
-                <span className="text-sm text-muted-foreground">Overall Progress</span>
-                <span className="text-sm font-bold">{completedLessonsCount} / {totalLessonsCount} Lessons</span>
-            </div>
-            <Progress value={overallProgress} />
-             <Button asChild className="mt-4 w-full md:w-auto">
-                <Link href="/lessons">
-                    View All Lessons
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-            </Button>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle className="font-headline">Your Progress for {activeLanguage?.name}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="flex justify-between items-center mb-2">
+                    <span className="text-sm text-muted-foreground">Overall Progress</span>
+                    <span className="text-sm font-bold">{completedLessonsCount} / {totalLessonsCount} Lessons</span>
+                </div>
+                <Progress value={overallProgress} />
+                <Button asChild className="mt-4 w-full md:w-auto">
+                    <Link href="/lessons">
+                        View All Lessons
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+        <div className="space-y-6">
+             <UserStats
+                points={gamificationData?.points || 0}
+                streak={gamificationData?.streaks || 0}
+            />
+        </div>
+      </div>
 
 
       {user && <RecommendedLessons userId={user.uid} />}
@@ -109,13 +111,12 @@ function DashboardSkeleton() {
         <Skeleton className="h-10 w-28" />
       </div>
 
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Skeleton className="h-48 lg:col-span-2" />
+        <div className="space-y-6">
+            <Skeleton className="h-24 w-full" />
+        </div>
       </div>
-
-      <Skeleton className="h-40 w-full" />
 
       <RecommendedLessonsSkeleton />
       
