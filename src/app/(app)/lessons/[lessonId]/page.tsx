@@ -2,7 +2,7 @@
 'use client';
 
 import { lessons } from '@/lib/data';
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -15,8 +15,9 @@ import { useUser, useFirestore } from '@/firebase';
 import { doc, updateDoc, arrayUnion, increment } from 'firebase/firestore';
 import LessonIntro from '@/components/lessons/lesson-intro';
 
-export default function LessonPage({ params }: { params: { lessonId: string } }) {
+export default function LessonPage() {
   const router = useRouter();
+  const params = useParams();
   const { toast } = useToast();
   const { user } = useUser();
   const firestore = useFirestore();
@@ -26,7 +27,7 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const lessonId = params.lessonId;
+  const lessonId = params.lessonId as string;
   const lesson = lessons.find((l) => l.id === lessonId);
 
   if (!lesson) {
