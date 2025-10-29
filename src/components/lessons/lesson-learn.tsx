@@ -3,17 +3,17 @@
 import type { Lesson } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Volume2 } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 
-type LessonIntroProps = {
+type LessonLearnProps = {
   lesson: Lesson;
   onStart: () => void;
 };
 
-export default function LessonIntro({ lesson, onStart }: LessonIntroProps) {
+export default function LessonLearn({ lesson, onStart }: LessonLearnProps) {
     const router = useRouter();
 
   return (
@@ -43,7 +43,22 @@ export default function LessonIntro({ lesson, onStart }: LessonIntroProps) {
           <CardDescription className="text-lg">{lesson.description}</CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="prose prose-lg dark:prose-invert max-w-none">
+            <h3 className="font-bold text-xl mb-4 font-headline">Vocabulary for this lesson:</h3>
+            <div className="space-y-4">
+              {lesson.content.vocabulary.map((item, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div>
+                    <p className="font-semibold text-lg text-primary">{item.word}</p>
+                    <p className="text-muted-foreground">{item.meaning}</p>
+                  </div>
+                  <Button variant="ghost" size="icon" disabled>
+                    <Volume2 className="h-5 w-5" />
+                    <span className="sr-only">Play audio</span>
+                  </Button>
+                </div>
+              ))}
+            </div>
+             <div className="prose prose-lg dark:prose-invert max-w-none mt-6">
                 <p>{lesson.content.text}</p>
             </div>
         </CardContent>

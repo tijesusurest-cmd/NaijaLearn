@@ -45,6 +45,11 @@ export type QuizExercise = {
   answer: string;
 };
 
+export type VocabularyItem = {
+  word: string;
+  meaning: string;
+};
+
 export type Lesson = {
   id: string;
   level?: number;
@@ -56,6 +61,7 @@ export type Lesson = {
   content: {
     imageUrl?: string;
     text: string;
+    vocabulary: VocabularyItem[];
   };
   exercises: {
       quizzes: QuizExercise[];

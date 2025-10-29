@@ -44,6 +44,18 @@ export const lessons: Lesson[] = [
     content: {
       text: 'In Yoruba, greetings are very important. Start with these common greetings.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Bawo', meaning: 'Hi!' },
+        { word: 'E kaaro', meaning: 'Good morning!' },
+        { word: 'E kasan', meaning: 'Good afternoon!' },
+        { word: 'E kale', meaning: 'Good evening!' },
+        { word: 'E kabo', meaning: 'Welcome!' },
+        { word: 'Bawo lowa?', meaning: 'How are you?' },
+        { word: "Mowa dada, Ese", meaning: "I'm fine, thank you!" },
+        { word: 'Ese gan', meaning: 'Thank you!' },
+        { word: "Ko t’ope", meaning: "You're welcome!" },
+        { word: 'Wole wa', meaning: 'Come in!' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -71,6 +83,23 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Quickly learn useful single words and short expressions.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Oda', meaning: 'Good' },
+        { word: 'Koda', meaning: 'Bad' },
+        { word: 'Koda kobaje', meaning: 'So-so' },
+        { word: 'Nla', meaning: 'Big' },
+        { word: 'Kekere', meaning: 'Small' },
+        { word: 'Eni', meaning: 'Today' },
+        { word: 'Ni’sin', meaning: 'Now' },
+        { word: 'Ola', meaning: 'Tomorrow' },
+        { word: 'Ana', meaning: 'Yesterday' },
+        { word: 'Be’ni', meaning: 'Yes' },
+        { word: 'Be’ko', meaning: 'No' },
+        { word: 'Yara', meaning: 'Fast' },
+        { word: 'Koyara', meaning: 'Slow' },
+        { word: 'Gbona', meaning: 'Hot' },
+        { word: 'Tutu', meaning: 'Cold' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -121,6 +150,20 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Common expressions for day-to-day situations.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Ago melo lolu?', meaning: 'What time is it?' },
+        { word: "Ago meta lolu", meaning: "It's 3 o'clock" },
+        { word: 'Fun mi leleyi!', meaning: 'Give me this!' },
+        { word: 'S’o da e loju?', meaning: 'Are you sure?' },
+        { word: 'Gba eleyi!', meaning: 'Take this!' },
+        { word: 'Otutu gan nibi gan', meaning: "It's freezing" },
+        { word: 'Otutu nibi', meaning: "It's cold" },
+        { word: 'Ogbona nibi', meaning: "It's hot" },
+        { word: 'S’o feran e?', meaning: 'Do you like it?' },
+        { word: 'Moferan gan!', meaning: 'I really like it!' },
+        { word: 'Ebi npa mi', meaning: "I'm hungry" },
+        { word: 'Orungbe ngbe mi', meaning: "I'm thirsty" },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -155,6 +198,16 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Introduce yourself and get to know others.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Kini oruko e?', meaning: "What's your name?" },
+        { word: 'Oruko mi ni...', meaning: 'My name is...' },
+        { word: 'Inumidun lati ri e', meaning: 'Nice to meet you!' },
+        { word: 'Ilu wo loti wa?', meaning: 'Where are you from?' },
+        { word: 'Mowa lati ilu...', meaning: "I'm from..." },
+        { word: 'S’ole so ede yoruba?', meaning: 'Do you speak Yoruba?' },
+        { word: 'Moferan yoruba', meaning: 'I like Yoruba' },
+        { word: 'Mongbiyanju lati ko ede yoruba', meaning: 'I’m trying to learn Yoruba' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -180,6 +233,15 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Never get lost again with these essential phrases.',
       imageUrl: getImageUrl('lesson-market'),
+      vocabulary: [
+        { word: 'Ejo', meaning: 'Excuse me!' },
+        { word: 'Mi o mona', meaning: "I'm lost" },
+        { word: 'S’ele ran mi lowo?', meaning: 'Can you help me?' },
+        { word: 'Se mole ran e lowo?', meaning: 'Can I help you?' },
+        { word: 'Malo lookan', meaning: 'Go straight' },
+        { word: 'Ya si apa osi', meaning: 'Turn left' },
+        { word: 'Ya si apa otun', meaning: 'Turn right' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -212,6 +274,16 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Learn how to talk about money and prices in Yoruba.',
       imageUrl: getImageUrl('lesson-money'),
+      vocabulary: [
+        { word: 'Eelo ni?', meaning: 'How much is it?' },
+        { word: 'Owo', meaning: 'Money' },
+        { word: 'O gbowolori', meaning: 'It is expensive' },
+        { word: 'Ko gbowolori', meaning: 'It is cheap' },
+        { word: 'Se e ni sanji?', meaning: 'Do you have change?' },
+        { word: 'Naira', meaning: 'Naira (Nigerian Currency)' },
+        { word: 'Mo fe sanwo', meaning: 'I want to pay' },
+        { word: 'Gba owo re', meaning: 'Take your money' },
+      ],
     },
     exercises: {
       speakingPractice: [],
@@ -237,6 +309,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'End conversations politely with these farewells.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Od’igba', meaning: 'Have a nice day!' },
+        { word: 'Od’aro', meaning: 'Good night!' },
+        { word: 'Mari e ni’gba mi', meaning: 'See you later!' },
+        { word: 'Mari e laipe', meaning: 'See you soon!' },
+        { word: 'Od’abo', meaning: 'Good bye!' },
+        { word: 'Irin ajo ada o', meaning: 'Have a good trip!' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -260,6 +340,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Celebrate with friends and family using these festive phrases.',
       imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Pade orire', meaning: 'Good luck!' },
+        { word: 'Eku ojo ibi', meaning: 'Happy birthday!' },
+        { word: 'Eku odun tuntun', meaning: 'Happy new year!' },
+        { word: 'Eku odun keresimesi', meaning: 'Merry Christmas!' },
+        { word: 'Eku ori ire', meaning: 'Congratulations!' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -284,6 +371,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Stay safe with these important survival phrases.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Egbawa o!', meaning: 'Help!' },
+        { word: 'Ina!', meaning: 'Fire!' },
+        { word: 'Ole!', meaning: 'Thief!' },
+        { word: 'Epe olopa!', meaning: 'Call the police!' },
+        { word: 'Epe dokita!', meaning: 'Call a doctor!' },
+        { word: 'Moferi dokita', meaning: 'I need a doctor' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -322,6 +417,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Clear up confusion with these helpful phrases.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Ema binu', meaning: 'Sorry!' },
+        { word: 'Kosi’yonu', meaning: 'No problem!' },
+        { word: 'Se ole tunso jo?', meaning: 'Can you repeat please?' },
+        { word: 'Ko ye mi!', meaning: "I don't understand!" },
+        { word: 'Mi o mo!', meaning: "I don't know!" },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -346,6 +448,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Express yourself when you\'re frustrated, but keep it polite.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Kantan kantan leyi!', meaning: 'This is nonsense!' },
+        { word: 'Oluwa o!', meaning: 'My God!' },
+        { word: 'Mogbe!', meaning: 'Oh gosh!' },
+        { word: 'S’onsiere ni?', meaning: 'Are you crazy?' },
+        { word: 'Fimi sile!', meaning: 'Leave me alone!' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -372,6 +481,15 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Yoruba names are rich in meaning and history. Here are some common ones.',
       imageUrl: getImageUrl('lesson-names'),
+      vocabulary: [
+        { word: 'Abayomi', meaning: 'born to bring joy' },
+        { word: 'Babatunde', meaning: 'father has returned' },
+        { word: 'Ayodele', meaning: 'Joy has come home' },
+        { word: 'Damola', meaning: 'Mixed with wealth' },
+        { word: 'Eniola', meaning: 'Person of wealth' },
+        { word: 'Simisola', meaning: 'Rest in wealth' },
+        { word: 'Tolulope', meaning: 'To God be the praise' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -397,23 +515,23 @@ export const lessons: Lesson[] = [
         { question: 'Mayowa', options: ['One who brings joy', 'I see joy', 'Image of the mother', 'Mother has returned'], answer: 'One who brings joy' },
         { question: 'Mobolaji', options: ['I woke up with wealth', 'Love me', 'Beautiful', 'The crown has met wealth'], answer: 'I woke up with wealth' },
         { question: 'Morayo', options: ['I see joy', 'The king loves me', 'The crown that came from over the sea', 'The crown befits me'], answer: 'I see joy' },
-        { question: 'Nifemi', options: ['Love me', 'Wealth has come home', 'Second child after twins', 'Joy has filled the home'], answer: 'Love me' },
-        { question: 'Obafemi', options: ['The king loves me', 'My God has come', 'Follow me home', 'Build a home for me'], answer: 'The king loves me' },
-        { question: 'Oladele', options: ['Wealth has come home', 'Thank God', 'A joy to behold', 'Wait and enjoy life'], answer: 'Wealth has come home' },
-        { question: 'Olumide', options: ['My God has come', 'I should be grateful', 'Sorrow becomes joy', 'Honor confers a crown'], answer: 'My God has come' },
-        { question: 'Oluwaseun', options: ['Thank God', 'Honey mixed with wealth', 'Child born after twins', 'Born on a Friday'], answer: 'Thank God' },
-        { question: 'Opeyemi', options: ['I should be grateful', 'Stay with me', 'The care of God', 'Born on a Friday'], answer: 'I should be grateful' },
-        { question: 'Oyindamola', options: ['Honey mixed with wealth', 'Conquer', 'This one will not die', 'I am grateful'], answer: 'Honey mixed with wealth' },
-        { question: 'Rotimi', options: ['Stay with me', 'Rest in wealth', 'I have become wealthy', 'I have someone to cherish'], answer: 'Stay with me' },
-        { question: 'Segun', options: ['Conquer', 'Draw close to me', 'The joy is multiplied', 'My wealth is increased'], answer: 'Conquer' },
-        { question: 'Simisola', options: ['Rest in wealth', 'Boy of joy', 'Wealth has come home', 'God loves me'], answer: 'Rest in wealth' },
-        { question: 'Sunkanmi', options: ['Draw close to me', 'Mine is worthy of thanks', 'God has given me to cherish', 'God brings joy'], answer: 'Draw close to me' },
-        { question: 'Tayo', options: ['Boy of joy', 'Our situation is worthy of thanks', 'God creates wealth', 'God is great'], answer: 'Boy of joy' },
-        { question: 'Temitope', options: ['Mine is worthy of thanks', 'To God be the praise', 'A child who met wealth at home', 'A child is worth joy'], answer: 'Mine is worthy of thanks' },
-        { question: 'Tiwatope', options: ['Our situation is worthy of thanks', 'Image of the mother', 'A child is as worthy as wealth', 'born to be cherished'], answer: 'Our situation is worthy of thanks' },
-        { question: 'Tolulope', options: ['To God be the praise', 'Mother has returned', 'one who is sweet to have', 'born into wealth'], answer: 'To God be the praise' },
-        { question: 'Yejide', options: ['Image of the mother', 'Beautiful', 'one who possesses', 'warrior'], answer: 'Image of the mother' },
-        { question: 'Yewande', options: ['Mother has returned', 'The crown has met wealth', 'the mercy of God is in abundance', 'joy'], answer: 'Mother has returned' },
+        { question: 'Nifemi', options: ['Love me', 'Wealth has come home', 'My God has come', 'Thank God'], answer: 'Love me' },
+        { question: 'Obafemi', options: ['The king loves me', 'Carry me into wealth', 'Give praise to the Lord', 'I should be grateful'], answer: 'The king loves me' },
+        { question: 'Oladele', options: ['Wealth has come home', 'My God has come', 'Follow me home', 'Build a home for me'], answer: 'Wealth has come home' },
+        { question: 'Olumide', options: ['My God has come', 'Thank God', 'A joy to behold', 'Wait and enjoy life'], answer: 'My God has come' },
+        { question: 'Oluwaseun', options: ['Thank God', 'I should be grateful', 'Sorrow becomes joy', 'Honor confers a crown'], answer: 'Thank God' },
+        { question: 'Opeyemi', options: ['I should be grateful', 'Honey mixed with wealth', 'Child born after twins', 'Born on a Friday'], answer: 'I should be grateful' },
+        { question: 'Oyindamola', options: ['Honey mixed with wealth', 'Stay with me', 'The care of God', 'Born on a Friday'], answer: 'Honey mixed with wealth' },
+        { question: 'Rotimi', options: ['Stay with me', 'Conquer', 'This one will not die', 'I am grateful'], answer: 'Stay with me' },
+        { question: 'Segun', options: ['Conquer', 'Rest in wealth', 'I have become wealthy', 'I have someone to cherish'], answer: 'Conquer' },
+        { question: 'Simisola', options: ['Rest in wealth', 'Draw close to me', 'The joy is multiplied', 'My wealth is increased'], answer: 'Rest in wealth' },
+        { question: 'Sunkanmi', options: ['Draw close to me', 'Boy of joy', 'Wealth has come home', 'God loves me'], answer: 'Draw close to me' },
+        { question: 'Tayo', options: ['Boy of joy', 'Mine is worthy of thanks', 'God has given me to cherish', 'God brings joy'], answer: 'Boy of joy' },
+        { question: 'Temitope', options: ['Mine is worthy of thanks', 'Our situation is worthy of thanks', 'God creates wealth', 'God is great'], answer: 'Mine is worthy of thanks' },
+        { question: 'Tiwatope', options: ['Our situation is worthy of thanks', 'To God be the praise', 'A child who met wealth at home', 'A child is worth joy'], answer: 'Our situation is worthy of thanks' },
+        { question: 'Tolulope', options: ['To God be the praise', 'Image of the mother', 'A child is as worthy as wealth', 'born to be cherished'], answer: 'To God be the praise' },
+        { question: 'Yejide', options: ['Image of the mother', 'Mother has returned', 'one who is sweet to have', 'born into wealth'], answer: 'Image of the mother' },
+        { question: 'Yewande', options: ['Mother has returned', 'Beautiful', 'one who possesses', 'warrior'], answer: 'Mother has returned' },
       ]
     },
   },
@@ -429,6 +547,16 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Greetings are a vital part of Igbo culture. Learn these essential phrases.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Ndewo', meaning: 'Hello' },
+        { word: 'Kedu?', meaning: 'How are you?' },
+        { word: 'Ọ dị mma', meaning: 'I am fine' },
+        { word: 'I bọọla chi?', meaning: 'Good morning?' },
+        { word: 'Ka omesia', meaning: 'Goodbye' },
+        { word: 'Daalu', meaning: 'Thank you' },
+        { word: 'Nnọọ', meaning: 'Welcome' },
+        { word: 'Gini bụ aha gị?', meaning: 'What is your name?' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -456,6 +584,15 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Talk about your family with these Igbo words.',
       imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Nna', meaning: 'Father' },
+        { word: 'Nne', meaning: 'Mother' },
+        { word: 'Nwanne nwoke', meaning: 'Brother' },
+        { word: 'Nwanne nwaanyị', meaning: 'Sister' },
+        { word: 'Nwa', meaning: 'Child' },
+        { word: 'Di', meaning: 'Husband' },
+        { word: 'Nwunye', meaning: 'Wife' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -482,6 +619,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Navigate a bustling market with these essential Igbo phrases.',
       imageUrl: getImageUrl('lesson-market'),
+      vocabulary: [
+        { word: 'Ego ole ka ọ bụ?', meaning: 'How much is it?' },
+        { word: 'Biko, wetulata ya', meaning: 'Please, reduce the price' },
+        { word: 'Achọrọ m ịzụ...', meaning: 'I want to buy...' },
+        { word: 'Nke a dị mma', meaning: 'This one is good' },
+        { word: 'Inwere nke ọzọ?', meaning: 'Do you have another one?' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -506,6 +650,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Learn how to talk about money and prices in Igbo.',
       imageUrl: getImageUrl('lesson-money'),
+      vocabulary: [
+        { word: 'Ego ole?', meaning: 'How much money?' },
+        { word: 'Ego', meaning: 'Money' },
+        { word: 'Ọ dị ọnụ', meaning: 'It is expensive' },
+        { word: 'Ọ dị ọnụ ala', meaning: 'It is cheap' },
+        { word: 'I nwere chere?', meaning: 'Do you have change?' },
+        { word: 'Naira', meaning: 'Naira (Nigerian Currency)' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -529,7 +681,15 @@ export const lessons: Lesson[] = [
     difficulty: 'medium',
     content: {
         text: 'Learn numbers to get you started with counting up to 100.',
-        imageUrl: getImageUrl('lesson-counting')
+        imageUrl: getImageUrl('lesson-counting'),
+        vocabulary: [
+          { word: 'Otu', meaning: 'One' },
+          { word: 'Abụọ', meaning: 'Two' },
+          { word: 'Atọ', meaning: 'Three' },
+          { word: 'Iri', meaning: 'Ten' },
+          { word: 'Iri abụọ', meaning: 'Twenty' },
+          { word: 'Nari', meaning: 'One hundred' },
+        ]
     },
     exercises: {
       speakingPractice: [],
@@ -569,6 +729,18 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Quickly learn useful single words and short expressions in Igbo.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Ee', meaning: 'Yes' },
+        { word: 'Mba', meaning: 'No' },
+        { word: 'Ọma', meaning: 'Good' },
+        { word: 'Ọjọọ', meaning: 'Bad' },
+        { word: 'Taa', meaning: 'Today' },
+        { word: 'Echi', meaning: 'Tomorrow' },
+        { word: 'Ụnyahụ', meaning: 'Yesterday' },
+        { word: 'Gịnị?', meaning: 'What?' },
+        { word: 'Onye?', meaning: 'Who?' },
+        { word: 'Ebee?', meaning: 'Where?' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -597,6 +769,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Common Igbo expressions for day-to-day situations.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Agụụ na-agụ m', meaning: "I'm hungry" },
+        { word: 'Akpịrị na-akpọ m nkụ', meaning: "I'm thirsty" },
+        { word: 'Oge agaala', meaning: "It's late" },
+        { word: 'E jisikwala ike', meaning: 'Well done' },
+        { word: 'Aghọtaghị m', meaning: "I don't understand" },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -619,6 +798,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Introduce yourself and get to know others in Igbo.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Gini bụ aha gị?', meaning: "What's your name?" },
+        { word: 'Aha m bụ...', meaning: 'My name is...' },
+        { word: 'E si ebee?', meaning: 'Where are you from?' },
+        { word: 'A si m na...', meaning: "I'm from..." },
+        { word: 'Ọ na-atọ m ụtọ izute gị', meaning: 'Nice to meet you!' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -641,6 +827,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Stay safe with these important survival phrases in Igbo.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Nyere m aka!', meaning: 'Help!' },
+        { word: 'Kwụsị!', meaning: 'Stop!' },
+        { word: 'Ọkụ!', meaning: 'Fire!' },
+        { word: 'Onye ohi!', meaning: 'Thief!' },
+        { word: 'Kpọọ ndị uwe ojii!', meaning: 'Call the police!' },
+        { word: 'Achọrọ m dọkịta', meaning: 'I need a doctor' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -665,6 +859,11 @@ export const lessons: Lesson[] = [
     content: {
       text: 'End conversations politely with these Igbo farewells.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Ka omesia', meaning: 'Goodbye' },
+        { word: 'Ka anyị hụ ọzọ', meaning: 'See you again' },
+        { word: 'Jee nke ọma', meaning: 'Go well' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -685,6 +884,12 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Celebrate with friends and family using these festive Igbo phrases.',
       imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Ezi ekeresimesi', meaning: 'Merry Christmas' },
+        { word: 'Afọ ọhụrụ ọma', meaning: 'Happy New Year' },
+        { word: 'Ezi ncheta ọmụmụ', meaning: 'Happy Birthday' },
+        { word: 'Kelechi gọzie gị', meaning: 'May God bless you' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -706,6 +911,12 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Clear up confusion with these helpful Igbo phrases.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Biko, kwuo ya ọzọ', meaning: 'Please, say it again' },
+        { word: 'Aghọtaghị m', meaning: "I don't understand" },
+        { word: 'Amaghị m', meaning: "I don't know" },
+        { word: 'Biko, jiri nwayọọ kwuo okwu', meaning: 'Please, speak slowly' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -727,6 +938,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Igbo names often have deep meanings. Here are some common ones.',
       imageUrl: getImageUrl('lesson-names'),
+      vocabulary: [
+        { word: 'Chiamaka', meaning: 'God is beautiful' },
+        { word: 'Chidinma', meaning: 'God is good' },
+        { word: 'Ngozi', meaning: 'Blessing' },
+        { word: 'Emeka', meaning: 'Great deeds' },
+        { word: 'Obinna', meaning: "Father's heart" },
+        { word: 'Uchechukwu', meaning: "God's will" },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -777,6 +996,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Start conversations in Hausa with these common greetings.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Sannu', meaning: 'Hello' },
+        { word: 'Ina kwana?', meaning: 'Good morning (How did you sleep?)' },
+        { word: 'Lafiya lau', meaning: 'Fine / In good health' },
+        { word: 'Yaya aiki?', meaning: 'How is work?' },
+        { word: 'Sai anjima', meaning: 'See you later' },
+        { word: 'Na gode', meaning: 'Thank you' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -803,6 +1030,15 @@ export const lessons: Lesson[] = [
     content: {
       text: 'In Hausa, "Uba" means father and "Uwa" means mother. "Yaro" is boy and "Yarinya" is girl.',
       imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Uba', meaning: 'Father' },
+        { word: 'Uwa', meaning: 'Mother' },
+        { word: 'Ɗan\'uwa', meaning: 'Brother' },
+        { word: 'Yar\'uwa', meaning: 'Sister' },
+        { word: 'Yaro', meaning: 'Boy / Son' },
+        { word: 'Miji', meaning: 'Husband' },
+        { word: 'Mata', meaning: 'Wife' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -827,7 +1063,14 @@ export const lessons: Lesson[] = [
     difficulty: 'medium',
     content: {
         text: 'Learn numbers to get you started with counting up to 100.',
-        imageUrl: getImageUrl('lesson-counting')
+        imageUrl: getImageUrl('lesson-counting'),
+        vocabulary: [
+          { word: 'Ɗaya', meaning: 'One' },
+          { word: 'Biyu', meaning: 'Two' },
+          { word: 'Goma', meaning: 'Ten' },
+          { word: 'Ashirin', meaning: 'Twenty' },
+          { word: 'Ɗari', meaning: 'One hundred' },
+        ]
     },
     exercises: {
       speakingPractice: [],
@@ -866,6 +1109,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Navigate a bustling market with these essential Hausa phrases.',
       imageUrl: getImageUrl('lesson-market'),
+      vocabulary: [
+        { word: 'Nawa ne?', meaning: 'How much is it?' },
+        { word: 'Don Allah, a rage min', meaning: 'Please, reduce the price' },
+        { word: 'Ina so in saya...', meaning: 'I want to buy...' },
+        { word: 'Wannan yana da kyau', meaning: 'This one is good' },
+        { word: 'Akwai wani?', meaning: 'Do you have another one?' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -888,6 +1138,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Learn how to talk about money and prices in Hausa.',
       imageUrl: getImageUrl('lesson-money'),
+      vocabulary: [
+        { word: 'Nawa ne kuɗin?', meaning: 'How much is the money (price)?' },
+        { word: 'Kuɗi', meaning: 'Money' },
+        { word: 'Yana da tsada', meaning: 'It is expensive' },
+        { word: 'Ba shi da tsada', meaning: 'It is not expensive / cheap' },
+        { word: 'Kana da canji?', meaning: 'Do you have change?' },
+        { word: 'Naira', meaning: 'Naira (Nigerian Currency)' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -912,6 +1170,16 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Quickly learn useful single words and short expressions in Hausa.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Eh', meaning: 'Yes' },
+        { word: 'A\'a', meaning: 'No' },
+        { word: 'Lafiya', meaning: 'Fine / Good' },
+        { word: 'Mummuna', meaning: 'Bad / Ugly' },
+        { word: 'Yau', meaning: 'Today' },
+        { word: 'Gobe', meaning: 'Tomorrow' },
+        { word: 'Jiya', meaning: 'Yesterday' },
+        { word: 'Yanzu', meaning: 'Now' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -940,6 +1208,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Common Hausa expressions for day-to-day situations.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Yunwa nake ji', meaning: "I'm hungry" },
+        { word: 'Kishi nake ji', meaning: "I'm thirsty" },
+        { word: 'Ban gane ba', meaning: "I don't understand" },
+        { word: 'Angama', meaning: 'It is finished' },
+        { word: 'Madalla', meaning: 'Excellent / Well done' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -962,6 +1237,13 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Introduce yourself and get to know others in Hausa.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Mene ne sunanka?', meaning: "What's your name?" },
+        { word: 'Sunana...', meaning: 'My name is...' },
+        { word: 'Daga ina kake?', meaning: 'Where are you from?' },
+        { word: 'Ni daga...', meaning: "I'm from..." },
+        { word: 'Na ji daɗin haɗuwa da kai', meaning: 'Nice to meet you!' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -984,6 +1266,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Stay safe with these important survival phrases in Hausa.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'A taimaka!', meaning: 'Help!' },
+        { word: 'Tsaya!', meaning: 'Stop!' },
+        { word: 'Wuta!', meaning: 'Fire!' },
+        { word: 'An yi sata!', meaning: 'There is a thief!' },
+        { word: 'Kira yan sanda!', meaning: 'Call the police!' },
+        { word: 'Ina neman likita', meaning: 'I need a doctor' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -1008,6 +1298,11 @@ export const lessons: Lesson[] = [
     content: {
       text: 'End conversations politely with these Hausa farewells.',
       imageUrl: getImageUrl('lesson-greetings'),
+      vocabulary: [
+        { word: 'Sai anjima', meaning: 'See you later' },
+        { word: 'Sai gobe', meaning: 'See you tomorrow' },
+        { word: 'Allah ya kiyaye hanya', meaning: 'May God protect the way (safe journey)' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -1028,6 +1323,12 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Celebrate with friends and family using these festive Hausa phrases.',
       imageUrl: getImageUrl('lesson-family'),
+      vocabulary: [
+        { word: 'Barka da Kirsimeti', meaning: 'Merry Christmas' },
+        { word: 'Barka da sabuwar shekara', meaning: 'Happy New Year' },
+        { word: 'Barka da ranar haihuwa', meaning: 'Happy Birthday' },
+        { word: 'Barka da Sallah', meaning: 'Happy Eid festival' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -1049,6 +1350,12 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Clear up confusion with these helpful Hausa phrases.',
       imageUrl: getImageUrl('lesson-phrases'),
+      vocabulary: [
+        { word: 'Ban gane ba', meaning: "I don't understand" },
+        { word: 'Ban sani ba', meaning: "I don't know" },
+        { word: 'Don Allah, a maimaita', meaning: 'Please, repeat' },
+        { word: 'A hankali don Allah', meaning: 'Slowly, please' },
+      ]
     },
     exercises: {
       speakingPractice: [],
@@ -1070,6 +1377,14 @@ export const lessons: Lesson[] = [
     content: {
       text: 'Hausa names are often related to Islamic tradition and day of birth. Here are some common ones.',
       imageUrl: getImageUrl('lesson-names'),
+      vocabulary: [
+        { word: 'Aisha', meaning: 'Living, prosperous' },
+        { word: 'Fatima', meaning: 'Captivating, a woman who abstains' },
+        { word: 'Hassan', meaning: 'Handsome, beautiful' },
+        { word: 'Musa', meaning: 'A prophet\'s name (Moses)' },
+        { word: 'Danjuma', meaning: 'Born on a Friday' },
+        { word: 'Garba', meaning: 'Born on a Saturday' },
+      ]
     },
     exercises: {
       speakingPractice: [],

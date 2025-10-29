@@ -4,7 +4,7 @@
 import { lessons } from '@/lib/data';
 import { notFound, useRouter, useParams } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronLeft } from 'lucide-react';
+import { ArrowLeft, ChevronLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -13,7 +13,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc, arrayUnion, increment } from 'firebase/firestore';
-import LessonIntro from '@/components/lessons/lesson-intro';
+import LessonLearn from '@/components/lessons/lesson-learn';
 
 export default function LessonPage() {
   const router = useRouter();
@@ -105,7 +105,7 @@ export default function LessonPage() {
   };
   
   if (phase === 'learn') {
-    return <LessonIntro lesson={lesson} onStart={() => setPhase('quiz')} />
+    return <LessonLearn lesson={lesson} onStart={() => setPhase('quiz')} />
   }
 
   return (
