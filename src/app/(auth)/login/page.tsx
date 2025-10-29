@@ -21,8 +21,18 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
 import { useAuth, useUser, useFirestore } from '@/firebase';
-import { initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase/non-blocking-login';
+import { initiateEmailSignIn, initiateGoogleSignIn, initiatePasswordReset } from '@/firebase/non-blocking-login';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -38,6 +48,12 @@ const formSchema = z.object({
   }),
   password: z.string().min(1, {
     message: 'Password is required.',
+  }),
+});
+
+const resetSchema = z.object({
+  resetEmail: z.string().email({
+    message: 'Please enter a valid email address.',
   }),
 });
 
@@ -90,6 +106,8 @@ export default function LoginPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -97,6 +115,13 @@ export default function LoginPage() {
     defaultValues: {
       email: '',
       password: '',
+    },
+  });
+  
+  const resetForm = useForm<z.infer<typeof resetSchema>>({
+    resolver: zodResolver(resetSchema),
+    defaultValues: {
+      resetEmail: '',
     },
   });
 
@@ -158,6 +183,31 @@ export default function LoginPage() {
         });
     }
   }
+
+  async function onResetSubmit(values: z.infer<typeof resetSchema>) {
+    setIsResetting(true);
+    if (!auth) {
+        toast({ variant: 'destructive', title: 'Authentication service not ready.' });
+        setIsResetting(false);
+        return;
+    }
+    try {
+        await initiatePasswordReset(auth, values.resetEmail);
+        toast({
+            title: 'Password Reset Email Sent',
+            description: `If an account exists for ${values.resetEmail}, you will receive a password reset link.`,
+        });
+        setResetDialogOpen(false);
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Reset Failed',
+            description: 'Could not send password reset email. Please try again.',
+        });
+    } finally {
+        setIsResetting(false);
+    }
+  }
   
   if (isUserLoading || user) {
     return (
@@ -200,7 +250,50 @@ export default function LoginPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                    <div className="flex items-center">
+                        <FormLabel>Password</FormLabel>
+                         <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="link" className="ml-auto p-0 h-auto text-sm">
+                                    Forgot Password?
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Reset Password</DialogTitle>
+                                    <DialogDescription>
+                                        Enter your email address and we will send you a link to reset your password.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <Form {...resetForm}>
+                                    <form onSubmit={resetForm.handleSubmit(onResetSubmit)} className="grid gap-4 py-4">
+                                        <FormField
+                                            control={resetForm.control}
+                                            name="resetEmail"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel className="sr-only">Email</FormLabel>
+                                                    <FormControl>
+                                                        <Input type="email" placeholder="m@example.com" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button type="button" variant="secondary">Cancel</Button>
+                                            </DialogClose>
+                                            <Button type="submit" disabled={isResetting}>
+                                                {isResetting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                                Send Reset Link
+                                            </Button>
+                                        </DialogFooter>
+                                    </form>
+                                </Form>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
                   <FormControl>
                     <Input type="password" {...field} />
                   </FormControl>
