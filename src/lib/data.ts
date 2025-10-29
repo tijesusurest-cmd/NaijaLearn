@@ -33,6 +33,7 @@ export const languages: Language[] = [
 ];
 
 export const lessons: Lesson[] = [
+  // YORUBA LESSONS
   {
     id: 'yor-greetings',
     languageId: 'yoruba',
@@ -391,6 +392,8 @@ export const lessons: Lesson[] = [
       ]
     },
   },
+
+  // IGBO LESSONS
   {
     id: 'igb-greetings',
     languageId: 'igbo',
@@ -408,7 +411,7 @@ export const lessons: Lesson[] = [
         { question: 'Ndewo', options: ['Hello', 'Goodbye', 'Thank you', 'How are you?'], answer: 'Hello' },
         { question: 'Kedu?', options: ['How are you?', 'What is your name?', 'Good morning', 'Welcome'], answer: 'How are you?' },
         { question: 'Ọ dị mma', options: ['I am fine', 'I am okay', 'Not bad', 'I am good'], answer: 'I am fine' },
-        { question: 'I saala chi?', options: ['Good morning?', 'Did you sleep well?', 'How was your night?', 'Is it morning?'], answer: 'Good morning?' },
+        { question: 'I bọọla chi?', options: ['Good morning?', 'Did you sleep well?', 'How was your night?', 'Is it morning?'], answer: 'Good morning?' },
         { question: 'Ka omesia', options: ['Goodbye', 'See you later', 'Until tomorrow', 'Take care'], answer: 'Goodbye' },
         { question: 'Daalu', options: ['Thank you', 'Please', 'Sorry', 'Excuse me'], answer: 'Thank you' },
         { question: 'Nnọọ', options: ['Welcome', 'Come in', 'Sit down', 'Hello'], answer: 'Welcome' },
@@ -469,6 +472,35 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: 'igb-numbers',
+    languageId: 'igbo',
+    title: 'Counting in Igbo',
+    description: 'Learn to count from one to ten in Igbo.',
+    duration: 8,
+    difficulty: 'easy',
+    content: {
+        text: 'Learn the basic numbers to get you started with counting.',
+        imageUrl: getImageUrl('lesson-numbers')
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Otu', options: ['One', 'Two', 'Three', 'Four'], answer: 'One' },
+        { question: 'Abụọ', options: ['Two', 'One', 'Five', 'Six'], answer: 'Two' },
+        { question: 'Atọ', options: ['Three', 'Four', 'Two', 'Seven'], answer: 'Three' },
+        { question: 'Anọ', options: ['Four', 'Five', 'One', 'Eight'], answer: 'Four' },
+        { question: 'Ise', options: ['Five', 'Six', 'Three', 'Nine'], answer: 'Five' },
+        { question: 'Isii', options: ['Six', 'Seven', 'Four', 'Ten'], answer: 'Six' },
+        { question: 'Asaa', options: ['Seven', 'Eight', 'Five', 'One'], answer: 'Seven' },
+        { question: 'Asatọ', options: ['Eight', 'Nine', 'Six', 'Two'], answer: 'Eight' },
+        { question: 'Itoolu', options: ['Nine', 'Ten', 'Seven', 'Three'], answer: 'Nine' },
+        { question: 'Iri', options: ['Ten', 'One', 'Eight', 'Four'], answer: 'Ten' },
+      ]
+    },
+  },
+
+  // HAUSA LESSONS
+  {
     id: 'hau-greetings',
     languageId: 'hausa',
     title: 'Hausa Greetings',
@@ -490,7 +522,7 @@ export const lessons: Lesson[] = [
         { question: 'Na gode', options: ['Thank you', 'Please', 'You are welcome', 'Sorry'], answer: 'Thank you' },
         { question: 'Sunana...', options: ['My name is...', 'I am...', 'My name is called...', 'I am called...'], answer: 'My name is...' },
         { question: 'Don Allah', options: ['Please', 'Thank you', 'Sorry', 'Excuse me'], answer: 'Please' },
-        { question: 'Barkà dà zuwà', options: ['Welcome', 'Come in', 'Sit down', 'Hello'], answer: 'Welcome' },
+        { question: 'Barka da zuwa', options: ['Welcome', 'Come in', 'Sit down', 'Hello'], answer: 'Welcome' },
       ]
     },
   },
@@ -511,7 +543,7 @@ export const lessons: Lesson[] = [
         { question: 'Uba', options: ['Father', 'Mother', 'Brother', 'Sister'], answer: 'Father' },
         { question: 'Uwa', options: ['Mother', 'Father', 'Aunt', 'Uncle'], answer: 'Mother' },
         { question: 'Ɗan\'uwa', options: ['Brother', 'Sister', 'Cousin', 'Friend'], answer: 'Brother' },
-        { question: '\'Yar\'uwa', options: ['Sister', 'Brother', 'Aunt', 'Niece'], answer: 'Sister' },
+        { question: 'Yar\'uwa', options: ['Sister', 'Brother', 'Aunt', 'Niece'], answer: 'Sister' },
         { question: 'Yaro', options: ['Boy / Son', 'Girl / Daughter', 'Child', 'Baby'], answer: 'Boy / Son' },
         { question: 'Miji', options: ['Husband', 'Wife', 'Fiance', 'Partner'], answer: 'Husband' },
         { question: 'Mata', options: ['Wife', 'Husband', 'Fiancee', 'Partner'], answer: 'Wife' },
@@ -543,6 +575,28 @@ export const lessons: Lesson[] = [
         { question: 'Takwas', options: ['Eight', 'Nine', 'Six', 'Two'], answer: 'Eight' },
         { question: 'Tara', options: ['Nine', 'Ten', 'Seven', 'Three'], answer: 'Nine' },
         { question: 'Goma', options: ['Ten', 'One', 'Eight', 'Four'], answer: 'Ten' },
+      ]
+    },
+  },
+  {
+    id: 'hau-market',
+    languageId: 'hausa',
+    title: 'At the Market',
+    description: 'Learn phrases for buying and selling at a Hausa market.',
+    duration: 15,
+    difficulty: 'medium',
+    content: {
+      text: 'Navigate a bustling market with these essential Hausa phrases.',
+      imageUrl: getImageUrl('lesson-market'),
+    },
+    exercises: {
+      speakingPractice: [],
+      quizzes: [
+        { question: 'Nawa ne?', options: ['How much is it?', 'What is the price?', 'Is it expensive?', 'Can I buy it?'], answer: 'How much is it?' },
+        { question: 'Don Allah, a rage min', options: ['Please, reduce the price', 'Please, give me a discount', 'It is too expensive', 'I don\'t have enough money'], answer: 'Please, reduce the price' },
+        { question: 'Ina so in saya...', options: ['I want to buy...', 'I am looking for...', 'Do you have...?', 'Where can I find...?'], answer: 'I want to buy...' },
+        { question: 'Wannan yana da kyau', options: ['This one is good', 'I like this one', 'This is nice', 'This is what I want'], answer: 'This one is good' },
+        { question: 'Akwai wani?', options: ['Do you have another one?', 'Is there another type?', 'Can I see another one?', 'Show me a different one'], answer: 'Do you have another one?' },
       ]
     },
   },

@@ -1,7 +1,7 @@
 'use client';
 
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { useState, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import type { LexiconEntry } from '@/lib/types';
 import { getAudioForText } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { languages } from '@/lib/data';
 
 type AudioStatus = 'idle' | 'loading' | 'playing';
 type AudioState = {
@@ -20,6 +21,7 @@ type AudioState = {
 
 
 export default function LexiconPage() {
+    const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const [filter, setFilter] = useState('all');
     const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
@@ -27,17 +29,26 @@ export default function LexiconPage() {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const { toast } = useToast();
 
+    const userDocRef = useMemoFirebase(
+        () => (user ? doc(firestore, 'users', user.uid) : null),
+        [firestore, user]
+    );
+    const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
+
+    const selectedLanguageId = userData?.selectedLanguage;
+    const selectedLanguage = languages.find(l => l.id === selectedLanguageId);
+
     const lexiconQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        // Hardcoding 'yoruba' for now, but this could be dynamic in the future
-        const baseQuery = collection(firestore, 'courses/yoruba/lexicon');
+        if (!firestore || !selectedLanguageId) return null;
+        
+        const baseQuery = collection(firestore, `courses/${selectedLanguageId}/lexicon`);
         if (filter === 'all') {
             return baseQuery;
         }
         return query(baseQuery, where('category', '==', filter));
-    }, [firestore, filter]);
+    }, [firestore, selectedLanguageId, filter]);
 
-    const { data: lexiconData, isLoading } = useCollection<LexiconEntry>(lexiconQuery);
+    const { data: lexiconData, isLoading: isLexiconLoading } = useCollection<LexiconEntry>(lexiconQuery);
 
     const categories = useMemo(() => {
         if (!lexiconData) return [];
@@ -68,7 +79,8 @@ export default function LexiconPage() {
 
         setAudioState({ id: entry.id, status: 'loading' });
         try {
-            const audioDataUri = await getAudioForText(entry.orthography, 'yoruba');
+            if(!selectedLanguageId) throw new Error("No language selected");
+            const audioDataUri = await getAudioForText(entry.orthography, selectedLanguageId);
             if(audioRef.current) {
                 audioRef.current.src = audioDataUri;
                 audioRef.current.play();
@@ -92,7 +104,7 @@ export default function LexiconPage() {
     }
 
 
-    if(isLoading) {
+    if(isUserLoading || isUserDocLoading || isLexiconLoading) {
         return <LexiconSkeleton />;
     }
 
@@ -102,9 +114,9 @@ export default function LexiconPage() {
             <div>
                 <h1 className="text-3xl font-bold font-headline tracking-tight flex items-center gap-2">
                     <Book className="h-8 w-8 text-primary"/>
-                    Yoruba Lexicon
+                    {selectedLanguage?.name} Lexicon
                 </h1>
-                <p className="text-muted-foreground">Your personal Yoruba dictionary.</p>
+                <p className="text-muted-foreground">Your personal {selectedLanguage?.name} dictionary.</p>
             </div>
 
             {wordOfTheDay && (
@@ -184,7 +196,7 @@ export default function LexiconPage() {
                     ) : (
                          <div className="text-center py-16 px-4 border-2 border-dashed rounded-lg">
                             <h3 className="text-lg font-semibold">No Words Found</h3>
-                            <p className="text-muted-foreground mt-2">There are no words for this category yet. Try seeding the database!</p>
+                            <p className="text-muted-foreground mt-2">There are no words for this category yet. This may be because no data has been seeded for {selectedLanguage?.name}.</p>
                         </div>
                     )}
                  </CardContent>
