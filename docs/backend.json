@@ -145,6 +145,18 @@
             "audioUrl": { "type": "string", "format": "uri", "description": "A URL pointing to the audio pronunciation file in Firebase Storage." }
         },
         "required": ["orthography", "ipa", "english", "category", "audioUrl"]
+    },
+    "LanguageCorpus": {
+      "title": "LanguageCorpus",
+      "type": "object",
+      "description": "A single sentence entry from a language corpus.",
+      "properties": {
+        "language": { "type": "string" },
+        "sentence": { "type": "string" },
+        "source": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["language", "sentence", "source"]
     }
   },
   "auth": {
@@ -177,6 +189,14 @@
     "/courses/{languageId}/lexicon/{entryId}": {
       "schema": { "$ref": "#/entities/LexiconEntry" },
       "description": "Stores vocabulary entries for a specific language course."
+    },
+    "/language_corpus/{docId}": {
+      "schema": { "$ref": "#/entities/LanguageCorpus" },
+      "description": "Stores sentences from various language corpora."
+    },
+    "/audio/{languageId}/{sentenceId}": {
+        "schema": {},
+        "description": "Stores generated audio files for sentences or words."
     }
   }
 }

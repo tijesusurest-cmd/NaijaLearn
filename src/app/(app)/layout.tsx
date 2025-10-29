@@ -12,6 +12,7 @@ import {
   Shield,
   Trophy,
   Book,
+  Mic,
 } from "lucide-react";
 import Logo from "@/components/logo";
 import { usePathname, useRouter } from "next/navigation";
@@ -68,6 +69,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const menuItems = [
     { href: "/dashboard", label: "Learn", icon: Home },
     { href: "/lexicon", label: "Lexicon", icon: Book },
+    { href: "/practice", label: "Practice", icon: Mic },
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
     { href: "/achievements", label: "Badges", icon: Award },
     { href: "/profile", label: "Profile", icon: UserCircle },
