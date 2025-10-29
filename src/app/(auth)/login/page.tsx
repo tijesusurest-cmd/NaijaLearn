@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -153,10 +154,36 @@ export default function LoginPage() {
       // The useEffect will handle redirection.
     } catch (error: any) {
       setIsLoading(false);
+      let title = 'Login Failed';
+      let description = 'An unexpected error occurred. Please try again.';
+
+      switch (error.code) {
+        case 'auth/user-not-found':
+          title = 'User Not Found';
+          description = 'No account found with this email address. Please sign up first.';
+          break;
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+          title = 'Invalid Credentials';
+          description = 'The password you entered is incorrect. Please try again.';
+          break;
+        case 'auth/too-many-requests':
+          title = 'Too Many Attempts';
+          description = 'Access to this account has been temporarily disabled due to many failed login attempts. You can reset your password or try again later.';
+          break;
+         case 'auth/email-not-verified':
+            title = 'Email Not Verified';
+            description = 'Please check your inbox and verify your email address before logging in.';
+            break;
+        default:
+            console.error('Login error:', error);
+            break;
+      }
+      
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
-        description: 'Incorrect email or password. Please try again.',
+        title: title,
+        description: description,
       });
     }
   }
