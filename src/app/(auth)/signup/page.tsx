@@ -71,36 +71,31 @@ export default function SignupPage() {
     if (!user || !firestore) return;
     
     const userDocRef = doc(firestore, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
+    
+    await setDoc(userDocRef, {
+        uid: user.uid,
+        email: user.email,
+        name: user.displayName,
+        photoURL: user.photoURL,
+        selectedLanguage: 'yoruba', // default
+    }, { merge: true });
 
-    if (!userDoc.exists()) {
-        await setDoc(userDocRef, {
-            uid: user.uid,
-            email: user.email,
-            name: user.displayName,
-            photoURL: user.photoURL,
-            selectedLanguage: 'yoruba',
-        }, { merge: true });
+    const userProgressRef = doc(firestore, 'userProgress', user.uid);
+    await setDoc(userProgressRef, {
+        userId: user.uid,
+        completedLessons: [],
+        hearts: 5,
+    }, { merge: true });
 
-        const userProgressRef = doc(firestore, 'userProgress', user.uid);
-        await setDoc(userProgressRef, {
-            userId: user.uid,
-            completedLessons: [],
-            hearts: 5,
-        }, { merge: true });
+    const gamificationRef = doc(firestore, 'gamification', user.uid);
+    await setDoc(gamificationRef, {
+        userId: user.uid,
+        points: 0,
+        streaks: 0,
+        badges: [],
+    }, { merge: true });
 
-        const gamificationRef = doc(firestore, 'gamification', user.uid);
-        await setDoc(gamificationRef, {
-            userId: user.uid,
-            points: 0,
-            streaks: 0,
-            badges: [],
-        }, { merge: true });
-
-        router.push('/onboarding');
-    } else {
-        router.push('/dashboard');
-    }
+    router.push('/onboarding');
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -151,14 +146,23 @@ export default function SignupPage() {
     }
     try {
       const userCredential = await initiateGoogleSignIn(auth);
-      await setupNewUser(userCredential.user);
+      const user = userCredential.user;
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const docSnap = await getDoc(userDocRef);
+
+      if (docSnap.exists()) {
+        router.push('/dashboard');
+      } else {
+        await setupNewUser(user);
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Google Sign-Up Failed',
         description: 'Could not sign up with Google. Please try again.',
       });
-       setIsGoogleLoading(false);
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
