@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, query, where, doc } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,10 @@ import { Book, Volume2, Calendar, Loader2, Pause } from 'lucide-react';
 import type { LexiconEntry } from '@/lib/types';
 import { getAudioForText } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 import { languages } from '@/lib/data';
+import { yorubaLexicon } from '@/lib/data/yoruba-lexicon';
+import { igboLexicon } from '@/lib/data/igbo-lexicon';
+import { hausaLexicon } from '@/lib/data/hausa-lexicon';
 
 type AudioStatus = 'idle' | 'loading' | 'playing';
 type AudioState = {
@@ -23,7 +25,6 @@ type AudioState = {
 
 export default function LexiconPage() {
     const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
     const [filter, setFilter] = useState('all');
     const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
     
@@ -31,75 +32,72 @@ export default function LexiconPage() {
     const { toast } = useToast();
 
     useEffect(() => {
-        // This effect ensures the audio element is created on the client side
-        // and sets up the 'onended' event listener.
         audioRef.current = new Audio();
         audioRef.current.onended = () => {
-            // When audio finishes playing, reset the status to 'idle'
             setAudioState(prevState => ({ ...prevState, status: 'idle' }));
         };
-
-        // Cleanup function to pause audio if the component unmounts
         return () => {
             audioRef.current?.pause();
             audioRef.current = null;
         }
-    }, []); // Empty dependency array ensures this runs only once on mount.
+    }, []); 
 
 
     const userDocRef = useMemoFirebase(
-        () => (user ? doc(firestore, 'users', user.uid) : null),
-        [firestore, user]
+        () => (user ? doc(useFirestore(), 'users', user.uid) : null),
+        [user]
     );
     const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
 
     const selectedLanguageId = userData?.selectedLanguage;
     const selectedLanguage = languages.find(l => l.id === selectedLanguageId);
-
-    const lexiconQuery = useMemoFirebase(() => {
-        if (!firestore || !selectedLanguageId) return null;
+    
+    const lexiconData = useMemo(() => {
+        let data: LexiconEntry[] = [];
+        if (selectedLanguageId === 'yoruba') data = yorubaLexicon;
+        if (selectedLanguageId === 'igbo') data = igboLexicon;
+        if (selectedLanguageId === 'hausa') data = hausaLexicon;
         
-        const baseQuery = collection(firestore, `courses/${selectedLanguageId}/lexicon`);
-        if (filter === 'all') {
-            return baseQuery;
-        }
-        return query(baseQuery, where('category', '==', filter));
-    }, [firestore, selectedLanguageId, filter]);
-
-    const { data: lexiconData, isLoading: isLexiconLoading } = useCollection<LexiconEntry>(lexiconQuery);
+        if (filter === 'all') return data;
+        return data.filter(entry => entry.category === filter);
+    }, [selectedLanguageId, filter]);
+    
+    const allLexiconData = useMemo(() => {
+        if (selectedLanguageId === 'yoruba') return yorubaLexicon;
+        if (selectedLanguageId === 'igbo') return igboLexicon;
+        if (selectedLanguageId === 'hausa') return hausaLexicon;
+        return [];
+    }, [selectedLanguageId]);
 
     const categories = useMemo(() => {
-        if (!lexiconData) return [];
-        const cats = new Set(lexiconData.map(entry => entry.category));
+        if (!allLexiconData) return [];
+        const cats = new Set(allLexiconData.map(entry => entry.category));
         return ['all', ...Array.from(cats)];
-    }, [lexiconData]);
+    }, [allLexiconData]);
 
     const wordOfTheDay = useMemo(() => {
-        if (!lexiconData || lexiconData.length === 0) return null;
+        if (!allLexiconData || allLexiconData.length === 0) return null;
         const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-        return lexiconData[dayOfYear % lexiconData.length];
-    }, [lexiconData]);
+        return allLexiconData[dayOfYear % allLexiconData.length];
+    }, [allLexiconData]);
 
     const handlePlayAudio = async (entry: LexiconEntry) => {
         const wordId = entry.id;
         const currentAudio = audioRef.current;
         if (!currentAudio) return;
 
-        // If the same word is clicked while playing, pause it.
         if (currentAudio.src && audioState.id === wordId && audioState.status === 'playing') {
             currentAudio.pause();
             setAudioState({ id: wordId, status: 'idle' });
             return;
         }
 
-        // If a paused word is clicked, play it.
         if (currentAudio.src && audioState.id === wordId && audioState.status === 'idle') {
             currentAudio.play();
             setAudioState({ id: wordId, status: 'playing' });
             return;
         }
 
-        // If it's a new word, fetch and play.
         setAudioState({ id: wordId, status: 'loading' });
         try {
             if(!selectedLanguageId) throw new Error("No language selected");
@@ -118,7 +116,7 @@ export default function LexiconPage() {
     };
 
 
-    if(isUserLoading || isUserDocLoading || isLexiconLoading) {
+    if(isUserLoading || isUserDocLoading) {
         return <LexiconSkeleton />;
     }
 
