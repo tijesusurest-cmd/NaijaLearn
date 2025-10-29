@@ -15,7 +15,7 @@ import { useUser, useFirestore } from '@/firebase';
 import { doc, updateDoc, arrayUnion, increment } from 'firebase/firestore';
 import LessonIntro from '@/components/lessons/lesson-intro';
 
-export default function LessonPage({ params }: { params: { lessonId: string } }) {
+export default function LessonPage({ params: { lessonId } }: { params: { lessonId: string } }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useUser();
@@ -26,7 +26,6 @@ export default function LessonPage({ params }: { params: { lessonId: string } })
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const { lessonId } = params;
   const lesson = lessons.find((l) => l.id === lessonId);
 
   if (!lesson) {
