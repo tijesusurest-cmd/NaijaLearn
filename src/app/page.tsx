@@ -12,9 +12,10 @@ import { useUser } from '@/firebase';
 export default function Home() {
   const { user, isUserLoading } = useUser();
 
-  const getStartedLink = '/dashboard';
-  const loginLink = '/dashboard';
-  const loginText = 'Dashboard';
+  const getStartedLink = user ? '/dashboard' : '/signup';
+  const loginLink = user ? '/dashboard' : '/login';
+  const loginText = user ? 'Dashboard' : 'Login';
+
 
   return (
     <div className="flex flex-col min-h-screen">

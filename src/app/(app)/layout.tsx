@@ -31,9 +31,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const auth = getAuth();
 
   useEffect(() => {
-    // if (!isUserLoading && !user) {
-    //   router.push('/login');
-    // }
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
   }, [isUserLoading, user, router]);
 
   const handleLogout = async () => {
@@ -45,28 +45,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
   };
   
-  // if (isUserLoading || !user) {
-    // Temporarily allow access even if user is not loaded, for development purposes.
-    // In a real scenario, you'd want a more robust loading state.
-    // return (
-    //   <div className="flex flex-col min-h-screen">
-    //     <header className="p-4 border-b">
-    //       <Skeleton className="h-8 w-32" />
-    //     </header>
-    //     <div className="flex-1 p-6">
-    //       <Skeleton className="h-full w-full" />
-    //     </div>
-    //      <div className="p-4 border-t">
-    //       <div className="flex justify-around">
-    //         <Skeleton className="h-10 w-10 rounded-full" />
-    //         <Skeleton className="h-10 w-10 rounded-full" />
-    //         <Skeleton className="h-10 w-10 rounded-full" />
-    //         <Skeleton className="h-10 w-10 rounded-full" />
-    //       </div>
-    //     </div>
-    //   </div>
-    // );
-  // }
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex flex-col min-h-screen">
+        <header className="p-4 border-b">
+          <Skeleton className="h-8 w-32" />
+        </header>
+        <div className="flex-1 p-6">
+          <Skeleton className="h-full w-full" />
+        </div>
+         <div className="p-4 border-t md:hidden">
+          <div className="flex justify-around">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <Skeleton className="h-10 w-10 rounded-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const menuItems = [
     { href: "/dashboard", label: "Learn", icon: Home },
