@@ -17,7 +17,7 @@ import ContinueLearning from '@/components/dashboard/continue-learning';
 import WeeklyActivity from '@/components/dashboard/weekly-activity';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, loading: isUserLoading } = useAuth();
   const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(
@@ -39,16 +39,25 @@ export default function DashboardPage() {
   );
   const { data: userProgressData, isLoading: isProgressLoading } = useDoc(userProgressDocRef);
 
-  if (isUserDocLoading || isGamificationLoading || isProgressLoading || !user) {
+  if (isUserLoading || isUserDocLoading || isGamificationLoading || isProgressLoading || !user) {
     return <DashboardSkeleton />;
   }
 
   const activeLanguageId = userData?.selectedLanguage;
   const activeLanguage = languages.find(l => l.id === activeLanguageId);
+  
+  // Filter lessons for the active language
   const activeLessons = lessons.filter(l => l.languageId === activeLanguageId);
+  
+  // Ensure userProgressData and completedLessons exist, default to empty array
   const completedLessons = userProgressData?.completedLessons || [];
-  const completedLessonsCount = completedLessons.filter(lessonId => activeLessons.some(l => l.id === lessonId)).length;
+
+  // Correctly filter completed lessons to only include those from the active language
+  const completedLessonsInLanguage = activeLessons.filter(lesson => completedLessons.includes(lesson.id));
+  
+  const completedLessonsCount = completedLessonsInLanguage.length;
   const totalLessonsCount = activeLessons.length;
+  
   const overallProgress = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
 
   return (
@@ -62,7 +71,7 @@ export default function DashboardPage() {
                 Let's continue your language learning journey.
             </p>
         </div>
-         {activeLanguage && (
+         {activeLanguageId && (
              <LanguageSwitcher 
                 userId={user.uid}
                 currentLanguageId={activeLanguageId}
