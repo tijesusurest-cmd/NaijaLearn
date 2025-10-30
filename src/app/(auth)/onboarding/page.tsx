@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { firestore } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -21,6 +21,7 @@ export default function OnboardingPage() {
   const { user, loading: isUserLoading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({

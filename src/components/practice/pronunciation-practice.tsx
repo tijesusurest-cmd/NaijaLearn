@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { useDoc, useMemoFirebase } from '@/firebase';
-import { firestore } from '@/firebase';
+import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
@@ -21,6 +20,7 @@ type RecordingStatus = 'idle' | 'recording' | 'processing' | 'finished';
 export default function PronunciationPractice() {
     const { user, loading: isUserLoading } = useAuth();
     const { toast } = useToast();
+    const firestore = useFirestore();
 
     const [practiceItem, setPracticeItem] = useState<VocabularyItem | null>(null);
     const [language, setLanguage] = useState<string | null>(null);

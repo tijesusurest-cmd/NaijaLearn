@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from "react";
-import { firestore } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import { useAuth } from "@/hooks/use-auth";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
@@ -18,7 +18,7 @@ const NativeExamplePage = () => {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+  const firestore = useFirestore();
   const { user } = useAuth();
 
   useEffect(() => {

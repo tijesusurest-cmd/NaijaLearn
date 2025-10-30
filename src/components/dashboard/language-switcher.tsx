@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { languages } from '@/lib/data';
 import { ChevronDown } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
-import { firestore } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 type LanguageSwitcherProps = {
@@ -25,6 +25,7 @@ export default function LanguageSwitcher({
   currentLanguageId,
 }: LanguageSwitcherProps) {
   const { toast } = useToast();
+  const firestore = useFirestore();
   const [selectedLanguage, setSelectedLanguage] = useState(currentLanguageId);
 
   const handleLanguageChange = async (newLanguageId: string) => {

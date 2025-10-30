@@ -1,8 +1,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useCollection, useMemoFirebase } from "@/firebase";
-import { firestore } from '@/firebase';
+import { useCollection, useMemoFirebase, useFirestore } from "@/firebase";
 import { collection, query, orderBy, limit, doc, getDocs, where, documentId } from "firebase/firestore";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +22,7 @@ type LeaderboardEntry = {
 
 export default function LeaderboardPage() {
     const { user } = useAuth();
+    const firestore = useFirestore();
 
     const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);

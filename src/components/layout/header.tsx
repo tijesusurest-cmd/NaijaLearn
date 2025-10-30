@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, UserCircle, Award, Trophy, Home, Book, Mic } from "lucide-react";
 import Link from 'next/link';
-import { auth } from "@/firebase";
+import { useAuth as useFirebaseAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import Logo from "../logo";
@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 export default function Header() {
   const { user } = useAuth();
+  const auth = useFirebaseAuth();
   const router = useRouter();
   const pathname = usePathname();
 

@@ -1,7 +1,6 @@
 'use client';
 
-import { useDoc, useMemoFirebase } from '@/firebase';
-import { firestore } from '@/firebase';
+import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -26,6 +25,7 @@ type AudioState = {
 
 export default function LexiconPage() {
     const { user, loading: isUserLoading } = useAuth();
+    const firestore = useFirestore();
     const [filter, setFilter] = useState('all');
     const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
     

@@ -4,8 +4,7 @@ import { languages, lessons } from '@/lib/data';
 import RecommendedLessons from '@/components/dashboard/recommended-lessons';
 import UserStats from '@/components/dashboard/user-stats';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useDoc, useMemoFirebase } from '@/firebase';
-import { firestore } from '@/firebase';
+import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,7 @@ import { useAuth } from '@/hooks/use-auth';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),

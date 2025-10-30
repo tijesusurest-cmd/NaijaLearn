@@ -11,7 +11,7 @@ import MultipleChoiceQuiz from '@/components/lessons/multiple-choice-quiz';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
-import { firestore } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { doc, arrayUnion, increment, getDoc, updateDoc } from 'firebase/firestore';
 import LessonLearn from '@/components/lessons/lesson-learn';
 import { getAudioForText } from '@/lib/actions';
@@ -28,6 +28,7 @@ export default function LessonPage() {
   const params = useParams();
   const { toast } = useToast();
   const { user } = useAuth();
+  const firestore = useFirestore();
 
   const [phase, setPhase] = useState<'learn' | 'quiz'>('learn');
   const [step, setStep] = useState(0);
