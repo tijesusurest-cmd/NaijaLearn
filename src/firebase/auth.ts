@@ -46,7 +46,19 @@ export const signupUser = async (email: string, password: string, displayName?: 
     return { success: true, user: userCredential.user };
   } catch (error: any) {
     console.error("Signup Error:", error);
-    return { success: false, error: error.message };
+    let errorMessage = "An unexpected error occurred. Please try again.";
+    switch (error.code) {
+      case 'auth/email-already-in-use':
+        errorMessage = 'This email address is already in use. Please log in or use a different email.';
+        break;
+      case 'auth/weak-password':
+        errorMessage = 'The password is too weak. It must be at least 6 characters long.';
+        break;
+      case 'auth/invalid-email':
+        errorMessage = 'The email address is not valid. Please enter a valid email.';
+        break;
+    }
+    return { success: false, error: errorMessage };
   }
 };
 
