@@ -4,41 +4,11 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the NaijaLang application.",
+      "description": "Represents a user in the language learning application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the User entity."
-        },
-        "profile": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: User 1:1 UserProfile)"
-        },
-        "progress": {
-          "type": "string",
-          "description": "Reference to UserProgress. (Relationship: User 1:1 UserProgress)"
-        },
-        "achievements": {
-          "type": "string",
-          "description": "Reference to UserAchievements. (Relationship: User 1:1 UserAchievements)"
-        }
-      },
-      "required": [
-        "id",
-        "profile",
-        "progress",
-        "achievements"
-      ]
-    },
-    "UserProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserProfile",
-      "type": "object",
-      "description": "Stores profile information for a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
+          "description": "Unique identifier for the user entity."
         },
         "name": {
           "type": "string",
@@ -49,307 +19,135 @@
           "description": "User's email address.",
           "format": "email"
         },
-        "photoURL": {
-          "type": "string",
-          "description": "URL of the user's profile photo.",
-          "format": "uri"
+        "points": {
+          "type": "number",
+          "description": "Total points earned by the user."
         },
-        "selectedLanguage": {
-          "type": "string",
-          "description": "The language the user is currently learning (e.g., Yoruba, Igbo, Hausa)."
+        "streak": {
+          "type": "number",
+          "description": "Current learning streak of the user."
         },
         "level": {
+          "type": "number",
+          "description": "Current level of the user."
+        },
+        "badges": {
+          "type": "array",
+          "description": "Array of badge IDs earned by the user. (Relationship: User 1:N Badge)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "progress": {
           "type": "string",
-          "description": "User's current level in the selected language."
+          "description": "Reference to UserProgress. (Relationship: User 1:1 UserProgress)"
         }
       },
       "required": [
         "id",
         "name",
         "email",
-        "selectedLanguage",
+        "points",
+        "streak",
         "level"
-      ]
-    },
-    "UserProgress": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserProgress",
-      "type": "object",
-      "description": "Tracks a user's learning progress.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProgress entity."
-        },
-        "lessonsCompleted": {
-          "type": "number",
-          "description": "Number of lessons the user has completed."
-        },
-        "totalPoints": {
-          "type": "number",
-          "description": "Total points the user has earned."
-        },
-        "streak": {
-          "type": "number",
-          "description": "Current learning streak of the user."
-        }
-      },
-      "required": [
-        "id",
-        "lessonsCompleted",
-        "totalPoints",
-        "streak"
-      ]
-    },
-    "UserAchievements": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserAchievements",
-      "type": "object",
-      "description": "Stores achievements and badges earned by a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserAchievements entity."
-        },
-        "badgesEarned": {
-          "type": "array",
-          "description": "List of badge IDs earned by the user.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "achievementsUnlocked": {
-          "type": "array",
-          "description": "List of achievement IDs unlocked by the user.",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "badgesEarned",
-        "achievementsUnlocked"
       ]
     },
     "Language": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Language",
       "type": "object",
-      "description": "Represents a Nigerian language (Yoruba, Igbo, Hausa).",
+      "description": "Represents a language offered in the application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Language entity (e.g., yoruba, igbo, hausa)."
-        },
-        "metadata": {
-          "type": "string",
-          "description": "Reference to LanguageMetadata. (Relationship: Language 1:1 LanguageMetadata)"
-        },
-        "lessons": {
-          "type": "array",
-          "description": "References to lessons in this language. (Relationship: Language 1:N Lesson)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "vocabulary": {
-          "type": "array",
-          "description": "References to vocabulary items in this language. (Relationship: Language 1:N Vocabulary)",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "metadata",
-        "lessons",
-        "vocabulary"
-      ]
-    },
-    "LanguageMetadata": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LanguageMetadata",
-      "type": "object",
-      "description": "Stores metadata about a language.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LanguageMetadata entity."
+          "description": "Unique identifier for the language entity."
         },
         "name": {
           "type": "string",
           "description": "Name of the language (e.g., Yoruba, Igbo, Hausa)."
         },
-        "flag": {
-          "type": "string",
-          "description": "URL of the language's flag image.",
-          "format": "uri"
-        },
         "description": {
           "type": "string",
           "description": "Description of the language."
         },
-        "difficulty": {
+        "flagIcon": {
           "type": "string",
-          "description": "Overall difficulty level of the language."
+          "description": "URL to the flag icon for the language.",
+          "format": "uri"
         }
       },
       "required": [
         "id",
         "name",
-        "flag",
         "description",
-        "difficulty"
+        "flagIcon"
       ]
     },
     "Lesson": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Lesson",
       "type": "object",
-      "description": "Represents a single lesson within a language course.",
+      "description": "Represents a lesson within a specific language.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Lesson entity."
+          "description": "Unique identifier for the lesson entity."
         },
-        "metadata": {
+        "languageId": {
           "type": "string",
-          "description": "Reference to LessonMetadata. (Relationship: Lesson 1:1 LessonMetadata)"
-        },
-        "content": {
-          "type": "string",
-          "description": "Reference to LessonContent. (Relationship: Lesson 1:1 LessonContent)"
-        },
-        "exercises": {
-          "type": "string",
-          "description": "Reference to LessonExercises. (Relationship: Lesson 1:1 LessonExercises)"
-        },
-        "prerequisites": {
-          "type": "array",
-          "description": "References to lessons required before taking this lesson. (Relationship: Lesson N:N Lesson)",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "metadata",
-        "content",
-        "exercises",
-        "prerequisites"
-      ]
-    },
-    "LessonMetadata": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LessonMetadata",
-      "type": "object",
-      "description": "Stores metadata about a lesson.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LessonMetadata entity."
+          "description": "Reference to Language. (Relationship: Language 1:N Lesson)"
         },
         "title": {
           "type": "string",
           "description": "Title of the lesson."
         },
-        "description": {
-          "type": "string",
-          "description": "Description of the lesson."
+        "content": {
+          "type": "array",
+          "description": "List of phrases or vocabulary items in the lesson.",
+          "items": {
+            "type": "string"
+          }
         },
-        "duration": {
-          "type": "number",
-          "description": "Estimated duration of the lesson in minutes."
+        "audioUrl": {
+          "type": "string",
+          "description": "URL to the audio file for the lesson.",
+          "format": "uri"
         },
         "difficulty": {
           "type": "string",
-          "description": "Difficulty level of the lesson."
+          "description": "Difficulty level of the lesson (easy, medium, hard)."
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to Quiz. (Relationship: Lesson 1:1 Quiz)"
         }
       },
       "required": [
         "id",
+        "languageId",
         "title",
-        "description",
-        "duration",
+        "content",
+        "audioUrl",
         "difficulty"
-      ]
-    },
-    "LessonContent": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LessonContent",
-      "type": "object",
-      "description": "Stores the actual content of a lesson.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LessonContent entity."
-        },
-        "text": {
-          "type": "string",
-          "description": "Text content of the lesson."
-        },
-        "audioURL": {
-          "type": "string",
-          "description": "URL of the audio file for the lesson.",
-          "format": "uri"
-        },
-        "images": {
-          "type": "array",
-          "description": "URLs of images used in the lesson.",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "text"
-      ]
-    },
-    "LessonExercises": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LessonExercises",
-      "type": "object",
-      "description": "Stores exercises and quizzes associated with a lesson.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LessonExercises entity."
-        },
-        "quizzes": {
-          "type": "array",
-          "description": "References to quizzes for this lesson. (Relationship: LessonExercises 1:N Quiz)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "speakingPractice": {
-          "type": "string",
-          "description": "Reference to SpeakingPractice. (Relationship: LessonExercises 1:1 SpeakingPractice)"
-        }
-      },
-      "required": [
-        "id",
-        "quizzes",
-        "speakingPractice"
       ]
     },
     "Quiz": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Quiz",
       "type": "object",
-      "description": "Represents a quiz within a lesson.",
+      "description": "Represents a quiz associated with a specific lesson.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Quiz entity."
+          "description": "Unique identifier for the quiz entity."
+        },
+        "lessonId": {
+          "type": "string",
+          "description": "Reference to Lesson. (Relationship: Lesson 1:1 Quiz)"
         },
         "questions": {
           "type": "array",
-          "description": "References to questions in the quiz. (Relationship: Quiz 1:N Question)",
+          "description": "Array of question objects in the quiz.",
           "items": {
             "type": "string"
           }
@@ -357,267 +155,64 @@
       },
       "required": [
         "id",
+        "lessonId",
         "questions"
       ]
     },
-    "Question": {
+    "Badge": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Question",
+      "title": "Badge",
       "type": "object",
-      "description": "Represents a question in a quiz.",
+      "description": "Represents a badge that a user can earn.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Question entity."
+          "description": "Unique identifier for the badge entity."
         },
-        "text": {
+        "name": {
           "type": "string",
-          "description": "Text of the question."
+          "description": "Name of the badge."
         },
-        "options": {
-          "type": "array",
-          "description": "Available options for the question.",
-          "items": {
-            "type": "string"
-          }
+        "description": {
+          "type": "string",
+          "description": "Description of the badge and how to earn it."
         },
-        "correctAnswer": {
+        "imageUrl": {
           "type": "string",
-          "description": "The correct answer for the question."
-        }
-      },
-      "required": [
-        "id",
-        "text",
-        "options",
-        "correctAnswer"
-      ]
-    },
-    "SpeakingPractice": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SpeakingPractice",
-      "type": "object",
-      "description": "Stores data for speaking practice exercises.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the SpeakingPractice entity."
-        },
-        "phrase": {
-          "type": "string",
-          "description": "The phrase the user needs to pronounce."
-        },
-        "audioURL": {
-          "type": "string",
-          "description": "URL of the example audio for the phrase.",
+          "description": "URL to the image for the badge.",
           "format": "uri"
         }
       },
       "required": [
         "id",
-        "phrase",
-        "audioURL"
+        "name",
+        "description",
+        "imageUrl"
       ]
     },
-    "Vocabulary": {
+    "UserProgress": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Vocabulary",
+      "title": "UserProgress",
       "type": "object",
-      "description": "Represents a vocabulary item in a language.",
+      "description": "Represents a users progress in the application",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Vocabulary entity."
-        },
-        "word": {
-          "type": "string",
-          "description": "The word in the target language."
-        },
-        "translation": {
-          "type": "string",
-          "description": "Translation of the word in the user's native language."
-        },
-        "audioURL": {
-          "type": "string",
-          "description": "URL of the audio pronunciation for the word.",
-          "format": "uri"
-        }
-      },
-      "required": [
-        "id",
-        "word",
-        "translation",
-        "audioURL"
-      ]
-    },
-    "AudioEvaluation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AudioEvaluation",
-      "type": "object",
-      "description": "Stores the results of audio pronunciation evaluations.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AudioEvaluation entity."
+          "description": "Unique identifier for the user progress entity."
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the user who submitted the audio. (Relationship: User 1:N AudioEvaluation)"
+          "description": "Reference to User. (Relationship: User 1:1 UserProgress)"
         },
-        "language": {
+        "languageProgress": {
           "type": "string",
-          "description": "The language of the phrase being evaluated."
-        },
-        "phrase": {
-          "type": "string",
-          "description": "The phrase that was evaluated."
-        },
-        "audioURL": {
-          "type": "string",
-          "description": "URL of the audio file submitted for evaluation.",
-          "format": "uri"
-        },
-        "accuracy": {
-          "type": "number",
-          "description": "Accuracy score of the pronunciation (e.g., 0 to 100)."
-        },
-        "feedback": {
-          "type": "string",
-          "description": "Feedback object in JSON format (e.g., {phonemeAccuracy: [...], stressAccuracy: ...})."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp of the evaluation.",
-          "format": "date-time"
+          "description": "Stringified JSON map of languageId -> lessonId -> score"
         }
       },
       "required": [
         "id",
         "userId",
-        "language",
-        "phrase",
-        "audioURL",
-        "accuracy",
-        "feedback",
-        "timestamp"
-      ]
-    },
-    "Gamification": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Gamification",
-      "type": "object",
-      "description": "Stores gamification data for a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Gamification entity."
-        },
-        "badges": {
-          "type": "array",
-          "description": "Badges earned by the user.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "points": {
-          "type": "string",
-          "description": "Reference to GamificationPoints. (Relationship: Gamification 1:1 GamificationPoints)"
-        },
-        "leaderboard": {
-          "type": "string",
-          "description": "Reference to GamificationLeaderboard. (Relationship: Gamification 1:1 GamificationLeaderboard)"
-        },
-        "streaks": {
-          "type": "string",
-          "description": "Reference to GamificationStreaks. (Relationship: Gamification 1:1 GamificationStreaks)"
-        }
-      },
-      "required": [
-        "id",
-        "badges",
-        "points",
-        "leaderboard",
-        "streaks"
-      ]
-    },
-    "GamificationPoints": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "GamificationPoints",
-      "type": "object",
-      "description": "Stores point data for gamification.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the GamificationPoints entity."
-        },
-        "total": {
-          "type": "number",
-          "description": "Total points earned by the user."
-        },
-        "daily": {
-          "type": "number",
-          "description": "Daily points earned by the user."
-        },
-        "weekly": {
-          "type": "number",
-          "description": "Weekly points earned by the user."
-        }
-      },
-      "required": [
-        "id",
-        "total",
-        "daily",
-        "weekly"
-      ]
-    },
-    "GamificationLeaderboard": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "GamificationLeaderboard",
-      "type": "object",
-      "description": "Stores leaderboard data for gamification.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the GamificationLeaderboard entity."
-        },
-        "position": {
-          "type": "number",
-          "description": "User's position on the leaderboard."
-        },
-        "rank": {
-          "type": "number",
-          "description": "User's rank on the leaderboard."
-        }
-      },
-      "required": [
-        "id",
-        "position",
-        "rank"
-      ]
-    },
-    "GamificationStreaks": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "GamificationStreaks",
-      "type": "object",
-      "description": "Stores streak data for gamification.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the GamificationStreaks entity."
-        },
-        "currentStreak": {
-          "type": "number",
-          "description": "User's current streak."
-        },
-        "longestStreak": {
-          "type": "number",
-          "description": "User's longest streak."
-        }
-      },
-      "required": [
-        "id",
-        "currentStreak",
-        "longestStreak"
+        "languageProgress"
       ]
     }
   },
@@ -636,59 +231,11 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user information. Includes denormalized 'id' for authorization independence.",
+          "description": "Stores user profiles. Includes core user data. Uses userId as the document ID for path-based ownership.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/profile",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores user profile information. Includes denormalized 'selectedLanguage' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/progress",
-        "definition": {
-          "entityName": "UserProgress",
-          "schema": {
-            "$ref": "#/backend/entities/UserProgress"
-          },
-          "description": "Stores user progress information.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/achievements",
-        "definition": {
-          "entityName": "UserAchievements",
-          "schema": {
-            "$ref": "#/backend/entities/UserAchievements"
-          },
-          "description": "Stores user achievements.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "Unique identifier for the user."
             }
           ]
         }
@@ -700,232 +247,84 @@
           "schema": {
             "$ref": "#/backend/entities/Language"
           },
-          "description": "Stores language information.",
+          "description": "Stores metadata for each language (Yoruba, Igbo, Hausa).",
           "params": [
             {
               "name": "languageId",
-              "description": "The unique identifier for the language (e.g., yoruba, igbo, hausa)."
+              "description": "Unique identifier for the language."
             }
           ]
         }
       },
       {
-        "path": "/languages/{languageId}/metadata",
-        "definition": {
-          "entityName": "LanguageMetadata",
-          "schema": {
-            "$ref": "#/backend/entities/LanguageMetadata"
-          },
-          "description": "Stores metadata for a language.",
-          "params": [
-            {
-              "name": "languageId",
-              "description": "The unique identifier for the language."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/lessons/{lessonId}",
+        "path": "/languages/{languageId}/lessons/{lessonId}",
         "definition": {
           "entityName": "Lesson",
           "schema": {
             "$ref": "#/backend/entities/Lesson"
           },
-          "description": "Stores lesson information.",
+          "description": "Stores lesson content. Lessons stored in the context of a given language",
           "params": [
             {
+              "name": "languageId",
+              "description": "Unique identifier for the language."
+            },
+            {
               "name": "lessonId",
-              "description": "The unique identifier for the lesson."
+              "description": "Unique identifier for the lesson."
             }
           ]
         }
       },
       {
-        "path": "/lessons/{lessonId}/metadata",
-        "definition": {
-          "entityName": "LessonMetadata",
-          "schema": {
-            "$ref": "#/backend/entities/LessonMetadata"
-          },
-          "description": "Stores metadata for a lesson.",
-          "params": [
-            {
-              "name": "lessonId",
-              "description": "The unique identifier for the lesson."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/lessons/{lessonId}/content",
-        "definition": {
-          "entityName": "LessonContent",
-          "schema": {
-            "$ref": "#/backend/entities/LessonContent"
-          },
-          "description": "Stores content for a lesson.",
-          "params": [
-            {
-              "name": "lessonId",
-              "description": "The unique identifier for the lesson."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/lessons/{lessonId}/exercises",
-        "definition": {
-          "entityName": "LessonExercises",
-          "schema": {
-            "$ref": "#/backend/entities/LessonExercises"
-          },
-          "description": "Stores exercises for a lesson.",
-          "params": [
-            {
-              "name": "lessonId",
-              "description": "The unique identifier for the lesson."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/lessons/{lessonId}/exercises/{exercisesId}/quizzes",
+        "path": "/quizzes/{quizId}",
         "definition": {
           "entityName": "Quiz",
           "schema": {
             "$ref": "#/backend/entities/Quiz"
           },
-          "description": "Stores quizzes for a lesson.",
+          "description": "Stores quiz data, including questions, options, correct answers, and explanations. Separate collection from lessons as it has different read / write concerns.",
           "params": [
             {
-              "name": "lessonId",
-              "description": "The unique identifier for the lesson."
-            },
-            {
-              "name": "exercisesId",
-              "description": "The unique identifier for the lesson exercises."
+              "name": "quizId",
+              "description": "Unique identifier for the quiz."
             }
           ]
         }
       },
       {
-        "path": "/lessons/{lessonId}/exercises/{exercisesId}/speakingPractice",
+        "path": "/badges/{badgeId}",
         "definition": {
-          "entityName": "SpeakingPractice",
+          "entityName": "Badge",
           "schema": {
-            "$ref": "#/backend/entities/SpeakingPractice"
+            "$ref": "#/backend/entities/Badge"
           },
-          "description": "Stores speaking practice exercises for a lesson.",
+          "description": "Stores badge metadata (name, description, image URL).",
           "params": [
             {
-              "name": "lessonId",
-              "description": "The unique identifier for the lesson."
-            },
-            {
-              "name": "exercisesId",
-              "description": "The unique identifier for the lesson exercises."
+              "name": "badgeId",
+              "description": "Unique identifier for the badge."
             }
           ]
         }
       },
       {
-        "path": "/vocabulary/{vocabularyId}",
+        "path": "/userProgress/{userId}",
         "definition": {
-          "entityName": "Vocabulary",
+          "entityName": "UserProgress",
           "schema": {
-            "$ref": "#/backend/entities/Vocabulary"
+            "$ref": "#/backend/entities/UserProgress"
           },
-          "description": "Stores vocabulary items.",
-          "params": [
-            {
-              "name": "vocabularyId",
-              "description": "The unique identifier for the vocabulary item."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/audioEvaluations/{evaluationId}",
-        "definition": {
-          "entityName": "AudioEvaluation",
-          "schema": {
-            "$ref": "#/backend/entities/AudioEvaluation"
-          },
-          "description": "Stores audio evaluation results. Includes 'userId' for easy filtering and access control.",
-          "params": [
-            {
-              "name": "evaluationId",
-              "description": "The unique identifier for the audio evaluation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/gamification/{userId}",
-        "definition": {
-          "entityName": "Gamification",
-          "schema": {
-            "$ref": "#/backend/entities/Gamification"
-          },
-          "description": "Stores gamification data for a user.",
+          "description": "Stores user-specific progress data, including the reference to the associated userId and a languageProgress field containing a JSON map of languageId -> lessonId -> score.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/gamification/{userId}/points",
-        "definition": {
-          "entityName": "GamificationPoints",
-          "schema": {
-            "$ref": "#/backend/entities/GamificationPoints"
-          },
-          "description": "Stores gamification points data for a user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/gamification/{userId}/leaderboard",
-        "definition": {
-          "entityName": "GamificationLeaderboard",
-          "schema": {
-            "$ref": "#/backend/entities/GamificationLeaderboard"
-          },
-          "description": "Stores gamification leaderboard data for a user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/gamification/{userId}/streaks",
-        "definition": {
-          "entityName": "GamificationStreaks",
-          "schema": {
-            "$ref": "#/backend/entities/GamificationStreaks"
-          },
-          "description": "Stores gamification streak data for a user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "Unique identifier for the user."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the NaijaLang application, prioritizing authorization independence, clarity, and scalability. User-related data (profile, progress, achievements) is stored under `/users/{userId}` to ensure clear ownership and easy security rule definitions. Language learning modules are stored under `/languages/{languageId}`, `/lessons/{lessonId}`, and related subcollections. To ensure authorization independence, UserProfile documents store the `selectedLanguage` field, denormalizing data from the User document to allow rules to validate access based on a user's language preference. Gamification data is stored under `/gamification/{userId}`. Audio evaluations are stored under `/audioEvaluations/{evaluationId}`, with the `userId` field denormalized to easily identify the user who submitted the audio. This structure facilitates secure list operations (QAPs) because access to user data is always path-based, avoiding collection group queries with complex filtering. Using path-based ownership (`/users/{userId}/...`) enables simple and robust security rules for private user data, and the membership map is not needed, simplifying the overall security model. This strategy optimizes security rule complexity and database performance by denormalizing authorization context and segregating data based on access requirements."
+    "reasoning": "The Firestore database structure is designed to ensure security, scalability, and ease of management for the NaijaLang language learning application. The core principle is Authorization Independence, achieved through denormalization. The structure also supports required QAPs (Queries, Aggregations, and Permissions) using segregation and membership models.\n\n1.  **Users Collection (`/users/{userId}`):** Stores user profiles. Includes core user data like name, email, points, streak, level, and references to badges and user progress. The `userId` is used as the document ID, enabling path-based ownership. This enforces that users can only access their own data via security rules. The `progress` field references the UserProgress document, establishing a 1:1 relationship.\n\n2.  **Languages Collection (`/languages/{languageId}`):** Stores metadata for each language (Yoruba, Igbo, Hausa). Contains language name, description, and flag icon URL.  Each `languageId` serves as the document ID.\n\n3.  **Lessons Collection (`/languages/{languageId}/lessons/{lessonId}`):** A subcollection under each language, storing lesson content. Each lesson document contains the title, content, audio URL, difficulty, and a reference to a quiz (`quizId`). Segregation is used here because the lessons and quizzes are designed to be read-only, and can be accessed based on the language.\n\n4.  **Quizzes Collection (`/quizzes/{quizId}`):** Stores quiz data, including questions, options, correct answers, and explanations. Each quiz is linked to a lesson via the `lessonId` field. Stored in a separate collection as quizzes have different read / write concerns to lessons, especially in relation to user submissions and scoring.\n\n5.  **Badges Collection (`/badges/{badgeId}`):** Stores badge metadata (name, description, image URL). User's earned badges are stored as an array of badge IDs in the user's document, creating a `User 1:N Badge` relationship.\n\n6. **UserProgress Collection (`/userProgress/{userId}`):** Stores user-specific progress data, including the reference to the associated `userId` and a `languageProgress` field containing a stringified JSON map of `languageId -> lessonId -> score`. This structure supports tracking progress across multiple languages and lessons. Using a map supports easier querying and updating of user progress within specific languages.\n\n**Authorization Independence:** Achieved by:\n\n*   **Path-Based Ownership for User Data:** The `/users/{userId}` path ensures that security rules can easily enforce that only the authenticated user (`request.auth.uid`) can access their own data.  Similar strategy applied to `/userProgress/{userId}`.\n\n*   **Denormalization of Authorization Data:** The `lessons` are stored in the context of a given `language`. Therefore, authorization can be performed at the level of the lesson and language and does not need to be inherited from a parent document.\n\n**QAPs (Queries, Aggregations, Permissions):**\n\n*   **Secure List Operations (QAPs):** Segregation of data into collections with homogeneous security postures (e.g., `/users/{userId}` for private user data, `/languages/{languageId}` and `/languages/{languageId}/lessons/{lessonId}` for public language and lesson data) allows for simple and secure `list` operations, avoiding the need for complex filtering in rules.\n\n*   **Efficient Queries:** The structure supports efficient queries for lessons within a specific language (`/languages/{languageId}/lessons`).\n\nThis structure prioritizes Authorization Independence, Clarity of Intent, and structural segregation to create a secure, scalable, and debuggable Firestore database for the NaijaLang application."
   }
 }
