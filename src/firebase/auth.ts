@@ -10,8 +10,8 @@ export const signupUser = async (email: string, password: string, displayName?: 
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // Send email verification
-    await sendEmailVerification(user);
+    // We are commenting out email verification for now to simplify development.
+    // await sendEmailVerification(user);
 
     if (displayName) {
         await updateProfile(user, { displayName });
@@ -68,10 +68,10 @@ export const loginUser = async (email: string, password: string) => {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
-    // Check email verification
-    if (!userCredential.user.emailVerified) {
-      return { success: false, error: "Please verify your email before logging in." };
-    }
+    // Bypassing email verification for development purposes
+    // if (!userCredential.user.emailVerified) {
+    //   return { success: false, error: "Please verify your email before logging in." };
+    // }
 
     return { success: true, user: userCredential.user };
   } catch (error: any)
