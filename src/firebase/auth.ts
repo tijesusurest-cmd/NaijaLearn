@@ -58,7 +58,7 @@ export const loginUser = async (email: string, password: string) => {
   } catch (error: any)
 {
     console.error("Login Error:", error);
-    let errorMessage = error.message;
+    let errorMessage = "An unexpected error occurred. Please try again.";
     switch (error.code) {
         case 'auth/user-not-found':
         case 'auth/wrong-password':
@@ -70,6 +70,9 @@ export const loginUser = async (email: string, password: string) => {
             break;
         case 'auth/network-request-failed':
             errorMessage = 'Network error. Please check your internet connection.';
+            break;
+        case 'auth/requests-to-this-api-are-blocked':
+            errorMessage = 'Authentication is temporarily blocked. Please ensure the Identity Toolkit API is enabled in your Google Cloud project.';
             break;
     }
     return { success: false, error: errorMessage };
