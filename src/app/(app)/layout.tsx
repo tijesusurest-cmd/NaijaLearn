@@ -26,25 +26,15 @@ import Header from "@/components/layout/header";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // const { user, isUserLoading } = useUser();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const auth = getAuth();
 
-  // MOCK USER - To bypass login for development
-  const isUserLoading = false;
-  const user = {
-    uid: 'mock-user-id',
-    displayName: 'Dev User',
-    email: 'dev@example.com',
-    photoURL: 'https://picsum.photos/seed/1/100/100',
-  };
-
-
-  // useEffect(() => {
-  //   if (!isUserLoading && !user) {
-  //     router.push('/login');
-  //   }
-  // }, [isUserLoading, user, router]);
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
 
   const handleLogout = async () => {
     try {

@@ -42,7 +42,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex justify-center gap-4">
               <Button size="lg" asChild>
-                <Link href="/dashboard">
+                <Link href={getStartedLink}>
                   Start Learning for Free <ArrowRight className="ml-2" />
                 </Link>
               </Button>
