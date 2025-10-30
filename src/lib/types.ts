@@ -3,8 +3,12 @@ export type UserProfile = {
   name: string;
   email: string;
   photoURL: string;
-  selectedLanguage: string;
+  selectedLanguage: 'yoruba' | 'igbo' | 'hausa';
   level: 'beginner' | 'intermediate' | 'advanced';
+  preferences: {
+    motivation: string[];
+    dailyGoal: 'casual' | 'regular' | 'serious' | 'intense';
+  };
 };
 
 export type Gamification = {

@@ -24,6 +24,17 @@
         "selectedLanguage": {
           "type": "string",
           "description": "The language the user has selected to learn (e.g., yoruba, igbo, hausa)."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["beginner", "intermediate", "advanced"]
+        },
+        "preferences": {
+            "type": "object",
+            "properties": {
+                "motivation": { "type": "array", "items": { "type": "string" } },
+                "dailyGoal": { "type": "string", "enum": ["casual", "regular", "serious", "intense"] }
+            }
         }
       },
       "required": ["email", "name"]

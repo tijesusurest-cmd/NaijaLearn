@@ -15,6 +15,7 @@ import LanguageSwitcher from '@/components/dashboard/language-switcher';
 import { useAuth } from '@/hooks/use-auth';
 import ContinueLearning from '@/components/dashboard/continue-learning';
 import WeeklyActivity from '@/components/dashboard/weekly-activity';
+import type { UserProfile } from '@/lib/types';
 
 export default function DashboardPage() {
   const { user, loading: isUserLoading } = useAuth();
@@ -43,17 +44,15 @@ export default function DashboardPage() {
     return <DashboardSkeleton />;
   }
 
-  const activeLanguageId = userData?.selectedLanguage;
+  const typedUserData = userData as UserProfile | null;
+  const activeLanguageId = typedUserData?.selectedLanguage;
   const activeLanguage = languages.find(l => l.id === activeLanguageId);
   
-  // Get all lessons for the active language
   const activeLessons = lessons.filter(l => l.languageId === activeLanguageId);
   const totalLessonsCount = activeLessons.length;
   
-  // Get all completed lesson IDs from user progress
   const allCompletedLessons = userProgressData?.completedLessons || [];
   
-  // Filter the COMPLETED lessons to only include ones that match the active language
   const completedLessonsInLanguage = allCompletedLessons.filter(lessonId => {
     const lesson = lessons.find(l => l.id === lessonId);
     return lesson?.languageId === activeLanguageId;
@@ -62,6 +61,7 @@ export default function DashboardPage() {
   const completedLessonsCount = completedLessonsInLanguage.length;
   
   const overallProgress = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
+  const dailyGoal = typedUserData?.preferences?.dailyGoal || 'regular';
 
   return (
     <div className="space-y-8">
@@ -85,7 +85,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
             <ContinueLearning activeLessons={activeLessons} completedLessons={allCompletedLessons} />
-            <WeeklyActivity />
+            <WeeklyActivity dailyGoal={dailyGoal} />
         </div>
         <div className="space-y-6">
              <UserStats
