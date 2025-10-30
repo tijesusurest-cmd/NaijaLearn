@@ -12,6 +12,18 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+// A simple seeded random function to make the data consistent for a given day
+const seededRandom = (seed: number) => {
+    const a = 1664525;
+    const c = 1013904223;
+    const m = 2**32;
+    let state = seed;
+    return () => {
+        state = (a * state + c) % m;
+        return state / m;
+    }
+}
+
 export default function WeeklyActivity() {
     const chartData = useMemo(() => {
         const today = new Date();
@@ -20,8 +32,12 @@ export default function WeeklyActivity() {
             const date = new Date(today);
             date.setDate(today.getDate() - i);
             const day = date.toLocaleDateString('en-US', { weekday: 'short' });
-            // Fake data for demonstration purposes
-            const xp = Math.floor(Math.random() * 100) + 10;
+            
+            // Use the day of the year as a seed for consistent daily data
+            const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
+            const random = seededRandom(dayOfYear);
+            
+            const xp = Math.floor(random() * 100) + 10;
             data.push({ day, xp });
         }
         return data;
