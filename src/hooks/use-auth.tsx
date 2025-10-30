@@ -7,7 +7,9 @@ import {
   ReactNode,
 } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/firebase'; // Using the new direct export
+import { initializeFirebase } from '@/firebase';
+
+const { auth } = initializeFirebase();
 
 interface AuthContextType {
   user: User | null;

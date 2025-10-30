@@ -1,7 +1,9 @@
 'use client';
-import { auth, firestore } from "./index";
-import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword } from "firebase/auth";
+import { initializeFirebase } from "./index";
+import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
+
+const { auth, firestore } = initializeFirebase();
 
 export const signupUser = async (email: string, password: string, displayName?: string) => {
   try {
@@ -9,6 +11,10 @@ export const signupUser = async (email: string, password: string, displayName?: 
 
     // Send email verification
     await sendEmailVerification(userCredential.user);
+
+    if (displayName) {
+        await updateProfile(userCredential.user, { displayName });
+    }
 
     // Store user metadata in Firestore
     await setDoc(doc(firestore, "users", userCredential.user.uid), {
