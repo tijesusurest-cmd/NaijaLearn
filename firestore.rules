@@ -1,77 +1,72 @@
 /**
- * @fileoverview Firestore Security Rules for NaijaLang application.
+ * @file Firebase Security Rules for NaijaLang App
  *
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for user profiles and progress,
- * and allows public read access to language and lesson data.  It uses path-based
- * authorization and data denormalization for efficient security checks.
+ * while allowing public read access to language metadata, lessons, and badges.
+ * Write access is restricted to ensure data integrity and prevent unauthorized modifications.
  *
  * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the owning user.
- * - /languages/{languageId}: Language metadata, publicly readable.
- * - /languages/{languageId}/lessons/{lessonId}: Lesson content, publicly readable.
- * - /quizzes/{quizId}: Quiz data, publicly readable.
- * - /badges/{badgeId}: Badge metadata, publicly readable.
- * - /userProgress/{userId}: User progress data, accessible only by the owning user.
+ * - /users/{userId}: Stores user profiles, accessible only by the owning user.
+ * - /languages/{languageId}: Stores language metadata, publicly readable.
+ * - /languages/{languageId}/lessons/{lessonId}: Stores lesson content, publicly readable.
+ * - /quizzes/{quizId}: Stores quiz data, publicly readable.
+ * - /badges/{badgeId}: Stores badge metadata, publicly readable.
+ * - /userProgress/{userId}: Stores user progress data, accessible only by the owning user.
  *
  * Key Security Decisions:
- * - Users can only create, read, update, and delete their own user documents and progress data.
- * - Language, lesson, quiz, and badge data is publicly readable but not writable through the client.
- * - Listing of user documents is disallowed.
+ * - User listing is disallowed.
+ * - Languages, lessons, quizzes, and badges are publicly readable.
+ * - User profile and progress data is strictly user-owned.
  *
  * Denormalization for Authorization:
- * - User documents and progress data are stored under paths that include the userId,
- *   allowing for simple ownership checks using request.auth.uid.
+ * - User ownership is enforced by matching the userId in the path to the authenticated user's UID.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user's UID matches the provided userId.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of the existing document.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Rules for the /users/{userId} collection.
-     * @path /databases/{database}/documents/users/{userId}
-     * @allow (create) User 'VGVyXNxPpkg3wKS49tGBgWZG52F3' can create their own profile if request.auth.uid == userId and the id field matches.
-     * @allow (get, update, delete) User 'VGVyXNxPpkg3wKS49tGBgWZG52F3' can read, update, and delete their own profile.
-     * @deny (create) User 'OTHER_USER_ID' cannot create a profile with someone else's ID.
-     * @deny (get, update, delete) User 'OTHER_USER_ID' cannot read, update, or delete another user's profile.
+     * @description Allows users to read and write their own profile data.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' can create their profile.
+     *   request.auth.uid = 'user123'
+     *   request.resource.data.id = 'user123'
+     * @allow (get) User with ID 'user123' can read their profile.
+     *   request.auth.uid = 'user123'
+     * @deny (create) User with ID 'user123' cannot create a profile with ID 'user456'.
+     *   request.auth.uid = 'user123'
+     *   request.resource.data.id = 'user456'
      * @principle Enforces document ownership for writes.
-     * @principle Validates relational integrity between path and document ID.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false; // Listing users is not permitted.
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow list: if false; // User listing is not allowed
+
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Rules for the /languages/{languageId} collection.
-     * @path /databases/{database}/documents/languages/{languageId}
-     * @allow (get, list) Any user can read language metadata.
-     * @deny (create, update, delete) No user can create, update, or delete language metadata.
-     * @principle Allows public read access to language data.
+     * @description Allows anyone to read language metadata.
+     * @path /languages/{languageId}
+     * @allow (get) Any user can read a language document.
+     * @allow (list) Any user can list languages.
+     * @deny (create) No one can create a language document.
+     * @principle Public read access for language metadata.
      */
     match /languages/{languageId} {
       allow get, list: if true;
@@ -79,11 +74,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /languages/{languageId}/lessons/{lessonId} collection.
-     * @path /databases/{database}/documents/languages/{languageId}/lessons/{lessonId}
-     * @allow (get, list) Any user can read lesson content.
-     * @deny (create, update, delete) No user can create, update, or delete lesson content.
-     * @principle Allows public read access to lesson data.
+     * @description Allows anyone to read lesson content.
+     * @path /languages/{languageId}/lessons/{lessonId}
+     * @allow (get) Any user can read a lesson document.
+     * @allow (list) Any user can list lessons.
+     * @deny (create) No one can create a lesson document.
+     * @principle Public read access for lesson content.
      */
     match /languages/{languageId}/lessons/{lessonId} {
       allow get, list: if true;
@@ -91,11 +87,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /quizzes/{quizId} collection.
-     * @path /databases/{database}/documents/quizzes/{quizId}
-     * @allow (get, list) Any user can read quiz data.
-     * @deny (create, update, delete) No user can create, update, or delete quiz data.
-     * @principle Allows public read access to quiz data.
+     * @description Allows anyone to read quiz data.
+     * @path /quizzes/{quizId}
+     * @allow (get) Any user can read a quiz document.
+     * @allow (list) Any user can list quizzes.
+     * @deny (create) No one can create a quiz document.
+     * @principle Public read access for quiz data.
      */
     match /quizzes/{quizId} {
       allow get, list: if true;
@@ -103,11 +100,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /badges/{badgeId} collection.
-     * @path /databases/{database}/documents/badges/{badgeId}
-     * @allow (get, list) Any user can read badge metadata.
-     * @deny (create, update, delete) No user can create, update, or delete badge metadata.
-     * @principle Allows public read access to badge data.
+     * @description Allows anyone to read badge metadata.
+     * @path /badges/{badgeId}
+     * @allow (get) Any user can read a badge document.
+     * @allow (list) Any user can list badges.
+     * @deny (create) No one can create a badge document.
+     * @principle Public read access for badge metadata.
      */
     match /badges/{badgeId} {
       allow get, list: if true;
@@ -115,33 +113,37 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /userProgress/{userId} collection.
-     * @path /databases/{database}/documents/userProgress/{userId}
-     * @allow (create) User 'VGVyXNxPpkg3wKS49tGBgWZG52F3' can create their own progress if request.auth.uid == userId and the userId field matches.
-     * @allow (get, update, delete) User 'VGVyXNxPpkg3wKS49tGBgWZG52F3' can read, update, and delete their own progress.
-     * @deny (create) User 'OTHER_USER_ID' cannot create progress with someone else's ID.
-     * @deny (get, update, delete) User 'OTHER_USER_ID' cannot read, update, or delete another user's progress.
+     * @description Allows users to read and write their own progress data.
+     * @path /userProgress/{userId}
+     * @allow (create) User with ID 'user123' can create their progress data.
+     *   request.auth.uid = 'user123'
+     *   request.resource.data.userId = 'user123'
+     * @allow (get) User with ID 'user123' can read their progress data.
+     *   request.auth.uid = 'user123'
+     * @deny (create) User with ID 'user123' cannot create progress data with userId 'user456'.
+     *   request.auth.uid = 'user123'
+     *   request.resource.data.userId = 'user456'
      * @principle Enforces document ownership for writes.
-     * @principle Validates relational integrity between path and document ID.
      */
     match /userProgress/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false; // Listing user progresses is not permitted.
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow list: if false; // User listing is not allowed
+
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for the /leaderboard collection.
-     * @path /databases/{database}/documents/leaderboard
-     * @allow (list) Any user can read the leaderboard data.
-     * @deny (create, update, delete) No user can create, update, or delete leaderboard data.
-     * @principle Allows public read access to leaderboard data.
-     */
-    match /leaderboard {
-      allow get, list: if true;
-      allow create, update, delete: if false;
     }
   }
 }
