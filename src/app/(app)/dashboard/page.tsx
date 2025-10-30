@@ -13,6 +13,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Progress } from '@/components/ui/progress';
 import LanguageSwitcher from '@/components/dashboard/language-switcher';
 import { useAuth } from '@/hooks/use-auth';
+import ContinueLearning from '@/components/dashboard/continue-learning';
+import WeeklyActivity from '@/components/dashboard/weekly-activity';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -44,13 +46,14 @@ export default function DashboardPage() {
   const activeLanguageId = userData?.selectedLanguage;
   const activeLanguage = languages.find(l => l.id === activeLanguageId);
   const activeLessons = lessons.filter(l => l.languageId === activeLanguageId);
-  const completedLessonsCount = userProgressData?.completedLessons?.filter(lessonId => activeLessons.some(l => l.id === lessonId)).length || 0;
+  const completedLessons = userProgressData?.completedLessons || [];
+  const completedLessonsCount = completedLessons.filter(lessonId => activeLessons.some(l => l.id === lessonId)).length;
   const totalLessonsCount = activeLessons.length;
   const overallProgress = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
         <div>
             <h1 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">
                 Welcome back, {user?.displayName}!
@@ -68,29 +71,34 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-            <CardHeader>
-                <CardTitle className="font-headline">Your Progress for {activeLanguage?.name}</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm text-muted-foreground">Overall Progress</span>
-                    <span className="text-sm font-bold">{completedLessonsCount} / {totalLessonsCount} Lessons</span>
-                </div>
-                <Progress value={overallProgress} />
-                <Button asChild className="mt-4 w-full md:w-auto">
-                    <Link href="/lessons">
-                        View All Lessons
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-            </CardContent>
-        </Card>
+        <div className="lg:col-span-2 space-y-6">
+            <ContinueLearning activeLessons={activeLessons} completedLessons={completedLessons} />
+            <WeeklyActivity />
+        </div>
         <div className="space-y-6">
              <UserStats
                 points={gamificationData?.points || 0}
                 streak={gamificationData?.streaks || 0}
             />
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Your Progress</CardTitle>
+                    <CardDescription>{activeLanguage?.name || 'Language'}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm text-muted-foreground">Overall Progress</span>
+                        <span className="text-sm font-bold">{completedLessonsCount} / {totalLessonsCount} Lessons</span>
+                    </div>
+                    <Progress value={overallProgress} />
+                    <Button asChild className="mt-4 w-full md:w-auto">
+                        <Link href="/lessons">
+                            View All Lessons
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
         </div>
       </div>
 
@@ -109,13 +117,17 @@ function DashboardSkeleton() {
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-6 w-48" />
         </div>
-        <Skeleton className="h-10 w-28" />
+        <Skeleton className="h-10 w-36" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Skeleton className="h-48 lg:col-span-2" />
+        <div className="lg:col-span-2 space-y-6">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-56 w-full" />
+        </div>
         <div className="space-y-6">
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-48 w-full" />
         </div>
       </div>
 
@@ -127,13 +139,17 @@ function DashboardSkeleton() {
 
 function RecommendedLessonsSkeleton() {
   return (
-    <div className="space-y-4">
-      <Skeleton className="h-10 w-1/2" />
-      <Skeleton className="h-8 w-3/4" />
-      <div className="space-y-2">
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-20 w-full" />
-      </div>
-    </div>
+    <Card>
+        <CardHeader>
+            <Skeleton className="h-8 w-1/2 mb-2" />
+            <Skeleton className="h-5 w-3/4" />
+        </CardHeader>
+        <CardContent>
+            <div className="space-y-4">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+            </div>
+        </CardContent>
+    </Card>
   );
 }
