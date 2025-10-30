@@ -6,74 +6,55 @@
  * based on ownership.
  *
  * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the owning user.
- * - /languages/{languageId}: Language metadata, publicly readable.
- * - /languages/{languageId}/lessons/{lessonId}: Lesson content, publicly readable.
- * - /quizzes/{quizId}: Quiz data, write access is restricted.
- * - /badges/{badgeId}: Badge metadata, publicly readable.
- * - /userProgress/{userId}: User's progress data, only accessible by the owning user.
+ * - /users/{userId}: Stores user profiles; access is restricted to the owner.
+ * - /languages/{languageId}: Stores language metadata; publicly readable.
+ * - /languages/{languageId}/lessons/{lessonId}: Stores lesson content; publicly readable.
+ * - /quizzes/{quizId}: Stores quiz data; write access is restricted (TODO: implement write rules).
+ * - /badges/{badgeId}: Stores badge metadata; publicly readable.
+ * - /userProgress/{userId}: Stores user progress data; access restricted to the owner.
  *
  * Key Security Decisions:
- * - User listing is disallowed for privacy.
- * - Public read access is granted to languages, lessons, and badges to allow open access.
- * - Ownership is enforced via path-based matching of {userId} to request.auth.uid.
+ * - Users can only access their own data under `/users/{userId}` and `/userProgress/{userId}`.
+ * - Listing of users is not allowed.
+ * - Language and lesson data is publicly readable.
+ * - Write access to quizzes requires further definition (TODO).
  *
  * Denormalization for Authorization:
- * - The `lessons` are stored in the context of a given `language`. Therefore, authorization can be performed at the level of the lesson and language and does not need to be inherited from a parent document.
+ * - User ownership is enforced by matching the `userId` in the path to the authenticated user's `uid`.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
-     * @returns {boolean} True if the request is authenticated, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user ID matches the provided user ID.
-     * @param {string} userId The user ID to compare against.
-     * @returns {boolean} True if the user IDs match, false otherwise.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of the existing document.
-     *              This function ensures that the document exists and the user is the owner.
-     * @param {string} userId The user ID to compare against.
-     * @returns {boolean} True if the document exists and the user is the owner, false otherwise.
-     */
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Rules for the /users/{userId} collection.
+     * @description Grants access to user profiles.
      * @path /users/{userId}
-     * @allow (create) User 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2' can create a profile at /users/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @allow (get, update, delete) User 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2' can read/write their own profile at /users/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @deny (create) User 'someOtherUserId' cannot create a profile at /users/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @deny (get, update, delete) User 'someOtherUserId' cannot read/write the profile at /users/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) User with ID 'user123' can create their profile if authenticated as 'user123'.
+     * @deny (create) User with ID 'user456' cannot create a profile for 'user123'.
+     * @allow (get) User with ID 'user123' can read their profile if authenticated as 'user123'.
+     * @deny (get) User with ID 'user456' cannot read the profile of 'user123'.
+     * @allow (update) User with ID 'user123' can update their profile if authenticated as 'user123'.
+     * @deny (update) User with ID 'user456' cannot update the profile of 'user123'.
+     * @allow (delete) User with ID 'user123' can delete their profile if authenticated as 'user123'.
+     * @deny (delete) User with ID 'user456' cannot delete the profile of 'user123'.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Rules for the /languages/{languageId} collection.
+     * @description Grants read access to language metadata.
      * @path /languages/{languageId}
-     * @allow (get, list) Any user can read language metadata.
-     * @deny (create, update, delete) No user can create, update, or delete language metadata.
+     * @allow (get) Any user can read language metadata.
+     * @allow (list) Any user can list languages.
+     * @deny (create) No user can create language documents via client.
+     * @deny (update) No user can update language documents via client.
+     * @deny (delete) No user can delete language documents via client.
      */
     match /languages/{languageId} {
       allow get, list: if true;
@@ -81,10 +62,13 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /languages/{languageId}/lessons/{lessonId} collection.
+     * @description Grants read access to lesson content.
      * @path /languages/{languageId}/lessons/{lessonId}
-     * @allow (get, list) Any user can read lesson content.
-     * @deny (create, update, delete) No user can create, update, or delete lesson content.
+     * @allow (get) Any user can read lesson content.
+     * @allow (list) Any user can list lessons within a language.
+     * @deny (create) No user can create lesson documents via client.
+     * @deny (update) No user can update lesson documents via client.
+     * @deny (delete) No user can delete lesson documents via client.
      */
     match /languages/{languageId}/lessons/{lessonId} {
       allow get, list: if true;
@@ -92,21 +76,28 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /quizzes/{quizId} collection.
+     * @description Grants access to quiz data.
      * @path /quizzes/{quizId}
-     * @allow get, list: if true;
-     * @deny create, update, delete: if false;
+     * @allow (get) Any user can read quiz data.
+     * @deny (create) No user can create quiz documents via client.
+     * @deny (update) No user can update quiz documents via client.
+     * @deny (delete) No user can delete quiz documents via client.
+     * @principle Read-only for all users.
      */
     match /quizzes/{quizId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+        allow get: if true;
+        allow list: if true;
+        allow create, update, delete: if false; // TODO: Add quiz creation and update rules with ownership validation.
     }
 
     /**
-     * @description Rules for the /badges/{badgeId} collection.
+     * @description Grants read access to badge metadata.
      * @path /badges/{badgeId}
-     * @allow get, list: if true;
-     * @deny create, update, delete: if false;
+     * @allow (get) Any user can read badge metadata.
+     * @allow (list) Any user can list badges.
+     * @deny (create) No user can create badge documents via client.
+     * @deny (update) No user can update badge documents via client.
+     * @deny (delete) No user can delete badge documents via client.
      */
     match /badges/{badgeId} {
       allow get, list: if true;
@@ -114,34 +105,53 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /userProgress/{userId} collection.
+     * @description Grants access to user progress data.
      * @path /userProgress/{userId}
-     * @allow (create) User 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2' can create progress data at /userProgress/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @allow (get, update, delete) User 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2' can read/write their own progress data at /userProgress/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @deny (create) User 'someOtherUserId' cannot create progress data at /userProgress/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @deny (get, update, delete) User 'someOtherUserId' cannot read/write the progress data at /userProgress/gL9pNQmkKgfm8UBFUFSoXYRUKqC2.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) User with ID 'user123' can create their progress if authenticated as 'user123'.
+     * @deny (create) User with ID 'user456' cannot create progress for 'user123'.
+     * @allow (get) User with ID 'user123' can read their progress if authenticated as 'user123'.
+     * @deny (get) User with ID 'user456' cannot read the progress of 'user123'.
+     * @allow (update) User with ID 'user123' can update their progress if authenticated as 'user123'.
+     * @deny (update) User with ID 'user456' cannot update the progress of 'user123'.
+     * @allow (delete) User with ID 'user123' can delete their progress if authenticated as 'user123'.
+     * @deny (delete) User with ID 'user456' cannot delete the progress of 'user123'.
+     * @principle Enforces document ownership for writes.
      */
     match /userProgress/{userId} {
-      allow get: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
-
+    
     /**
-     * @description Rules for the /gamification/{userId} collection.
+     * @description Grants access to gamification doc data.
      * @path /gamification/{userId}
-     * @allow (get) User can read the document if they are the owner.
-     * @deny (list, create, update, delete) No listing, creating, updating, or deleting documents in this collection.
+     * @allow (get) User with ID 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2' can read their gamification data if authenticated as 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2'.
+     * @deny (get) User with ID 'user456' cannot read the gamification data of 'gL9pNQmkKgfm8UBFUFSoXYRUKqC2'.
+     * @deny (create) No user can create gamification documents via client.
+     * @deny (update) No user can update gamification documents via client.
+     * @deny (delete) No user can delete gamification documents via client.
+     * @principle Enforces document ownership for reads.
      */
     match /gamification/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
+      allow create, update, delete: if false;
       allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
     }
+  }
+
+  // Helper functions
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+  function isExistingOwner(userId) {
+    return isOwner(userId) && resource != null;
   }
 }
