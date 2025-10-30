@@ -1,19 +1,25 @@
+
 'use server';
 
 import { getPersonalizedLessonRecommendations } from "@/ai/flows/personalized-lesson-recommendations";
 import { getPronunciationFeedback, type PronunciationFeedbackOutput } from "@/ai/flows/pronunciation-feedback";
 import { lessons } from "./data";
 import type { Lesson } from "./types";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore/lite';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc, Firestore } from 'firebase/firestore/lite';
 import { initializeFirebase } from "@/firebase/server-actions";
 import { getAuth } from "firebase/auth";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { speechToText } from "@/ai/flows/speech-to-text";
 
 // Initialize server-side Firebase
-const { firestore } = initializeFirebase();
+let firestore: Firestore;
+const firebasePromise = initializeFirebase().then(app => {
+    firestore = app.firestore;
+});
+
 
 export async function fetchRecommendedLessons(userId: string) {
+  await firebasePromise; // Ensure Firebase is initialized
   try {
     const userProgressRef = doc(firestore, 'userProgress', userId);
     const userProgressSnap = await getDoc(userProgressRef);
@@ -67,7 +73,7 @@ export async function evaluateAndSaveSpeech(
     phrase: string,
     language: string
 ): Promise<PronunciationFeedbackOutput> {
-    
+    await firebasePromise; // Ensure Firebase is initialized
     try {
         const { transcript } = await speechToText({ audioDataUri });
 
@@ -104,6 +110,7 @@ export async function evaluateAndSaveSpeech(
 }
 
 export async function getAudioForText(text: string, language: string): Promise<string> {
+    await firebasePromise; // Ensure Firebase is initialized
     try {
         const result = await textToSpeech({ text, language });
         return result.media;
