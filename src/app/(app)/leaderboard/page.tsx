@@ -92,9 +92,8 @@ export default function LeaderboardPage() {
         const data = await fetchLeaderboardData(firestore, user.uid);
         setLeaderboard(data);
       } catch (error) {
-        // The error is already emitted, but we can log it for local debugging if needed.
-        // We don't set an error state here because the global listener will handle it.
-        console.error('Failed to fetch leaderboard, a permission error was likely thrown globally.');
+        // The error is already emitted by `fetchLeaderboardData` and will be
+        // handled by the global `FirebaseErrorListener`. No need to log here.
       } finally {
         setIsLoading(false);
       }
