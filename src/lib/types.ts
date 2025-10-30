@@ -1,5 +1,6 @@
 
 export type UserProfile = {
+  id: string;
   name: string;
   email: string;
   photoURL: string;
@@ -97,3 +98,4 @@ export type LexiconEntry = {
     english: string;
     category: 'noun' | 'verb' | 'adjective' | 'adverb' | 'expression' | 'proper noun';
 };
+
