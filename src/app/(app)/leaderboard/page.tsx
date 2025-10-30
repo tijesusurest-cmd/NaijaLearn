@@ -6,8 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useCollection, useMemoFirebase, useFirestore } from '@/firebase';
-import { collection, query, getDocs, doc, getDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { collection, query, getDocs, doc, getDoc, Firestore } from 'firebase/firestore';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Trophy } from 'lucide-react';
@@ -16,6 +16,8 @@ import { motion } from 'framer-motion';
 import type { UserProfile, Gamification } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState } from 'react';
+import { errorEmitter, FirestorePermissionError } from '@/firebase';
+
 
 type LeaderboardEntry = {
   id: string;
@@ -25,6 +27,55 @@ type LeaderboardEntry = {
   isCurrentUser: boolean;
   rank: number;
 };
+
+async function fetchLeaderboardData(firestore: Firestore, currentUserId: string) {
+    const usersQuery = query(collection(firestore, 'users'));
+    const usersSnapshot = await getDocs(usersQuery).catch(error => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+            path: 'users',
+            operation: 'list'
+        }));
+        throw error; // Re-throw to be caught by the calling function
+    });
+    const userProfiles = usersSnapshot.docs.map(
+      (d) => ({ ...d.data(), id: d.id } as UserProfile)
+    );
+
+    const leaderboardData = await Promise.all(
+      userProfiles.map(async (profile) => {
+        const gamificationRef = doc(firestore, 'gamification', profile.id);
+        const gamificationSnap = await getDoc(gamificationRef).catch(error => {
+             errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: `gamification/${profile.id}`,
+                operation: 'get'
+            }));
+            // Return a default object so Promise.all doesn't fail completely
+            return null;
+        });
+
+        const gamificationData = gamificationSnap?.exists()
+          ? (gamificationSnap.data() as Gamification)
+          : { points: 0 };
+
+        return {
+          id: profile.id,
+          name: profile.name,
+          photoURL: profile.photoURL,
+          points: gamificationData.points,
+          isCurrentUser: currentUserId === profile.id,
+        };
+      })
+    );
+
+    return leaderboardData
+      .filter(p => p !== null) // Filter out any entries that failed to fetch
+      .sort((a, b) => b.points - a.points)
+      .slice(0, 10)
+      .map((player, index) => ({
+        ...player,
+        rank: index + 1,
+      }));
+}
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
@@ -38,41 +89,12 @@ export default function LeaderboardPage() {
 
       setIsLoading(true);
       try {
-        const usersQuery = query(collection(firestore, 'users'));
-        const usersSnapshot = await getDocs(usersQuery);
-        const userProfiles = usersSnapshot.docs.map(
-          (d) => ({ ...d.data(), id: d.id } as UserProfile)
-        );
-
-        const leaderboardData = await Promise.all(
-          userProfiles.map(async (profile) => {
-            const gamificationRef = doc(firestore, 'gamification', profile.id);
-            const gamificationSnap = await getDoc(gamificationRef);
-            const gamificationData = gamificationSnap.exists()
-              ? (gamificationSnap.data() as Gamification)
-              : { points: 0 };
-
-            return {
-              id: profile.id,
-              name: profile.name,
-              photoURL: profile.photoURL,
-              points: gamificationData.points,
-              isCurrentUser: user.uid === profile.id,
-            };
-          })
-        );
-
-        const sortedLeaderboard = leaderboardData
-          .sort((a, b) => b.points - a.points)
-          .slice(0, 10)
-          .map((player, index) => ({
-            ...player,
-            rank: index + 1,
-          }));
-
-        setLeaderboard(sortedLeaderboard);
+        const data = await fetchLeaderboardData(firestore, user.uid);
+        setLeaderboard(data);
       } catch (error) {
-        console.error('Error fetching leaderboard data:', error);
+        // The error is already emitted, but we can log it for local debugging if needed.
+        // We don't set an error state here because the global listener will handle it.
+        console.error('Failed to fetch leaderboard, a permission error was likely thrown globally.');
       } finally {
         setIsLoading(false);
       }
