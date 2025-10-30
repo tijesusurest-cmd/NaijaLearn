@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, UserCircle, Award, Trophy, Home, Book, Mic } from "lucide-react";
+import { LogOut, UserCircle, Award, Trophy, Home, Book, Mic, Sun, Moon } from "lucide-react";
 import Link from 'next/link';
 import { useAuth as useFirebaseAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
@@ -17,12 +17,14 @@ import Logo from "../logo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "next-themes";
 
 export default function Header() {
   const { user } = useAuth();
   const auth = useFirebaseAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
 
 
   const handleLogout = async () => {
@@ -70,6 +72,15 @@ export default function Header() {
                 <div className="w-full flex-1 md:w-auto md:flex-none">
                     {/* Placeholder for potential search */}
                 </div>
+                 <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                    >
+                    <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                    <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    <span className="sr-only">Toggle theme</span>
+                </Button>
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -83,6 +94,7 @@ export default function Header() {
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild><Link href="/profile"><UserCircle className="mr-2 h-4 w-4" />Profile</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link href="/settings"><UserCircle className="mr-2 h-4 w-4" />Settings</Link></DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" />
