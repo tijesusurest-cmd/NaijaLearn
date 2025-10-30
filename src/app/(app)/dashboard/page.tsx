@@ -46,17 +46,20 @@ export default function DashboardPage() {
   const activeLanguageId = userData?.selectedLanguage;
   const activeLanguage = languages.find(l => l.id === activeLanguageId);
   
-  // Filter lessons for the active language
+  // Get all lessons for the active language
   const activeLessons = lessons.filter(l => l.languageId === activeLanguageId);
+  const totalLessonsCount = activeLessons.length;
   
-  // Ensure userProgressData and completedLessons exist, default to empty array
+  // Get all completed lesson IDs from user progress
   const allCompletedLessons = userProgressData?.completedLessons || [];
-
-  // Correctly filter completed lessons to only include those from the active language
-  const completedLessonsInLanguage = activeLessons.filter(lesson => allCompletedLessons.includes(lesson.id));
+  
+  // Filter the COMPLETED lessons to only include ones that match the active language
+  const completedLessonsInLanguage = allCompletedLessons.filter(lessonId => {
+    const lesson = lessons.find(l => l.id === lessonId);
+    return lesson?.languageId === activeLanguageId;
+  });
   
   const completedLessonsCount = completedLessonsInLanguage.length;
-  const totalLessonsCount = activeLessons.length;
   
   const overallProgress = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
 
