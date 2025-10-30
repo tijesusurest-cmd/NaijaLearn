@@ -1,7 +1,4 @@
 
-
-
-
 import type { Language, Lesson, Badge } from './types';
 import { placeholderImages } from './placeholder-images.json';
 
@@ -1447,10 +1444,5 @@ export const badges: Badge[] = [
         icon: getImageUrl('badge-polyglot'),
     }
 ];
-
-    
-
-
-
 
     

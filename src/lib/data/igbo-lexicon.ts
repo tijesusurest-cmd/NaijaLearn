@@ -48,5 +48,3 @@ export const igboLexicon: LexiconEntry[] = [
     { id: "igb-lex-44", orthography: "Ebe onye dara ka chi ya kwaturu ya", ipa: "/é.bé ɔ́.ɲɛ́ dá.rà ká tʃí já kwà.tù.rú jā/", english: "Where one falls is where their god pushed them (Accept fate)", category: "expression" },
     { id: "igb-lex-45", orthography: "Nwata kwochaa aka, o soro okenye rie nri", ipa: "/nwá.tà kwó.tʃàː á.ká, ó sò.rò ò.ké.ɲé ríé ǹ.rí/", english: "If a child washes his hands, he can eat with elders (Respect earns a seat at the table)", category: "expression" }
 ];
-
-    
