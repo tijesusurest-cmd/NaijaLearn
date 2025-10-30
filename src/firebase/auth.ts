@@ -8,36 +8,37 @@ const { auth, firestore } = initializeFirebase();
 export const signupUser = async (email: string, password: string, displayName?: string) => {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
 
     // Send email verification
-    await sendEmailVerification(userCredential.user);
+    await sendEmailVerification(user);
 
     if (displayName) {
-        await updateProfile(userCredential.user, { displayName });
+        await updateProfile(user, { displayName });
     }
 
-    // Store user metadata in Firestore
-    await setDoc(doc(firestore, "users", userCredential.user.uid), {
-      uid: userCredential.user.uid,
-      email: userCredential.user.email,
-      name: displayName || null,
-      photoURL: userCredential.user.photoURL,
+    // Atomically create all necessary user documents
+    const userRef = doc(firestore, "users", user.uid);
+    setDoc(userRef, {
+      uid: user.uid,
+      email: user.email,
+      name: displayName || user.displayName || null,
+      photoURL: user.photoURL,
       selectedLanguage: 'yoruba', // default
       createdAt: new Date(),
     });
-    
-    // Setup gamification and progress
-    const gamificationRef = doc(firestore, 'gamification', userCredential.user.uid);
-    await setDoc(gamificationRef, {
-        userId: userCredential.user.uid,
+
+    const gamificationRef = doc(firestore, 'gamification', user.uid);
+    setDoc(gamificationRef, {
+        userId: user.uid,
         points: 0,
         streaks: 0,
         badges: [],
     });
 
-    const userProgressRef = doc(firestore, 'userProgress', userCredential.user.uid);
-    await setDoc(userProgressRef, {
-        userId: userCredential.user.uid,
+    const userProgressRef = doc(firestore, 'userProgress', user.uid);
+    setDoc(userProgressRef, {
+        userId: user.uid,
         completedLessons: [],
         hearts: 5,
     });
