@@ -16,14 +16,17 @@ export const signupUser = async (email: string, password: string, displayName?: 
     if (displayName) {
         await updateProfile(user, { displayName });
     }
+    
+    const name = displayName || user.displayName || 'Anonymous';
+    const photoURL = user.photoURL;
 
     // Atomically create all necessary user documents
     const userRef = doc(firestore, "users", user.uid);
     setDoc(userRef, {
       uid: user.uid,
       email: user.email,
-      name: displayName || user.displayName || null,
-      photoURL: user.photoURL,
+      name,
+      photoURL,
       selectedLanguage: 'yoruba', // default
       createdAt: new Date(),
     });
@@ -34,6 +37,13 @@ export const signupUser = async (email: string, password: string, displayName?: 
         points: 0,
         streaks: 0,
         badges: [],
+    });
+
+    const leaderboardRef = doc(firestore, 'leaderboard', user.uid);
+    setDoc(leaderboardRef, {
+        name,
+        photoURL,
+        points: 0,
     });
 
     const userProgressRef = doc(firestore, 'userProgress', user.uid);

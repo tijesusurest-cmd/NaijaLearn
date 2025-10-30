@@ -2,18 +2,17 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCollection, useMemoFirebase, useFirestore } from "@/firebase";
-import { collection, query, orderBy, limit, doc, getDocs, where, documentId } from "firebase/firestore";
+import { collection, query, orderBy, limit } from "firebase/firestore";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
 import type { UserProfile } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 
 type LeaderboardEntry = {
-    rank: number;
+    id: string;
     name: string;
     points: number;
     photoURL?: string;
@@ -24,61 +23,21 @@ export default function LeaderboardPage() {
     const { user } = useAuth();
     const firestore = useFirestore();
 
-    const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-
     const leaderboardQuery = useMemoFirebase(
-        () => (firestore ? query(collection(firestore, 'gamification'), orderBy('points', 'desc'), limit(10)) : null),
+        () => (firestore ? query(collection(firestore, 'leaderboard'), orderBy('points', 'desc'), limit(10)) : null),
         [firestore]
     );
+
     const { data: leaderboardData, isLoading: isLeaderboardLoading } = useCollection(leaderboardQuery);
 
-    useEffect(() => {
-        const fetchLeaderboardDetails = async () => {
-            if (isLeaderboardLoading || !leaderboardData || !firestore) {
-                return;
-            }
-
-            if (leaderboardData.length === 0) {
-                setLeaderboard([]);
-                setIsLoading(false);
-                return;
-            }
-
-            const userIds = leaderboardData.map(entry => entry.id);
-            const usersQuery = query(collection(firestore, 'users'), where(documentId(), 'in', userIds));
-            
-            try {
-                const usersSnapshot = await getDocs(usersQuery);
-                const usersData: Record<string, UserProfile> = {};
-                usersSnapshot.forEach(doc => {
-                    usersData[doc.id] = doc.data() as UserProfile;
-                });
-
-                const populatedLeaderboard = leaderboardData.map((entry, index) => {
-                    const userData = usersData[entry.id];
-                    return {
-                        rank: index + 1,
-                        name: userData?.name || 'Anonymous User',
-                        points: entry.points,
-                        photoURL: userData?.photoURL,
-                        isCurrentUser: user?.uid === entry.id,
-                    };
-                });
-
-                setLeaderboard(populatedLeaderboard);
-            } catch (error) {
-                console.error("Error fetching user details for leaderboard:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchLeaderboardDetails();
-    }, [isLeaderboardLoading, leaderboardData, firestore, user?.uid]);
+    const leaderboard = leaderboardData?.map((entry, index) => ({
+        ...entry,
+        rank: index + 1,
+        isCurrentUser: user?.uid === entry.id,
+    }));
 
 
-    if(isLoading) {
+    if(isLeaderboardLoading) {
         return <LeaderboardSkeleton />
     }
 
@@ -122,7 +81,7 @@ export default function LeaderboardPage() {
                     <ul className="divide-y">
                        {leaderboard.map((player, index) => (
                            <motion.li 
-                             key={player.rank}
+                             key={player.id}
                              initial={{ opacity: 0, x: -20 }}
                              animate={{ opacity: 1, x: 0 }}
                              transition={{ duration: 0.3, delay: index * 0.05 }}
@@ -131,7 +90,7 @@ export default function LeaderboardPage() {
                                      <span className={cn("font-bold text-lg w-8 h-8 flex items-center justify-center rounded-full", getRankColor(player.rank))}>
                                         {player.rank}
                                      </span>
-                                     <Image src={player.photoURL || `https://picsum.photos/seed/${player.rank}/100/100`} alt={player.name} width={40} height={40} className="rounded-full" data-ai-hint="profile avatar" />
+                                     <Image src={player.photoURL || `https://picsum.photos/seed/${player.id}/100/100`} alt={player.name} width={40} height={40} className="rounded-full" data-ai-hint="profile avatar" />
                                      <span className="font-semibold">{player.name}</span>
                                 </div>
                                <span className="font-bold text-primary">{player.points} XP</span>
