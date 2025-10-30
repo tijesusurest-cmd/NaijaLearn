@@ -3,31 +3,21 @@
  *
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for user-specific data
- * and public read access for language learning content. All write operations
- * require authentication and proper authorization checks.
+ * while allowing public read access to language learning content.
  *
  * Data Structure:
- * - User data is nested under `/users/{userId}`, including profile, progress, and achievements.
- * - Language learning content (languages, lessons, vocabulary) is stored under top-level collections
- *   like `/languages/{languageId}` and `/lessons/{lessonId}`.
- * - Audio evaluations are stored under `/audioEvaluations/{evaluationId}`.
- * - Gamification data is stored under `/gamification/{userId}`.
+ * - User-specific data (profile, progress, achievements, gamification) is nested under /users/{userId}.
+ * - Language learning content (languages, lessons, vocabulary) is stored in top-level collections.
+ * - Audio evaluations are stored in the /audioEvaluations collection with a denormalized userId field.
  *
  * Key Security Decisions:
- * - User listing is disallowed.
- * - Public read access is granted for language learning content.
- * - Default security posture for ambiguous relationships is strict owner-only access.
+ * - Users can only read and write their own data under their /users/{userId} path.
+ * - Language learning content is publicly readable.
+ * - Listing of users is disallowed.
  *
  * Denormalization for Authorization:
- * - UserProfile documents store the `selectedLanguage` field, denormalizing data from the User document
- *   to allow rules to validate access based on a user's language preference.
- * - AudioEvaluation documents store the `userId` field, denormalizing data from the User document
- *   to allow rules to validate access based on the user who submitted the audio.
- *
- * Structural Segregation:
- * - User-specific data (profile, progress, achievements, gamification) is stored under the
- *   `/users/{userId}` path, ensuring private access.
- * - Language learning content is stored in top-level collections for public read access.
+ * - UserProfile documents store the `selectedLanguage` field for easier authorization.
+ * - AudioEvaluation documents store the `userId` field for easier authorization.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -41,16 +31,14 @@ service cloud.firestore {
     }
 
     /**
-     * @description Checks if the request is made by the owner of the resource.
+     * @description Checks if the requesting user is the owner of the document.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the request is made by the existing owner of the resource.
-     *  This function also verifies that the resource exists to prevent accidental
-     *  destructive operations on non-existent documents.
+     * @description Checks if the requesting user is the owner of the document, and that the document exists.
      */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
@@ -59,16 +47,18 @@ service cloud.firestore {
     /**
      * @description Rules for the /users/{userId} collection.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with matching UID can create their user document.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own user document.
-     * @deny (create) - Unauthenticated user cannot create a user document.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's document.
+     * @allow (create) User with ID matching auth UID can create their user document.
+     * @deny (create) User tries to create a document for another user.
+     * @allow (get, list) User with ID matching auth UID can read their user document.
+     * @deny (get, list) User tries to read another user's document.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their user document.
+     * @deny (update, delete) User tries to update or delete another user's document.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow list: if false; // Listing users is disallowed.
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
@@ -76,16 +66,18 @@ service cloud.firestore {
     /**
      * @description Rules for the /users/{userId}/profile collection.
      * @path /users/{userId}/profile
-     * @allow (create) - Authenticated user with matching UID can create their profile.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own profile.
-     * @deny (create) - Unauthenticated user cannot create a user profile.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's profile.
+     * @allow (create) User with ID matching auth UID can create their profile.
+     * @deny (create) User tries to create a profile for another user.
+     * @allow (get, list) User with ID matching auth UID can read their profile.
+     * @deny (get, list) User tries to read another user's profile.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their profile.
+     * @deny (update, delete) User tries to update or delete another user's profile.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/profile {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
       allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly disallow listing.
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
@@ -93,33 +85,37 @@ service cloud.firestore {
     /**
      * @description Rules for the /users/{userId}/progress collection.
      * @path /users/{userId}/progress
-     * @allow (create) - Authenticated user with matching UID can create their progress.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own progress.
-     * @deny (create) - Unauthenticated user cannot create user progress.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's progress.
+     * @allow (create) User with ID matching auth UID can create their progress.
+     * @deny (create) User tries to create a progress for another user.
+     * @allow (get, list) User with ID matching auth UID can read their progress.
+     * @deny (get, list) User tries to read another user's progress.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their progress.
+     * @deny (update, delete) User tries to update or delete another user's progress.
      * @principle Enforces document ownership for all operations.
      */
-    match /users/{userId}/progress {
+    match /userProgress/{userId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
      * @description Rules for the /users/{userId}/achievements collection.
      * @path /users/{userId}/achievements
-     * @allow (create) - Authenticated user with matching UID can create their achievements.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own achievements.
-     * @deny (create) - Unauthenticated user cannot create user achievements.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's achievements.
+     * @allow (create) User with ID matching auth UID can create their achievements.
+     * @deny (create) User tries to create achievements for another user.
+     * @allow (get, list) User with ID matching auth UID can read their achievements.
+     * @deny (get, list) User tries to read another user's achievements.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their achievements.
+     * @deny (update, delete) User tries to update or delete another user's achievements.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/achievements {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
       allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly disallow listing.
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
@@ -127,144 +123,146 @@ service cloud.firestore {
     /**
      * @description Rules for the /languages/{languageId} collection.
      * @path /languages/{languageId}
-     * @allow (get, list) - Public read access to language information.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read language information.
+     * @allow (create, update, delete) No one can create, update, or delete language information.
+     * @principle Allows public read access but restricts write access.
      */
     match /languages/{languageId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /languages/{languageId}/metadata collection.
      * @path /languages/{languageId}/metadata
-     * @allow (get, list) - Public read access to language metadata.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read language metadata.
+     * @allow (create, update, delete) No one can create, update, or delete language metadata.
+     * @principle Allows public read access but restricts write access.
      */
     match /languages/{languageId}/metadata {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /lessons/{lessonId} collection.
      * @path /lessons/{lessonId}
-     * @allow (get, list) - Public read access to lesson information.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read lesson information.
+     * @allow (create, update, delete) No one can create, update, or delete lesson information.
+     * @principle Allows public read access but restricts write access.
      */
     match /lessons/{lessonId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /lessons/{lessonId}/metadata collection.
      * @path /lessons/{lessonId}/metadata
-     * @allow (get, list) - Public read access to lesson metadata.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read lesson metadata.
+     * @allow (create, update, delete) No one can create, update, or delete lesson metadata.
+     * @principle Allows public read access but restricts write access.
      */
     match /lessons/{lessonId}/metadata {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /lessons/{lessonId}/content collection.
      * @path /lessons/{lessonId}/content
-     * @allow (get, list) - Public read access to lesson content.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read lesson content.
+     * @allow (create, update, delete) No one can create, update, or delete lesson content.
+     * @principle Allows public read access but restricts write access.
      */
     match /lessons/{lessonId}/content {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /lessons/{lessonId}/exercises collection.
      * @path /lessons/{lessonId}/exercises
-     * @allow (get, list) - Public read access to lesson exercises.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read lesson exercises.
+     * @allow (create, update, delete) No one can create, update, or delete lesson exercises.
+     * @principle Allows public read access but restricts write access.
      */
     match /lessons/{lessonId}/exercises {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
-    /**
-     * @description Rules for the /lessons/{lessonId}/exercises/{exercisesId}/quizzes collection.
-     * @path /lessons/{lessonId}/exercises/{exercisesId}/quizzes
-     * @allow (get, list) - Public read access to quizzes.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
-     */
+     /**
+      * @description Rules for the /lessons/{lessonId}/exercises/{exercisesId}/quizzes collection.
+      * @path /lessons/{lessonId}/exercises/{exercisesId}/quizzes
+      * @allow (get, list) Anyone can read quizzes.
+      * @allow (create, update, delete) No one can create, update, or delete quizzes.
+      * @principle Allows public read access but restricts write access.
+      */
     match /lessons/{lessonId}/exercises/{exercisesId}/quizzes {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /lessons/{lessonId}/exercises/{exercisesId}/speakingPractice collection.
      * @path /lessons/{lessonId}/exercises/{exercisesId}/speakingPractice
-     * @allow (get, list) - Public read access to speaking practice exercises.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read speaking practice.
+     * @allow (create, update, delete) No one can create, update, or delete speaking practice.
+     * @principle Allows public read access but restricts write access.
      */
     match /lessons/{lessonId}/exercises/{exercisesId}/speakingPractice {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /vocabulary/{vocabularyId} collection.
      * @path /vocabulary/{vocabularyId}
-     * @allow (get, list) - Public read access to vocabulary items.
-     * @deny (create, update, delete) - No write access allowed.
-     * @principle Public read access with no write access.
+     * @allow (get, list) Anyone can read vocabulary items.
+     * @allow (create, update, delete) No one can create, update, or delete vocabulary items.
+     * @principle Allows public read access but restricts write access.
      */
     match /vocabulary/{vocabularyId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if false; // TODO: Add admin role validation if needed.
     }
 
     /**
      * @description Rules for the /audioEvaluations/{evaluationId} collection.
-     *  Allows users to read their own audio evaluations and prevents unauthorized access.
      * @path /audioEvaluations/{evaluationId}
-     * @allow (get) - Authenticated user can get their own audio evaluation.
-     * @allow (create) - Authenticated user can create an audio evaluation if the userId matches their own.
-     * @allow (update, delete) - Authenticated user can update/delete their own audio evaluation.
-     * @deny (get) - Authenticated user cannot get another user's audio evaluation.
-     * @deny (create) - Authenticated user cannot create an audio evaluation for another user.
-     * @deny (update, delete) - Authenticated user cannot update/delete another user's audio evaluation.
-     * @principle Enforces document ownership for audio evaluations.
+     * @allow (create) Users can create their own audio evaluations.
+     * @deny (create) Users cannot create audio evaluations for other users.
+     * @allow (get) Users can get their own audio evaluations.
+     * @deny (get) Users cannot get audio evaluations for other users.
+     * @allow (list) No listing allowed for audio evaluations, to prevent data scraping.
+     * @deny (update) Users cannot update audio evaluations.
+     * @deny (delete) Users cannot delete audio evaluations.
+     * @principle Only allows the user who created the evaluation to read it.
      */
     match /audioEvaluations/{evaluationId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow list: if false;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && resource != null;
-      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid && resource != null;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
      * @description Rules for the /gamification/{userId} collection.
      * @path /gamification/{userId}
-     * @allow (create) - Authenticated user with matching UID can create their gamification data.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own gamification data.
-     * @deny (create) - Unauthenticated user cannot create gamification data.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's gamification data.
+     * @allow (create) User with ID matching auth UID can create their gamification data.
+     * @deny (create) User tries to create gamification data for another user.
+     * @allow (get, list) User with ID matching auth UID can read their gamification data.
+     * @deny (get, list) User tries to read another user's gamification data.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their gamification data.
+     * @deny (update, delete) User tries to update or delete another user's gamification data.
      * @principle Enforces document ownership for all operations.
      */
     match /gamification/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
       allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly disallow listing.
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
@@ -272,16 +270,18 @@ service cloud.firestore {
     /**
      * @description Rules for the /gamification/{userId}/points collection.
      * @path /gamification/{userId}/points
-     * @allow (create) - Authenticated user with matching UID can create their gamification points.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own gamification points.
-     * @deny (create) - Unauthenticated user cannot create gamification points.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's gamification points.
+     * @allow (create) User with ID matching auth UID can create their gamification points data.
+     * @deny (create) User tries to create gamification points data for another user.
+     * @allow (get, list) User with ID matching auth UID can read their gamification points data.
+     * @deny (get, list) User tries to read another user's gamification points data.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their gamification points data.
+     * @deny (update, delete) User tries to update or delete another user's gamification points data.
      * @principle Enforces document ownership for all operations.
      */
     match /gamification/{userId}/points {
-      allow get: if isOwner(userId);
-      allow list: if false;
       allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly disallow listing.
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
@@ -289,16 +289,18 @@ service cloud.firestore {
     /**
      * @description Rules for the /gamification/{userId}/leaderboard collection.
      * @path /gamification/{userId}/leaderboard
-     * @allow (create) - Authenticated user with matching UID can create their gamification leaderboard data.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own gamification leaderboard data.
-     * @deny (create) - Unauthenticated user cannot create gamification leaderboard data.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's gamification leaderboard data.
+     * @allow (create) User with ID matching auth UID can create their gamification leaderboard data.
+     * @deny (create) User tries to create gamification leaderboard data for another user.
+     * @allow (get, list) User with ID matching auth UID can read their gamification leaderboard data.
+     * @deny (get, list) User tries to read another user's gamification leaderboard data.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their gamification leaderboard data.
+     * @deny (update, delete) User tries to update or delete another user's gamification leaderboard data.
      * @principle Enforces document ownership for all operations.
      */
     match /gamification/{userId}/leaderboard {
-      allow get: if isOwner(userId);
-      allow list: if false;
       allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly disallow listing.
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
@@ -306,16 +308,18 @@ service cloud.firestore {
     /**
      * @description Rules for the /gamification/{userId}/streaks collection.
      * @path /gamification/{userId}/streaks
-     * @allow (create) - Authenticated user with matching UID can create their gamification streaks data.
-     * @allow (get, update, delete) - Authenticated user can access/modify their own gamification streaks data.
-     * @deny (create) - Unauthenticated user cannot create gamification streaks data.
-     * @deny (get, update, delete) - Authenticated user cannot access/modify another user's gamification streaks data.
+     * @allow (create) User with ID matching auth UID can create their gamification streaks data.
+     * @deny (create) User tries to create gamification streaks data for another user.
+     * @allow (get, list) User with ID matching auth UID can read their gamification streaks data.
+     * @deny (get, list) User tries to read another user's gamification streaks data.
+     * @allow (update, delete) User with ID matching auth UID can update or delete their gamification streaks data.
+     * @deny (update, delete) User tries to update or delete another user's gamification streaks data.
      * @principle Enforces document ownership for all operations.
      */
     match /gamification/{userId}/streaks {
-      allow get: if isOwner(userId);
-      allow list: if false;
       allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // Explicitly disallow listing.
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
