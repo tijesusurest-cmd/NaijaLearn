@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 type SignupFormInputs = {
   displayName: string;
@@ -38,11 +38,7 @@ export default function SignupPage() {
     if (!result.success) {
       setError(result.error || 'An unknown error occurred during sign-up.');
     } else {
-      toast({
-        title: 'Signup Successful!',
-        description: 'A verification email has been sent. Please verify your email before logging in.',
-      });
-      router.push('/login');
+      router.push('/onboarding');
     }
   };
 
