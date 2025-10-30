@@ -10,62 +10,58 @@ import { Loader2, Volume2 } from 'lucide-react';
 import Logo from '@/components/logo';
 import Link from 'next/link';
 
-async function translateText(text: string, sourceLang: string): Promise<string> {
-    if (sourceLang === 'en') {
-        return text;
-    }
-    try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=en&dt=t&q=${encodeURIComponent(text)}`;
-        const response = await fetch(url);
-        const json = await response.json();
-        const translatedText = json[0].map((x: [string]) => x[0]).join('');
-        return translatedText;
-    } catch (error) {
-        console.error("Translation failed:", error);
-        // Fallback to original text if translation fails
-        return text;
-    }
-}
-
 
 export default function SpeakAndTranslatePage() {
   const [text, setText] = useState('Hola mundo');
   const [language, setLanguage] = useState('es');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSpeak = async () => {
     const original = text.trim();
     if (!original) return;
 
     setIsLoading(true);
+    setError(null);
     
-    try {
-      const targetText = await translateText(original, language);
-      speak(targetText);
-    } catch (e) {
-        console.error(e);
-        // If translation fails, try speaking original text
+    // Function to handle speech synthesis
+    const speak = (textToSpeak: string) => {
+        if (typeof window.speechSynthesis === 'undefined') {
+            setError('Text-to-speech is not supported in your browser.');
+            setIsLoading(false);
+            return;
+        }
+        const utter = new SpeechSynthesisUtterance(textToSpeak);
+        utter.lang = 'en-US';
+        utter.rate = 1;
+        utter.onend = () => setIsLoading(false);
+        utter.onerror = () => {
+            setError("An error occurred during speech synthesis.");
+            setIsLoading(false);
+        };
+        speechSynthesis.speak(utter);
+    }
+    
+    if (language === 'en') {
         speak(original);
-    } finally {
-        setIsLoading(false);
+    } else {
+        try {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${language}&tl=en&dt=t&q=${encodeURIComponent(original)}`;
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error('Translation request failed');
+            }
+            const json = await response.json();
+            const translatedText = json[0].map((x: [string]) => x[0]).join('');
+            speak(translatedText);
+        } catch (fetchError) {
+            console.error("Translation failed:", fetchError);
+            setError("Could not translate the text. Speaking the original text instead.");
+            // Fallback to speaking original text if translation fails
+            speak(original);
+        }
     }
   };
-
-  function speak(textToSpeak: string) {
-    if (typeof window.speechSynthesis === 'undefined') {
-        alert('Text-to-speech is not supported in your browser.');
-        return;
-    }
-    const utter = new SpeechSynthesisUtterance(textToSpeak);
-    utter.lang = 'en-US';
-    utter.rate = 1;
-    utter.onend = () => setIsLoading(false);
-    utter.onerror = () => {
-        setIsLoading(false);
-        alert("An error occurred during speech synthesis.");
-    };
-    speechSynthesis.speak(utter);
-  }
 
   return (
     <div className="flex flex-col min-h-screen items-center justify-center bg-gray-50 dark:bg-background p-4">
@@ -104,10 +100,11 @@ export default function SpeakAndTranslatePage() {
                     )}
                     Speak
                 </Button>
+                {error && <p className="text-sm text-destructive mt-2">{error}</p>}
             </CardContent>
         </Card>
         <footer className="absolute bottom-4 text-center text-sm text-muted-foreground">
-           Built with Next.js. Return to the original app <Link href="/dashboard" className="underline">here</Link>.
+           Return to the NaijaLearn app <Link href="/dashboard" className="underline">here</Link>.
         </footer>
     </div>
   );
