@@ -1,73 +1,63 @@
 /**
- * @fileoverview Firestore Security Rules for NaijaLang.
+ * @fileoverview Firestore Security Rules for NaijaLang application.
  *
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for user profiles and progress,
- * while allowing public read access to language and lesson data.
+ * and allows public read access to language and lesson data.  It uses path-based
+ * authorization and data denormalization for efficient security checks.
  *
  * Data Structure:
- * - /users/{userId}: User profiles, accessible only to the owning user.
+ * - /users/{userId}: User profiles, accessible only by the user themselves.
  * - /languages/{languageId}: Language metadata, publicly readable.
  * - /languages/{languageId}/lessons/{lessonId}: Lesson content, publicly readable.
- * - /quizzes/{quizId}: Quiz data, publicly readable
+ * - /quizzes/{quizId}: Quiz data, publicly readable.
  * - /badges/{badgeId}: Badge metadata, publicly readable.
- * - /userProgress/{userId}: User progress data, accessible only to the owning user.
+ * - /userProgress/{userId}: User progress data, accessible only by the user.
  *
  * Key Security Decisions:
- * - User data (profiles and progress) is strictly controlled by user ID, ensuring only the
- *   authenticated user can access their own data.
- * - Language, lesson, quiz and badge data is publicly readable to facilitate easy access to
- *   learning materials.  Write access to these collections is denied.
- * - Denormalization of authorization data (e.g., storing lessons within languages) simplifies
- *   rules and improves performance.
+ * - User listing is not allowed.
+ * - Language, lessons, quizzes, and badges are publicly readable.
+ * - User profiles and progress are strictly owner-only for writes and reads.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user's ID matches the provided user ID.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-     /**
-      * @description Checks if the authenticated user's ID matches the provided user ID and the resource exists.
-      */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Rules for the /users/{userId} collection.
+     * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
-     * @allow (get, create, update, delete, list) User with ID 'VGVyXNxPpkg3wKS49tGBgWZG52F3' can access their own profile.
-     * @deny (get, create, update, delete, list) User with ID 'anotherUserId' cannot access user with ID 'VGVyXNxPpkg3wKS49tGBgWZG52F3' profile.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User creates their own profile with matching userId.
+     * @allow (get, update, delete) User accesses their own profile.
+     * @deny (create) User attempts to create a profile with a mismatched userId.
+     * @deny (get, update, delete) User attempts to access another user's profile.
+     * @principle Enforces document ownership for writes and reads.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
       allow list: if false;
-
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Rules for the /languages/{languageId} collection.
+     * @description Allows public read access to language metadata.
      * @path /languages/{languageId}
      * @allow (get, list) Any user can read language data.
-     * @deny (create, update, delete) No user can write language data.
-     * @principle Public read access for language metadata.
+     * @deny (create, update, delete) No user can modify language data.
+     * @principle Allows public read access for language metadata.
      */
     match /languages/{languageId} {
       allow get, list: if true;
@@ -75,11 +65,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /languages/{languageId}/lessons/{lessonId} collection.
+     * @description Allows public read access to lesson content.
      * @path /languages/{languageId}/lessons/{lessonId}
      * @allow (get, list) Any user can read lesson data.
-     * @deny (create, update, delete) No user can write lesson data.
-     * @principle Public read access for lesson content.
+     * @deny (create, update, delete) No user can modify lesson data.
+     * @principle Allows public read access for lesson content.
      */
     match /languages/{languageId}/lessons/{lessonId} {
       allow get, list: if true;
@@ -87,11 +77,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /quizzes/{quizId} collection.
+     * @description Allows public read access to quiz data.
      * @path /quizzes/{quizId}
      * @allow (get, list) Any user can read quiz data.
-     * @deny (create, update, delete) No user can write quiz data.
-     * @principle Public read access for quiz data.
+     * @deny (create, update, delete) No user can modify quiz data.
+     * @principle Allows public read access for quiz data.
      */
     match /quizzes/{quizId} {
       allow get, list: if true;
@@ -99,11 +89,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the /badges/{badgeId} collection.
+     * @description Allows public read access to badge metadata.
      * @path /badges/{badgeId}
      * @allow (get, list) Any user can read badge data.
-     * @deny (create, update, delete) No user can write badge data.
-     * @principle Public read access for badge metadata.
+     * @deny (create, update, delete) No user can modify badge data.
+     * @principle Allows public read access for badge metadata.
      */
     match /badges/{badgeId} {
       allow get, list: if true;
@@ -111,16 +101,29 @@ service cloud.firestore {
     }
 
      /**
-      * @description Rules for the /userProgress/{userId} collection.
-      * @path /userProgress/{userId}
-      * @allow (get, create, update, delete, list) User with ID 'VGVyXNxPpkg3wKS49tGBgWZG52F3' can access their own progress.
-      * @deny (get, create, update, delete, list) User with ID 'anotherUserId' cannot access user with ID 'VGVyXNxPpkg3wKS49tGBgWZG52F3' progress.
-      * @principle Enforces document ownership for writes.
-      */
+     * @description Enforces user-ownership for user progress data.
+     * @path /userProgress/{userId}
+     * @allow (create) User creates their own progress with matching userId.
+     * @allow (get, update, delete) User accesses their own progress.
+     * @deny (create) User attempts to create progress data with a mismatched userId.
+     * @deny (get, update, delete) User attempts to access another user's progress data.
+     * @principle Enforces document ownership for writes and reads.
+     */
     match /userProgress/{userId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
       allow list: if false;
-
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
