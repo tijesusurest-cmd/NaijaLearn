@@ -78,7 +78,7 @@ export const loginUser = async (email: string, password: string) => {
             errorMessage = 'Network error. Please check your internet connection.';
             break;
         case 'auth/requests-to-this-api-are-blocked':
-            errorMessage = 'Authentication is temporarily blocked. Please ensure the Identity Toolkit API is enabled in your Google Cloud project.';
+             errorMessage = 'Authentication has been temporarily blocked. Please ensure the Identity Toolkit API is enabled in your Google Cloud project and try again later.';
             break;
     }
     return { success: false, error: errorMessage };
