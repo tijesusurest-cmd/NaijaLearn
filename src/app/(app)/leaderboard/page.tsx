@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useFirestore } from '@/firebase';
-import { collection, query, getDocs, doc, getDoc, Firestore } from 'firebase/firestore';
+import { collection, query, getDocs, orderBy, limit } from 'firebase/firestore';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Trophy } from 'lucide-react';
@@ -29,52 +29,33 @@ type LeaderboardEntry = {
 };
 
 async function fetchLeaderboardData(firestore: Firestore, currentUserId: string) {
-    const usersQuery = query(collection(firestore, 'users'));
-    const usersSnapshot = await getDocs(usersQuery).catch(error => {
+    const leaderboardQuery = query(
+      collection(firestore, 'leaderboard'),
+      orderBy('points', 'desc'),
+      limit(10)
+    );
+    
+    const leaderboardSnapshot = await getDocs(leaderboardQuery).catch(error => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({
-            path: 'users',
+            path: 'leaderboard',
             operation: 'list'
         }));
-        throw error; // Re-throw to be caught by the calling function
+        throw error;
     });
-    const userProfiles = usersSnapshot.docs.map(
-      (d) => ({ ...d.data(), id: d.id } as UserProfile)
-    );
 
-    const leaderboardData = await Promise.all(
-      userProfiles.map(async (profile) => {
-        const gamificationRef = doc(firestore, 'gamification', profile.id);
-        const gamificationSnap = await getDoc(gamificationRef).catch(error => {
-             errorEmitter.emit('permission-error', new FirestorePermissionError({
-                path: `gamification/${profile.id}`,
-                operation: 'get'
-            }));
-            // Return a default object so Promise.all doesn't fail completely
-            return null;
-        });
-
-        const gamificationData = gamificationSnap?.exists()
-          ? (gamificationSnap.data() as Gamification)
-          : { points: 0 };
-
+    const leaderboardData = leaderboardSnapshot.docs.map((doc, index) => {
+        const data = doc.data();
         return {
-          id: profile.id,
-          name: profile.name,
-          photoURL: profile.photoURL,
-          points: gamificationData.points,
-          isCurrentUser: currentUserId === profile.id,
+            id: doc.id,
+            name: data.name,
+            photoURL: data.photoURL,
+            points: data.points,
+            isCurrentUser: currentUserId === doc.id,
+            rank: index + 1
         };
-      })
-    );
-
-    return leaderboardData
-      .filter(p => p !== null) // Filter out any entries that failed to fetch
-      .sort((a, b) => b.points - a.points)
-      .slice(0, 10)
-      .map((player, index) => ({
-        ...player,
-        rank: index + 1,
-      }));
+    });
+    
+    return leaderboardData;
 }
 
 export default function LeaderboardPage() {
@@ -82,18 +63,20 @@ export default function LeaderboardPage() {
   const firestore = useFirestore();
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchLeaderboard() {
       if (!firestore || !user) return;
 
       setIsLoading(true);
+      setError(null);
       try {
         const data = await fetchLeaderboardData(firestore, user.uid);
         setLeaderboard(data);
       } catch (error) {
-        // The error is already emitted by `fetchLeaderboardData` and will be
-        // handled by the global `FirebaseErrorListener`. No need to log here.
+        // The error is already emitted by `fetchLeaderboardData`
+        setError("Could not load leaderboard. Please check security rules.");
       } finally {
         setIsLoading(false);
       }
@@ -106,7 +89,7 @@ export default function LeaderboardPage() {
     return <LeaderboardSkeleton />;
   }
 
-  if (!leaderboard || leaderboard.length === 0) {
+  if (error || leaderboard.length === 0) {
     return (
       <div className="space-y-8">
         <div>
@@ -121,7 +104,7 @@ export default function LeaderboardPage() {
         <Card>
           <CardContent className="p-12 text-center">
             <p className="text-muted-foreground">
-              The leaderboard is empty. Start learning to get on the board!
+              {error || "The leaderboard is empty. Start learning to get on the board!"}
             </p>
           </CardContent>
         </Card>
