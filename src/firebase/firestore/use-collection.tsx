@@ -9,9 +9,7 @@ import {
   QuerySnapshot,
   CollectionReference,
 } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
-import { useUser } from '@/firebase/provider';
+import { useAuth } from '@/hooks/use-auth';
 
 /** Utility type to add an 'id' field to a given type T. */
 export type WithId<T> = T & { id: string };
@@ -61,7 +59,7 @@ export function useCollection<T = any>(
   const [data, setData] = useState<StateDataType>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<FirestoreError | Error | null>(null);
-  const { isUserLoading } = useUser();
+  const { loading: isUserLoading } = useAuth();
 
   useEffect(() => {
     // Wait until authentication is resolved and a valid query is provided.
@@ -87,21 +85,9 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (error: FirestoreError) => {
-        const path: string =
-          memoizedTargetRefOrQuery.type === 'collection'
-            ? (memoizedTargetRefOrQuery as CollectionReference).path
-            : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString()
-
-        const contextualError = new FirestorePermissionError({
-          operation: 'list',
-          path,
-        })
-
-        setError(contextualError)
-        setData(null)
-        setIsLoading(false)
-
-        errorEmitter.emit('permission-error', contextualError);
+        setError(error);
+        setData(null);
+        setIsLoading(false);
       }
     );
 
@@ -113,4 +99,12 @@ export function useCollection<T = any>(
   }
 
   return { data, isLoading, error };
+}
+
+export function useMemoFirebase<T>(factory: () => T, deps: React.DependencyList): T {
+    const memoized = React.useMemo(factory, deps);
+    if (typeof memoized === 'object' && memoized !== null) {
+        (memoized as any).__memo = true;
+    }
+    return memoized;
 }

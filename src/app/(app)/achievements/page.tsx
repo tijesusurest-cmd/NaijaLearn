@@ -1,17 +1,18 @@
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { badges as allBadges } from "@/lib/data";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { useDoc, useMemoFirebase } from "@/firebase";
+import { firestore } from '@/firebase';
 import { doc } from "firebase/firestore";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Award } from "lucide-react";
 import { motion } from "framer-motion";
+import { useAuth } from "@/hooks/use-auth";
 
 
 export default function AchievementsPage() {
-    const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
+    const { user, loading: isUserLoading } = useAuth();
 
     const gamificationDocRef = useMemoFirebase(
         () => (user ? doc(firestore, 'gamification', user.uid) : null),

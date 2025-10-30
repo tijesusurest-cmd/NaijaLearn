@@ -1,8 +1,7 @@
-
-
 'use client';
 
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useDoc, useMemoFirebase } from '@/firebase';
+import { firestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -16,6 +15,7 @@ import { languages } from '@/lib/data';
 import { yorubaLexicon } from '@/lib/data/yoruba-lexicon';
 import { igboLexicon } from '@/lib/data/igbo-lexicon';
 import { hausaLexicon } from '@/lib/data/hausa-lexicon';
+import { useAuth } from '@/hooks/use-auth';
 
 type AudioStatus = 'idle' | 'loading' | 'playing';
 type AudioState = {
@@ -25,8 +25,7 @@ type AudioState = {
 
 
 export default function LexiconPage() {
-    const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
+    const { user, loading: isUserLoading } = useAuth();
     const [filter, setFilter] = useState('all');
     const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
     

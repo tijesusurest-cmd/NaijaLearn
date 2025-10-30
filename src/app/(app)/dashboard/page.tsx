@@ -4,7 +4,8 @@ import { languages, lessons } from '@/lib/data';
 import RecommendedLessons from '@/components/dashboard/recommended-lessons';
 import UserStats from '@/components/dashboard/user-stats';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useDoc, useMemoFirebase } from '@/firebase';
+import { firestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -12,10 +13,10 @@ import { ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import LanguageSwitcher from '@/components/dashboard/language-switcher';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function DashboardPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
+  const { user } = useAuth();
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),

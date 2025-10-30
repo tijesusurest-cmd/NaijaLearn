@@ -2,50 +2,34 @@
 
 import Link from "next/link";
 import {
-  LayoutDashboard,
-  BookOpen,
-  Award,
   UserCircle,
-  BarChart3,
-  LogOut,
-  Home,
-  Shield,
+  Award,
   Trophy,
   Book,
   Mic,
+  Home,
 } from "lucide-react";
 import Logo from "@/components/logo";
 import { usePathname, useRouter } from "next/navigation";
-import { useUser } from "@/firebase";
 import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAuth, signOut } from "firebase/auth";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Header from "@/components/layout/header";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, isUserLoading } = useUser();
+  const { user, loading } = useAuth();
   const router = useRouter();
-  const auth = getAuth();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!loading && !user) {
       router.push('/login');
     }
-  }, [isUserLoading, user, router]);
-
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      router.push('/login');
-    } catch (error) {
-      console.error("Error signing out: ", error);
-    }
-  };
+  }, [loading, user, router]);
   
-  if (isUserLoading || !user) {
+  if (loading || !user) {
     return (
       <div className="flex flex-col min-h-screen">
         <header className="p-4 border-b">

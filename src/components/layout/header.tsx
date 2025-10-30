@@ -10,16 +10,16 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, UserCircle, Award, Trophy, Home, Book, Mic } from "lucide-react";
 import Link from 'next/link';
-import { useUser } from "@/firebase";
-import { getAuth, signOut } from "firebase/auth";
+import { auth } from "@/firebase";
+import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import Logo from "../logo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Header() {
-  const { user } = useUser();
-  const auth = getAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 

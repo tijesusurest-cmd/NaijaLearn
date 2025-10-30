@@ -11,8 +11,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { languages } from '@/lib/data';
 import { ChevronDown } from 'lucide-react';
-import { doc } from 'firebase/firestore';
-import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
+import { firestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 type LanguageSwitcherProps = {
@@ -24,11 +24,10 @@ export default function LanguageSwitcher({
   userId,
   currentLanguageId,
 }: LanguageSwitcherProps) {
-  const firestore = useFirestore();
   const { toast } = useToast();
   const [selectedLanguage, setSelectedLanguage] = useState(currentLanguageId);
 
-  const handleLanguageChange = (newLanguageId: string) => {
+  const handleLanguageChange = async (newLanguageId: string) => {
     if (newLanguageId === selectedLanguage) return;
     
     setSelectedLanguage(newLanguageId);
@@ -36,7 +35,7 @@ export default function LanguageSwitcher({
     const userRef = doc(firestore, 'users', userId);
 
     try {
-        updateDocumentNonBlocking(userRef, { selectedLanguage: newLanguageId });
+        await updateDoc(userRef, { selectedLanguage: newLanguageId });
       toast({
         title: 'Language Updated',
         description: `Your learning language has been switched to ${languages.find(l => l.id === newLanguageId)?.name}.`,

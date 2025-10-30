@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useDoc, useMemoFirebase } from '@/firebase';
+import { firestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
@@ -13,12 +14,12 @@ import type { PronunciationFeedbackOutput } from '@/ai/flows/pronunciation-feedb
 import { lessons } from '@/lib/data';
 import type { VocabularyItem } from '@/lib/types';
 import Confetti from 'react-confetti';
+import { useAuth } from '@/hooks/use-auth';
 
 type RecordingStatus = 'idle' | 'recording' | 'processing' | 'finished';
 
 export default function PronunciationPractice() {
-    const { user } = useUser();
-    const firestore = useFirestore();
+    const { user, loading: isUserLoading } = useAuth();
     const { toast } = useToast();
 
     const [practiceItem, setPracticeItem] = useState<VocabularyItem | null>(null);
@@ -33,7 +34,7 @@ export default function PronunciationPractice() {
         () => (user ? doc(firestore, 'users', user.uid) : null),
         [firestore, user]
     );
-    const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
+    const { data: userData, isLoading: isUserDocLoading } = useDoc(userDocRef);
 
     const practicePhrases = useMemo(() => {
         if (!userData?.selectedLanguage) return [];
@@ -120,7 +121,7 @@ export default function PronunciationPractice() {
         return 'bg-red-500';
     }
 
-    if (isUserLoading) {
+    if (isUserLoading || isUserDocLoading) {
         return <div className="flex items-center justify-center h-40"><Loader2 className="h-8 w-8 animate-spin" /></div>;
     }
 

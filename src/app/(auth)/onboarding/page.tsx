@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { useUser, useFirestore } from '@/firebase';
+import { firestore } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
@@ -13,12 +13,12 @@ import GoalSetting from '@/components/onboarding/goal-setting';
 import Welcome from '@/components/onboarding/welcome';
 import { useToast } from '@/hooks/use-toast';
 import Logo from '@/components/logo';
+import { useAuth } from '@/hooks/use-auth';
 
 const totalSteps = 5;
 
 export default function OnboardingPage() {
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
+  const { user, loading: isUserLoading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -69,14 +69,6 @@ export default function OnboardingPage() {
               motivation: finalData.motivation,
               dailyGoal: finalData.dailyGoal,
             }
-        }, { merge: true });
-
-        // Create the user's course path
-        await setDoc(userCourseRef, {
-            language: finalData.language,
-            pathLevel: finalData.level === 'beginner' ? 1 : (finalData.level === 'intermediate' ? 2 : 3),
-            recommendedSkills: ['greetings', 'family', 'numbers'], // Mock data for now
-            startingSkill: 'greetings'
         }, { merge: true });
 
         setStep(step + 1); // Move to welcome screen

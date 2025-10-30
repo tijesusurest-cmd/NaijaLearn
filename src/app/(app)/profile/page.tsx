@@ -12,13 +12,14 @@ import { Separator } from '@/components/ui/separator';
 import { badges as allBadges } from '@/lib/data';
 import { Edit } from 'lucide-react';
 import Image from 'next/image';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useDoc, useMemoFirebase } from '@/firebase';
+import { firestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
+  const { user, loading: isUserLoading } = useAuth();
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),

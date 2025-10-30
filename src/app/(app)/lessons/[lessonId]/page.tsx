@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { lessons } from '@/lib/data';
@@ -12,8 +10,9 @@ import { useToast } from '@/hooks/use-toast';
 import MultipleChoiceQuiz from '@/components/lessons/multiple-choice-quiz';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
-import { doc, arrayUnion, increment, getDoc } from 'firebase/firestore';
+import { useAuth } from '@/hooks/use-auth';
+import { firestore } from '@/firebase';
+import { doc, arrayUnion, increment, getDoc, updateDoc } from 'firebase/firestore';
 import LessonLearn from '@/components/lessons/lesson-learn';
 import { getAudioForText } from '@/lib/actions';
 
@@ -28,8 +27,7 @@ export default function LessonPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
-  const { user } = useUser();
-  const firestore = useFirestore();
+  const { user } = useAuth();
 
   const [phase, setPhase] = useState<'learn' | 'quiz'>('learn');
   const [step, setStep] = useState(0);
@@ -109,7 +107,7 @@ export default function LessonPage() {
           });
           if (user && firestore) {
               const gamificationRef = doc(firestore, 'gamification', user.uid);
-              updateDocumentNonBlocking(gamificationRef, { points: increment(10) });
+              updateDoc(gamificationRef, { points: increment(10) });
           }
       } else {
           toast({
@@ -129,14 +127,14 @@ export default function LessonPage() {
       const isFirstLesson = !userProgressSnap.exists() || (userProgressSnap.data().completedLessons || []).length === 0;
 
       // Update progress and points
-      updateDocumentNonBlocking(userProgressRef, {
+      updateDoc(userProgressRef, {
         completedLessons: arrayUnion(lesson.id)
       });
-      updateDocumentNonBlocking(gamificationRef, { points: increment(50) });
+      updateDoc(gamificationRef, { points: increment(50) });
 
       // Award badge for first lesson
       if (isFirstLesson) {
-        updateDocumentNonBlocking(gamificationRef, {
+        updateDoc(gamificationRef, {
             badges: arrayUnion('badge-first-lesson')
         });
         toast({

@@ -7,10 +7,10 @@ import Image from 'next/image';
 import { ArrowRight, BookOpen, Mic, Star } from 'lucide-react';
 import Logo from '@/components/logo';
 import { languages } from '@/lib/data';
-import { useUser } from '@/firebase';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function Home() {
-  const { user, isUserLoading } = useUser();
+  const { user } = useAuth();
 
   const getStartedLink = user ? '/dashboard' : '/signup';
   const loginLink = user ? '/dashboard' : '/login';
