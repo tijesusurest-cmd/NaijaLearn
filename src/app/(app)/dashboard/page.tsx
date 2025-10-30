@@ -50,10 +50,10 @@ export default function DashboardPage() {
   const activeLessons = lessons.filter(l => l.languageId === activeLanguageId);
   
   // Ensure userProgressData and completedLessons exist, default to empty array
-  const completedLessons = userProgressData?.completedLessons || [];
+  const allCompletedLessons = userProgressData?.completedLessons || [];
 
   // Correctly filter completed lessons to only include those from the active language
-  const completedLessonsInLanguage = activeLessons.filter(lesson => completedLessons.includes(lesson.id));
+  const completedLessonsInLanguage = activeLessons.filter(lesson => allCompletedLessons.includes(lesson.id));
   
   const completedLessonsCount = completedLessonsInLanguage.length;
   const totalLessonsCount = activeLessons.length;
@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-            <ContinueLearning activeLessons={activeLessons} completedLessons={completedLessons} />
+            <ContinueLearning activeLessons={activeLessons} completedLessons={allCompletedLessons} />
             <WeeklyActivity />
         </div>
         <div className="space-y-6">
