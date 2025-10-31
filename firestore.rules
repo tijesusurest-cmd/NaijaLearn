@@ -1,148 +1,55 @@
-/**
- * @fileoverview Firestore Security Rules for NaijaLang App
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles and progress,
- * and provides public read access to language and lesson data.
- *
- * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the user themselves.
- * - /languages/{languageId}: Language metadata, publicly readable.
- * - /languages/{languageId}/lessons/{lessonId}: Lesson content, publicly readable.
- * - /quizzes/{quizId}: Quiz data, publicly readable
- * - /badges/{badgeId}: Badge metadata, publicly readable.
- * - /userProgress/{userId}: User progress data, accessible only by the user themselves.
- *
- * Key Security Decisions:
- * - User data (profiles and progress) is strictly controlled by the user-ownership model.
- * - Language, lessons, quizzes, and badges are considered public and are readable by anyone.
- * - Denormalization is used to simplify authorization checks and avoid costly `get()` calls.
- * - User listing is not explicitly denied, but is implicitly denied because no collections
- *   allow public listing.
- */
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Allows access to user profiles, enforcing user-ownership.
-     * @path /users/{userId}
-     * @allow (create) User with ID 'user123' can create their profile with matching ID.
-     *   `request.auth.uid == 'user123'`
-     *   `request.resource.data.id == 'user123'`
-     * @allow (get, update, delete) User with ID 'user123' can read/update/delete their own profile.
-     *   `request.auth.uid == 'user123'`
-     * @deny (create) User with ID 'user123' cannot create a profile with a different ID ('user456').
-     *   `request.resource.data.id != request.auth.uid`
-     * @deny (get, update, delete) User with ID 'user123' cannot read/update/delete another user's profile ('user456').
-     *   `request.auth.uid != 'user123'`
-     * @principle Enforces document ownership for writes.
-     */
-    match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+    // Helper function to check if the user is the owner of a document.
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
     }
 
-    /**
-     * @description Allows public read access to language metadata.
-     * @path /languages/{languageId}
-     * @allow (get, list) Any user can read language data.
-     * @deny (create, update, delete) No user can create, update, or delete language data.
-     * @principle Allows public read access.
-     */
+    // Users can read and write to their own document in the 'users' collection.
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Users can read and write to their own document in the 'gamification' collection.
+    match /gamification/{userId} {
+        allow read, write: if isOwner(userId);
+    }
+    
+    // Users can read and write to their own document in the 'userProgress' collection.
+    match /userProgress/{userId} {
+        allow read, write: if isOwner(userId);
+    }
+
+    // The leaderboard is public to all authenticated users for reads.
+    // Writes are handled by backend functions or triggers, not directly by clients.
+    match /leaderboard/{userId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Prevent clients from writing directly to the leaderboard
+    }
+
+    // Public collections that anyone can read.
     match /languages/{languageId} {
       allow get, list: if true;
       allow create, update, delete: if false;
     }
 
-    /**
-     * @description Allows public read access to lesson content.
-     * @path /languages/{languageId}/lessons/{lessonId}
-     * @allow (get, list) Any user can read lesson data.
-     * @deny (create, update, delete) No user can create, update, or delete lesson data.
-     * @principle Allows public read access.
-     */
     match /languages/{languageId}/lessons/{lessonId} {
       allow get, list: if true;
       allow create, update, delete: if false;
     }
-
-     /**
-     * @description Allows public read access to leaderboard data.
-     * @path /leaderboard
-     * @allow (get, list) Any user can read leaderboard data.
-     * @deny (create, update, delete) No user can create, update, or delete leaderboard data.
-     * @principle Allows public read access.
-     */
-    match /leaderboard {
+    
+    match /lessons/{lessonId} {
       allow get, list: if true;
       allow create, update, delete: if false;
     }
-
-
-    /**
-     * @description Allows public read access to quiz data.
-     * @path /quizzes/{quizId}
-     * @allow (get, list) Any user can read quiz data.
-     * @deny (create, update, delete) No user can create, update, or delete quiz data.
-     * @principle Allows public read access.
-     */
+    
     match /quizzes/{quizId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Allows public read access to badge metadata.
-     * @path /badges/{badgeId}
-     * @allow (get, list) Any user can read badge data.
-     * @deny (create, update, delete) No user can create, update, or delete badge data.
-     * @principle Allows public read access.
-     */
-    match /badges/{badgeId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Allows access to user progress data, enforcing user-ownership.
-     * @path /userProgress/{userId}
-     * @allow (create) User with ID 'user123' can create their progress data with matching ID.
-     *   `request.auth.uid == 'user123'`
-     *   `request.resource.data.userId == 'user123'`
-     * @allow (get, update, delete) User with ID 'user123' can read/update/delete their own progress data.
-     *   `request.auth.uid == 'user123'`
-     * @deny (create) User with ID 'user123' cannot create progress data with a different ID ('user456').
-     *   `request.resource.data.userId != request.auth.uid`
-     * @deny (get, update, delete) User with ID 'user123' cannot read/update/delete another user's progress data ('user456').
-     *   `request.auth.uid != 'user123'`
-     * @principle Enforces document ownership for writes.
-     */
-    match /userProgress/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+        allow get, list: if true;
+        allow create, update, delete: if false;
     }
   }
 }
