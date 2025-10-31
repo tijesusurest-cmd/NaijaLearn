@@ -1,11 +1,11 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { Loader2, Mic, Pause, RefreshCw } from 'lucide-react';
-import { evaluateAndSaveSpeech } from '@/lib/actions';
+import { Loader2, Mic, Pause, RefreshCw, Volume2 } from 'lucide-react';
+import { evaluateAndSaveSpeech, getAudioForText } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,11 @@ import Confetti from 'react-confetti';
 import { useAuth } from '@/hooks/use-auth';
 
 type RecordingStatus = 'idle' | 'recording' | 'processing' | 'finished';
+type AudioStatus = 'idle' | 'loading' | 'playing';
+type AudioState = {
+    id: string | null;
+    status: AudioStatus;
+};
 
 export default function PronunciationPractice() {
     const { user, loading: isUserLoading } = useAuth();
@@ -29,6 +34,23 @@ export default function PronunciationPractice() {
     const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
     const [feedback, setFeedback] = useState<PronunciationFeedbackOutput | null>(null);
     const [showConfetti, setShowConfetti] = useState(false);
+    
+    const [audioState, setAudioState] = useState<AudioState>({ id: null, status: 'idle' });
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            audioRef.current = new Audio();
+            audioRef.current.onended = () => {
+                setAudioState(prevState => ({ ...prevState, status: 'idle' }));
+            };
+        }
+        return () => {
+            audioRef.current?.pause();
+            audioRef.current = null;
+        }
+    }, []);
 
     const userDocRef = useMemoFirebase(
         () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -56,6 +78,35 @@ export default function PronunciationPractice() {
             setPracticeItem(randomPhrase);
         }
     }, [practicePhrases, userData?.selectedLanguage, practiceItem]);
+
+    const playAudio = async (text: string) => {
+        const wordId = text;
+        const currentAudio = audioRef.current;
+        if (!currentAudio || !language) return;
+
+        if (audioState.status === 'playing' && audioState.id === wordId) {
+            currentAudio.pause();
+            setAudioState({ id: wordId, status: 'idle' });
+            return;
+        }
+
+        setAudioState({ id: wordId, status: 'loading' });
+        try {
+            // We use 'english' to get the 'Idera' voice as requested.
+            const audioDataUri = await getAudioForText(text, 'english');
+            currentAudio.src = audioDataUri;
+            currentAudio.play();
+            setAudioState({ id: wordId, status: 'playing' });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Audio Failed',
+                description: 'Could not generate audio for this word.',
+            });
+            setAudioState({ id: null, status: 'idle' });
+        }
+    };
+
 
     const handleStartRecording = async () => {
         if (status === 'recording') {
@@ -128,13 +179,28 @@ export default function PronunciationPractice() {
     if (!practiceItem) {
         return <div className="text-center p-8">No practice phrases found. Please select a language in your profile and ensure lessons are available.</div>;
     }
+    
+    const isCurrentAudio = audioState.id === practiceItem.word;
+    const isAudioLoading = isCurrentAudio && audioState.status === 'loading';
+    const isAudioPlaying = isCurrentAudio && audioState.status === 'playing';
 
     return (
         <Card className="w-full max-w-xl mx-auto overflow-hidden">
             {showConfetti && <Confetti recycle={false} onConfettiComplete={() => setShowConfetti(false)} />}
             <CardContent className="p-6 text-center">
                 <p className="text-muted-foreground mb-2">Practice this {language ? (language.charAt(0).toUpperCase() + language.slice(1)) : ''} phrase:</p>
-                <h2 className="text-2xl md:text-3xl font-semibold">{practiceItem.word}</h2>
+                <div className="flex justify-center items-center gap-2">
+                    <h2 className="text-2xl md:text-3xl font-semibold">{practiceItem.word}</h2>
+                     <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => playAudio(practiceItem!.word)}
+                        disabled={audioState.status === 'loading'}
+                        className="text-primary hover:text-primary hover:bg-primary/10"
+                    >
+                       {isAudioLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isAudioPlaying ? <Pause className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />) }
+                    </Button>
+                </div>
                 <p className="text-lg text-muted-foreground">({practiceItem.meaning})</p>
             </CardContent>
             <CardFooter className="flex flex-col items-center justify-center p-6 bg-muted/50">
