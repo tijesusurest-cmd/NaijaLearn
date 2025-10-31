@@ -4,8 +4,9 @@ import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { Loader2, Mic, Pause, RefreshCw, Volume2 } from 'lucide-react';
-import { evaluateAndSaveSpeech, getAudioForText } from '@/lib/actions';
+import { Loader2, Mic, Pause, RefreshCw, Volume2, ArrowLeft, ArrowRight } from 'lucide-react';
+import { getAudioForText } from '@/lib/actions';
+import { evaluateAndSaveSpeech } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -27,7 +28,7 @@ export default function PronunciationPractice() {
     const { toast } = useToast();
     const firestore = useFirestore();
 
-    const [practiceItem, setPracticeItem] = useState<VocabularyItem | null>(null);
+    const [practiceItemIndex, setPracticeItemIndex] = useState(0);
     const [language, setLanguage] = useState<string | null>(null);
     const [status, setStatus] = useState<RecordingStatus>('idle');
     const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
@@ -66,18 +67,21 @@ export default function PronunciationPractice() {
         return langLessons.flatMap(l => l.content.vocabulary);
 
     }, [userData?.selectedLanguage]);
+    
+    const practiceItem = useMemo(() => {
+        if (practicePhrases.length === 0) return null;
+        return practicePhrases[practiceItemIndex];
+    }, [practicePhrases, practiceItemIndex]);
 
 
     useEffect(() => {
         if (userData?.selectedLanguage) {
             setLanguage(userData.selectedLanguage);
         }
-        // Pick a random phrase from the list
-        if (practicePhrases.length > 0 && !practiceItem) {
-            const randomPhrase = practicePhrases[Math.floor(Math.random() * practicePhrases.length)];
-            setPracticeItem(randomPhrase);
+        if (practicePhrases.length > 0) {
+            setPracticeItemIndex(Math.floor(Math.random() * practicePhrases.length));
         }
-    }, [practicePhrases, userData?.selectedLanguage, practiceItem]);
+    }, [practicePhrases, userData?.selectedLanguage]);
 
     const playAudio = async (text: string) => {
         const wordId = text;
@@ -154,16 +158,19 @@ export default function PronunciationPractice() {
             toast({ variant: 'destructive', title: "Recording Error", description: "Could not access microphone." });
         }
     };
-
-    const reset = () => {
+    
+    const changePhrase = (direction: 'next' | 'prev') => {
         setStatus('idle');
         setFeedback(null);
         setShowConfetti(false);
         if (practicePhrases.length > 0) {
-             const randomPhrase = practicePhrases[Math.floor(Math.random() * practicePhrases.length)];
-             setPracticeItem(randomPhrase);
+            if (direction === 'next') {
+                setPracticeItemIndex((prevIndex) => (prevIndex + 1) % practicePhrases.length);
+            } else {
+                setPracticeItemIndex((prevIndex) => (prevIndex - 1 + practicePhrases.length) % practicePhrases.length);
+            }
         }
-    }
+    };
 
     const getScoreColor = (score: number) => {
         if (score > 89) return 'bg-green-500';
@@ -187,20 +194,30 @@ export default function PronunciationPractice() {
         <Card className="w-full max-w-xl mx-auto overflow-hidden">
             {showConfetti && <Confetti recycle={false} onConfettiComplete={() => setShowConfetti(false)} />}
             <CardContent className="p-6 text-center">
-                <p className="text-muted-foreground mb-2">Practice this {language ? (language.charAt(0).toUpperCase() + language.slice(1)) : ''} phrase:</p>
-                <div className="flex justify-center items-center gap-2">
-                    <h2 className="text-2xl md:text-3xl font-semibold">{practiceItem.word}</h2>
-                     <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        onClick={() => playAudio(practiceItem!.word)}
-                        disabled={audioState.status === 'loading'}
-                        className="text-primary hover:text-primary hover:bg-primary/10"
-                    >
-                       {isAudioLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isAudioPlaying ? <Pause className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />) }
+                 <div className="flex items-center justify-center gap-4">
+                    <Button variant="ghost" size="icon" onClick={() => changePhrase('prev')} disabled={status !== 'idle'}>
+                        <ArrowLeft className="h-6 w-6"/>
+                    </Button>
+                    <div className="flex-grow">
+                        <p className="text-muted-foreground mb-2">Practice this {language ? (language.charAt(0).toUpperCase() + language.slice(1)) : ''} phrase:</p>
+                        <div className="flex justify-center items-center gap-2">
+                            <h2 className="text-2xl md:text-3xl font-semibold">{practiceItem.word}</h2>
+                             <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={() => playAudio(practiceItem!.word)}
+                                disabled={audioState.status === 'loading'}
+                                className="text-primary hover:text-primary hover:bg-primary/10"
+                            >
+                               {isAudioLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : (isAudioPlaying ? <Pause className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />) }
+                            </Button>
+                        </div>
+                        <p className="text-lg text-muted-foreground">({practiceItem.meaning})</p>
+                    </div>
+                     <Button variant="ghost" size="icon" onClick={() => changePhrase('next')} disabled={status !== 'idle'}>
+                        <ArrowRight className="h-6 w-6"/>
                     </Button>
                 </div>
-                <p className="text-lg text-muted-foreground">({practiceItem.meaning})</p>
             </CardContent>
             <CardFooter className="flex flex-col items-center justify-center p-6 bg-muted/50">
                 {status === 'idle' && (
@@ -230,8 +247,8 @@ export default function PronunciationPractice() {
                              </div>
                         </div>
                         <Progress value={feedback.score} className={getScoreColor(feedback.score)} />
-                        <Button className="mt-4 w-full" onClick={reset}>
-                            <RefreshCw className="mr-2 h-4 w-4" /> Try another one
+                        <Button className="mt-4 w-full" onClick={() => changePhrase('next')}>
+                            <ArrowRight className="mr-2 h-4 w-4" /> Next Phrase
                         </Button>
                     </div>
                 )}
@@ -239,3 +256,5 @@ export default function PronunciationPractice() {
         </Card>
     );
 }
+
+    
