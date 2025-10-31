@@ -12,6 +12,7 @@ import wav from 'wav';
 const TextToSpeechInputSchema = z.object({
   text: z.string().describe('The text to be converted to speech.'),
   language: z.string().describe('The language of the text (e.g., yoruba, igbo, hausa).'),
+  usePracticeVoice: z.boolean().optional().describe('Whether to use the special "Idera" practice voice.')
 });
 export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
 
@@ -54,8 +55,11 @@ async function toWav(
   });
 }
 
-const getVoiceForLanguage = (language: string) => {
+const getVoiceForLanguage = (language: string, usePracticeVoice: boolean | undefined) => {
     // These are example voices. More can be found in the Gemini documentation.
+    if (usePracticeVoice) {
+        return 'Idera';
+    }
     switch (language.toLowerCase()) {
         case 'yoruba':
             return 'Alhaja';
@@ -77,9 +81,9 @@ const textToSpeechFlow = ai.defineFlow(
     inputSchema: TextToSpeechInputSchema,
     outputSchema: TextToSpeechOutputSchema,
   },
-  async ({ text, language }) => {
+  async ({ text, language, usePracticeVoice }) => {
 
-    const voiceName = getVoiceForLanguage(language);
+    const voiceName = getVoiceForLanguage(language, usePracticeVoice);
 
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',

@@ -92,8 +92,7 @@ export default function PronunciationPractice() {
 
         setAudioState({ id: wordId, status: 'loading' });
         try {
-            // We use 'english' to get the 'Idera' voice as requested.
-            const audioDataUri = await getAudioForText(text, 'english');
+            const audioDataUri = await getAudioForText(text, language, true);
             currentAudio.src = audioDataUri;
             currentAudio.play();
             setAudioState({ id: wordId, status: 'playing' });

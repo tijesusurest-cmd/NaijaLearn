@@ -109,10 +109,10 @@ export async function evaluateAndSaveSpeech(
     }
 }
 
-export async function getAudioForText(text: string, language: string): Promise<string> {
+export async function getAudioForText(text: string, language: string, usePracticeVoice: boolean = false): Promise<string> {
     await firebasePromise; // Ensure Firebase is initialized
     try {
-        const result = await textToSpeech({ text, language });
+        const result = await textToSpeech({ text, language, usePracticeVoice });
         return result.media;
     } catch (error) {
         console.error("Error generating audio:", error);
