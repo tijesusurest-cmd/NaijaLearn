@@ -64,7 +64,7 @@ const getVoiceForLanguage = (language: string) => {
         case 'hausa':
             return 'Adama';
         case 'english':
-            return 'Idera'; // Added from YarnGPT example
+            return 'Idera';
         default:
             return 'Chiron'; // A standard English voice as a fallback.
     }
